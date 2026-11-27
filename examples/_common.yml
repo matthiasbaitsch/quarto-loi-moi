@@ -3,8 +3,6 @@ project:
   render:
     - c/**/*.qmd
 
-lang: en
-
 format:
   html: default
   typst: default

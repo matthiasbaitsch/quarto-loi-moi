@@ -76,8 +76,8 @@ __output/exercises/c/
 How to make products in a collection from the source material
 
 1. Get the recipe for the kind of product in this collection
-1. Collect a source kit for each product
-1. Use the recipe to make product k from kit k, for k = 1 to N
+1. Collect a job for each product (source kit and product sheet)
+1. Use the recipe to make product k from job k, for k = 1 to N
 
 Remarks:
 
@@ -110,6 +110,7 @@ Remarks:
 - **Recipe** (`exercises.yml`): sequence of actions that make a product from its source kit
 - **Action**: performs one specific task
 - **Product sheet**: the values for one product (number, name, titles, …), from k, the source kit and the collection; used in recipes and parts as `${…}`
+- **Job**: a source kit and its product sheet: everything needed to make one product
 
 ## Product types
 
@@ -418,28 +419,6 @@ E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: p
 
 ## Appendix
 
-### Settings
-
-In: `course` for `learning-material/_loimoi.yml`, `collection` for `_collection.yml`, `both` where the collection's value overrides the course's.
-
-| Setting | In | Meaning | Default |
-|---|---|---|---|
-| `site` | course | URL of the published site | from the Git remote |
-| `source-material` | course | path to the source material folder, relative to the learning material folder | found upward from the collection folder |
-| `lang` | both | language of the words in file names and titles (`en`, `de`) | Quarto's `lang`, otherwise from the collection's name via `conventions.yml` (`aufgaben`: `de`), otherwise `en` |
-| `name` | both | default name of the products, with placeholders (e.g. `${block-folder}`, `${title-slug}`) | `${block-path}` |
-| `folder-name` | both | name of the product folder, with placeholders (e.g. `blatt-${nn}`) | `${nn}-${name}` |
-| `base-name` | both | base name of the product's files, with placeholders (e.g. `aufgabenblatt-${nn}`); the recipe adds its suffix (e.g. `-${exercises}`) | `${folder-name}` |
-| `link-format` | both | extension of the linked files on the link pages (`html`, `pdf`), e.g. `pdf` for slides rendered with Typst | `html` |
-| `shelf` | both | folder for the products | `c` |
-| `recipe` | collection | recipe that makes the products | from `conventions.yml` |
-| `options` | collection | options of the recipe | see the recipe |
-| `compartment` | collection | compartment used in each building block (e.g. `slides`) | from `compartments` in `conventions.yml`, by recipe and collection folder name (`aufgaben` with recipe `exercises`: `aufgaben`); error if there is none |
-| `products` | collection | one entry per product: `blocks` (paths of building blocks, relative to the source material folder), optional `name`, `product-title`, `group-title` | one product per building block that has the compartment, in folder order |
-| `first-number` | collection | number of the first product | `1` |
-
-Other keys are an error, as is a setting in the wrong file, a setting with an invalid value or a missing recipe; checked when the files are read.
-
 ### Actions
 
 Keys of every action:
@@ -503,46 +482,53 @@ What the three exercise steps keep:
 
 Code in `src/` growing from sheet to sheet: each building block has the code as of its point in the course (e.g. `src/truss.py`), the students extend their own copy from sheet to sheet.
 
-### Placeholders
+### Properties and their sources
 
-Filled in per product when the recipe runs: in recipes (names, titles, links) and in the header and text of the parts; not in the opening lines of divs (fixed: exercise ids, markers, Quarto classes) and not in code cells, whose code may use `${…}` itself (shell, JavaScript).
+A property belongs to the course (`learning-material/_loimoi.yml`), a collection (`_collection.yml`) or a product. A value set for a collection replaces the one set for the course. Defaults are tried in order; convention(x) is the rule in `conventions.yml` for x, Quarto the collection's Quarto configuration.
 
-Configurable globally:
+#### Properties of the course
 
-| Placeholder | Usage | Default | Example |
+| Property | Meaning | Set in | Default |
 |---|---|---|---|
-| `${exercise-sheet}`, `${exercises}`, … | words in names, titles and text added by steps | `words/<lang>.yml`, overridable in `_loimoi/words/` | `Aufgabenblatt`, `aufgaben` |
+| `shelf` | folder in each collection for the products | course | `c` |
+| `site` | URL of the published site | course | Git; `site-not-set` |
+| `source-material` | path of the source material folder, relative to `learning-material/` | course | convention; error |
 
-Configurable in `_loimoi.yml` or `_collection.yml`:
+#### Properties of a collection
 
-| Placeholder | Usage | Default | Example |
+| Property | Meaning | Set in | Default |
 |---|---|---|---|
-| `${site}` | links to the published site in the text | from the Git remote | `https://teacher.github.io/calculus` |
-| `${group-title}` | titles | `group-title` in `_about.yml` | `Convergence` |
-| `${product-title}` | titles | `block-title` in `_about.yml` | `Sequences` |
-| `${name}` | part of names | `${block-path}` | `convergence-sequences` |
-| `${folder-name}` | product folder | `${nn}-${name}` | `01-convergence-sequences` |
-| `${base-name}` | file names, recipe adds suffix | `${folder-name}` | `01-convergence-sequences` |
+| `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); convention(recipe); error |
+| `first-number` | number of the first product | collection | `1` |
+| `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
+| `link-format` | file type the link pages link to (`html`, `pdf`) | course, collection | `html` |
+| `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
+| `products` | the products, one entry each | collection | building blocks |
+| `recipe` | recipe that makes the products | collection | convention(folder); error |
+| `recipe-options` | options of the recipe | collection | recipe |
 
-Remarks:
+Each entry of `products` has `blocks`, the building blocks of the product (paths relative to the source material folder), and may set `name`, `product-title` and `group-title`.
 
-- `${product-title}` is required: `product-title` in the product or `block-title` in `_about.yml`.
-- `${group-title}` is optional.
-- The setting `name` is the default for all products, with placeholders (e.g. `${block-folder}`, `${title-slug}`); `name` in a product sets its name.
+Other keys are an error, as is a setting in the wrong file, a setting with an invalid value or a missing recipe; checked when the files are read.
 
-Derived:
+#### Product sheet
 
-| Placeholder | Usage | Value | Example |
+The properties of the product sheet are the placeholders `${…}`, filled in per product when the recipe runs: in recipes (names, titles, links) and in the header and text of the parts; not in the opening lines of divs (fixed: exercise ids, markers, Quarto classes) and not in code cells, whose code may use `${…}` itself (shell, JavaScript).
+
+| Property | Kind | Meaning | Source |
 |---|---|---|---|
-| `${n}` | titles | number of the product | `1` |
-| `${nn}` | names | `${n}` with two digits | `01` |
-| `${full-title}` | titles, link pages | `${group-title}: ${product-title}` | `Convergence: Sequences` |
-| `${block-path}` | `name` | path of the first building block, leading numbers stripped, `/` as `-` | `convergence-sequences` |
-| `${block-folder}` | `name` | last folder of that path, leading number stripped | `sequences` |
-| `${title-slug}` | `name` | slug of `${full-title}` | `convergence-sequences` |
-| `${hash}` | names students can't guess | from `${nn}-${name}` | `2094a057` |
-| `${work-files}` | download link in the sheet | URL of the file of the action with `provides: work-files` | `…/01-convergence-sequences/01-convergence-sequences-exercises.zip` |
+| `block-folder`, `block-path` | given | last folder and path of the first building block, numbers stripped (`sequences`, `convergence-sequences`) | kit |
+| `n` | given | number of the product (`1`) | position in the list, `first-number` |
+| words (`exercises`, …), `site` | given | words in the collection's language (`aufgaben`), URL of the site | collection |
+| `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | pattern |
+| `full-title` | computed | `${group-title}: ${product-title}`, or `${product-title}` alone (`Convergence: Sequences`) | `group-title`, `product-title` |
+| `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | entry; kit |
+| `hash` | computed | part of names students can't guess (`2094a057`) | `nn`, `name` |
+| `name` | computed | name of the product, part of names (`convergence-sequences`) | entry; pattern |
+| `nn` | computed | `${n}` with two digits (`01`) | `n` |
+| `title-slug` | computed | slug of `${full-title}` (`convergence-sequences`) | `full-title` |
+| `work-files`, … | recipe | URL of a file the recipe writes, e.g. for a download link | action with `provides` |
 
-Remarks:
+Patterns can be set for the course or the collection; defaults: `name` `${block-path}`, `folder-name` `${nn}-${name}`, `base-name` `${folder-name}`.
 
-- Without `${group-title}`, `${full-title}` is only `${product-title}`.
+Without `product-title` in the entry or the kit, loi-moi stops with an error.

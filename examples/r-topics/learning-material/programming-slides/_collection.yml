@@ -1,13 +1,13 @@
 # A collection named other than slides: the recipe from here, the products listed
 recipe: slides
-ingredient-folder: slides
+compartment: slides
 name: "${block-folder}"
 products:
-  - blocks: [theory/sequences]
+  - blocks: [programming/sequences]
     product-title: Sequences
-  - blocks: [theory/series]
+  - blocks: [programming/series]
     product-title: Series
-  - blocks: [theory/power-series]
+  - blocks: [programming/power-series]
     product-title: Power series
-  - blocks: [theory/continuity]
+  - blocks: [programming/continuity]
     product-title: Continuity

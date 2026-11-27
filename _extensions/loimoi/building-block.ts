@@ -7,7 +7,7 @@ export class BuildingBlock extends Folder {
 
   constructor(rootFolder: string, path: string) {
     super(rootFolder, path);
-    const about = mergeYamlAlongPath(rootFolder, path, "about.yml");
+    const about = mergeYamlAlongPath(rootFolder, path, "_about.yml");
     this.title = about["block-title"] as string | undefined;
     this.groupTitle = about["group-title"] as string | undefined;
   }

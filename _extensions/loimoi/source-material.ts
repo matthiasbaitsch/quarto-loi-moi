@@ -1,28 +1,29 @@
 import { dirname, relative } from "jsr:@std/path@1";
 import { walkSync } from "jsr:@std/fs@1";
-import { Basket } from "./basket.ts";
 import { BuildingBlock } from "./building-block.ts";
 import { Folder } from "./folder.ts";
+import { SourceKit } from "./source-kit.ts";
 
-export class BuildingBlockTree {
+export class SourceMaterial {
   readonly rootFolder: string;
 
   constructor(rootFolder: string) {
     this.rootFolder = rootFolder;
   }
 
-  ingredients(paths: string[]): Basket {
-    const ingredients = paths.map((path) => new Folder(this.rootFolder, path));
+  // `paths`: paths of the compartments, building block and compartment
+  kit(paths: string[]): SourceKit {
+    const compartments = paths.map((path) => new Folder(this.rootFolder, path));
     const blocks = paths.map((path) => new BuildingBlock(this.rootFolder, dirname(path)));
-    return new Basket(blocks, ingredients);
+    return new SourceKit(blocks, compartments);
   }
 
-  // The building blocks with an ingredient folder `ingredientFolder`, in folder order
-  defaultBlocks(ingredientFolder: string): string[] {
+  // The building blocks with the compartment `compartment`, in folder order
+  defaultBlocks(compartment: string): string[] {
     const hidden = /\/[_.][^/]*$/; // last part of the path starts with `_` or `.`
     const blocks: string[] = [];
     for (const folder of walkSync(this.rootFolder, { includeFiles: false, skip: [hidden] })) {
-      if (folder.name === ingredientFolder) blocks.push(relative(this.rootFolder, dirname(folder.path)));
+      if (folder.name === compartment) blocks.push(relative(this.rootFolder, dirname(folder.path)));
     }
     return blocks.sort();
   }

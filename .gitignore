@@ -7,7 +7,7 @@
 # Copies of the extension in the examples (make examples)
 examples/*/_extensions/
 
-# numMat and numPDE, to find problems: building blocks with `building-blocks` in loimoi.yml, environments via
+# numMat and numPDE, to find problems: source material with `source-material` in _loimoi.yml, environments via
 # symlinks, all local paths
 examples/nummat/
 examples/numpde/

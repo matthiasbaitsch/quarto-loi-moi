@@ -7,13 +7,14 @@ How loi-moi does what SPEC describes.
 The `pre-render` script runs in a collection folder inside `learning-material` and puts the products on the shelf for Quarto. The script
 
 1. gets the recipe from the collection
-1. collects a kit for each product of the collection
-1. for each kit, gets the product sheet from the naming conventions and passes both to the recipe
+1. collects a job (source kit and product sheet) for each product of the collection
+1. passes each job to the recipe
 
 In order to simplify things, some tools are employed:
 
 - a source material object provides the kits
 - a naming conventions object knows how things are named (name patterns, words in the collection's language), fills the product sheet
+- a job planner collects the jobs: kits from the source material, product sheets from the naming conventions
 
 Remarks:
 
@@ -202,18 +203,21 @@ The `pre-render` script, as in the Overview:
 
 1. `collection = new Collection(folder)`: reads and checks the settings
 1. `recipe = collection.recipe()`
-1. clear the shelf (`collection.shelfFolder()`)
-1. for each kit and product sheet of `products(collection)`: `recipe.run(kit, sheet)`, in the folder of the product on the shelf
-1. write the link pages for all collections of the learning material (`LinkPages`), which use `products(collection)` too
+1. `collection.prepareShelf()`: an empty shelf
+1. for each job of `new JobPlanner(collection).jobs()`: `recipe.run(job)`, in the folder of the product on the shelf
+1. write the link pages for all collections of the learning material (`LinkPages`), which use a `JobPlanner` too
 
-`products(collection)`, in `utilities.ts`, returns a kit and a product sheet for each entry. It makes the source material and the naming conventions; the entries are `collection.entries`, or, without `products`, one per block of `sourceMaterial.defaultBlocks(collection.compartment)`. Error messages name the collection, as the link pages call it for all collections.
-
-### Collection and naming conventions
+### Collection, job planner and naming conventions
 
 ```mermaid
 classDiagram
   direction TD
   NamingConventions ..> ProductSheet : fills
+  JobPlanner --> Collection
+  JobPlanner --> SourceMaterial
+  JobPlanner --> NamingConventions
+  JobPlanner ..> Job : creates
+  Job --> ProductSheet
   class Collection {
     folder: string
     settings: Record
@@ -222,8 +226,15 @@ classDiagram
     constructor(folder: string)
     sourceMaterialFolder() string
     shelfFolder() string
-    renderFolder() string
+    prepareShelf()
     recipe() Recipe
+  }
+  class JobPlanner {
+    collection: Collection
+    sourceMaterial: SourceMaterial
+    naming: NamingConventions
+    constructor(collection: Collection)
+    jobs() Job[]
   }
   class NamingConventions {
     words: Record
@@ -237,12 +248,18 @@ classDiagram
     <<type>>
     Record of string
   }
+  class Job {
+    <<interface>>
+    kit: SourceKit
+    sheet: ProductSheet
+  }
 ```
 
 Remarks:
 
-- `Collection`: what the teacher configured, nothing else: the collection folder with its settings, every value final: `_collection.yml` over `learning-material/_loimoi.yml`, then the defaults (`config/settings.yml`; `conventions.yml` by collection folder name; the resolved Quarto configuration for `lang` and `output-dir`; the Git remote for `site`). All checks are here; an unknown setting is an error.
+- `Collection`: what the teacher configured, nothing else: the collection folder with its settings, every value final: `_collection.yml` over `learning-material/_loimoi.yml`, then the defaults (`config/settings.yml`; `conventions.yml` by collection folder name; the resolved Quarto configuration for `lang`; the Git remote for `site`). All checks are here; an unknown setting is an error.
 - `entries`: the entries of `products` as plain data (blocks, optional `name`, `product-title`, `group-title`); missing without `products`.
+- `JobPlanner`: step 2 of the procedure in SPEC; the collection says which building blocks, the source material makes the kits, the naming conventions the product sheets. `jobs()` returns a job for each entry, without `products` one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`. Error messages name the collection, as the link pages plan the jobs of all collections.
 - `NamingConventions`: the words in the collection's language and the name patterns. `productSheet` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the entry, otherwise from the kit), `full-title`, `title-slug`, `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`.
 - `ProductSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
 
@@ -261,7 +278,7 @@ classDiagram
     folder: string
     actions: Action[]
     read(file: string, options: Record, folder: string, replacements: CodeReplacement[])$ Recipe
-    run(kit: SourceKit, sheet: ProductSheet)
+    run(job: Job)
   }
   class Action {
     <<abstract>>
@@ -316,9 +333,9 @@ classDiagram
 
 Remarks:
 
-- Collections: the folders in `learningMaterialFolder` with a `_collection.yml`; a `Collection` for each, its products from `products(collection)`
+- Collections: the folders in `learningMaterialFolder` with a `_collection.yml`; a `Collection` for each, its products from `new JobPlanner(collection).jobs()`
 - Per product: the actions of the recipe with a `link` (label, filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
-- `Collection.renderFolder()`: `output-dir` from the resolved Quarto configuration, absolute (`shelfFolder()` is `c/`, where loi-moi writes); `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
+- Where Quarto renders the shelf: `output-dir` from the resolved Quarto configuration of the collection (`quartoConfig`), not part of `Collection`, which only knows the shelf `c/` where loi-moi writes; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
 ## Decisions
 

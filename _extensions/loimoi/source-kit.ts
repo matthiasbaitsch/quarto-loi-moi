@@ -1,24 +1,24 @@
-// The ingredients for one product, from one or more building blocks
+// The compartments for one product, from one or more building blocks
 
 import { BuildingBlock } from "./building-block.ts";
 import { Folder, NameOptions, PathOptions } from "./folder.ts";
 import { QmdDocument } from "./qmd-document.ts";
 
-export class Basket {
-  readonly blocks: BuildingBlock[]; // the building block of each ingredient
-  readonly ingredients: Folder[]; // the ingredient folders, in the order given
+export class SourceKit {
+  readonly blocks: BuildingBlock[]; // the building block of each compartment
+  readonly compartments: Folder[]; // in the order given
   private qmd?: QmdDocument; // read on first use
 
-  constructor(blocks: BuildingBlock[], ingredients: Folder[]) {
+  constructor(blocks: BuildingBlock[], compartments: Folder[]) {
     this.blocks = blocks;
-    this.ingredients = ingredients;
+    this.compartments = compartments;
   }
 
-  name(options: NameOptions = {}): string {
+  blockName(options: NameOptions = {}): string {
     return this.blocks[0].name(options);
   }
 
-  title(): string | undefined {
+  blockTitle(): string | undefined {
     return this.blocks[0].title;
   }
 
@@ -27,10 +27,10 @@ export class Basket {
   }
 
   isEmpty(): boolean {
-    return this.ingredients.length === 0;
+    return this.compartments.length === 0;
   }
 
-  // The `.qmd` files of all ingredients as one document, read and validated once for all actions
+  // The `.qmd` files of all compartments as one document, read and validated once for all actions
   document(): QmdDocument {
     if (this.qmd === undefined) {
       this.qmd = QmdDocument.read(...this.files("*.qmd", { absolute: true }));
@@ -40,10 +40,10 @@ export class Basket {
   }
 
   files(pattern: string, options: PathOptions = {}): string[] {
-    return this.ingredients.flatMap((ingredient) => ingredient.files(pattern, options));
+    return this.compartments.flatMap((compartment) => compartment.files(pattern, options));
   }
 
   folders(pattern: string, options: PathOptions = {}): string[] {
-    return this.ingredients.flatMap((ingredient) => ingredient.folders(pattern, options));
+    return this.compartments.flatMap((compartment) => compartment.folders(pattern, options));
   }
 }

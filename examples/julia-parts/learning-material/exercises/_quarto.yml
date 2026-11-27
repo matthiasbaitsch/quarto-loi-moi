@@ -6,3 +6,5 @@ metadata-files:
   - ../../../_common.yml
 
 engine: julia
+
+lang: en

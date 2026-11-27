@@ -1,14 +1,22 @@
-# Settings allowed in loimoi.yml; without a value: default computed by Settings
-output: c
-first-number: 1
-folder-name: "${nn}-${name}"
-base-name: "${folder-name}"
-name: "${block-path}"
-link-format: html
-options: {}
-lang:
-site:
-building-blocks:
-recipe:
-ingredient-folder:
-products:
+# Settings and their defaults, by the file they may be in: `course` for `learning-material/_loimoi.yml`,
+# `collection` for `_collection.yml`, `both` where the collection's value overrides the course's; without a value:
+# default computed by Collection
+
+course:
+  site:
+  source-material:
+
+both:
+  lang:
+  name: "${block-path}"
+  folder-name: "${nn}-${name}"
+  base-name: "${folder-name}"
+  link-format: html
+  shelf: c
+
+collection:
+  recipe:
+  options: {}
+  compartment:
+  products:
+  first-number: 1

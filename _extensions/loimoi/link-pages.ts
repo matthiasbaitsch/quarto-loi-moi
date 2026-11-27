@@ -2,7 +2,8 @@ import { existsSync } from "jsr:@std/fs@1";
 import { join, relative } from "jsr:@std/path@1";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { Collection } from "./collection.ts";
-import { conventions, replacePlaceholders } from "./utilities.ts";
+import { JobPlanner } from "./job-planner.ts";
+import { quartoConfig, replacePlaceholders, Yaml } from "./utilities.ts";
 
 interface LinkedFile {
   label: string;
@@ -71,15 +72,14 @@ ${sections.join("\n\n")}
 `;
   }
 
-  // Collections: the folders with a `_quarto.yml` and either a recipe in `conventions.yml` or a `loimoi.yml` of their
-  // own, in name order; other Quarto projects (e.g. a book made without loi-moi) are skipped
+  // Collections: the folders with a `_collection.yml`, in name order; other Quarto projects (e.g. a book made without
+  // loi-moi) are skipped
   private collections(): CollectionLinks[] {
-    const recipes = (conventions()["collection-recipes"] ?? {}) as Record<string, string>;
-    const has = (name: string, file: string) => existsSync(join(this.learningMaterialFolder, name, file));
     const names = [...Deno.readDirSync(this.learningMaterialFolder)]
-      .filter((entry) => entry.isDirectory && has(entry.name, "_quarto.yml"))
+      .filter((entry) =>
+        entry.isDirectory && existsSync(join(this.learningMaterialFolder, entry.name, "_collection.yml"))
+      )
       .map((entry) => entry.name)
-      .filter((name) => name in recipes || has(name, "loimoi.yml"))
       .sort();
     return names.map((name) => this.collection(name));
   }
@@ -90,17 +90,18 @@ ${sections.join("\n\n")}
     const linked = collection.recipe().actions.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.link !== undefined
     );
-    // `c/` as rendered by Quarto
-    const renderedFolder = join(collection.renderFolder(), relative(collectionFolder, collection.outputFolder()));
-    const products = collection.configuration.products.map((product) => {
-      const values = collection.placeholders(product);
+    // The shelf as rendered by Quarto, into `output-dir` of the resolved Quarto configuration
+    const outputPath = (((quartoConfig(collectionFolder).project ?? {}) as Yaml)["output-dir"] ?? ".") as string;
+    const renderedFolder = join(collectionFolder, outputPath, relative(collectionFolder, collection.shelfFolder()));
+    const extension = `.${collection.settings["link-format"]}`;
+    const productLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
       const files = linked.map((action) => ({
-        label: replacePlaceholders(action.link as string, values),
-        file: join(renderedFolder, values["folder-name"], action.file(values).replace(/\.qmd$/, `.${collection.configuration.linkFormat}`)),
+        label: replacePlaceholders(action.link as string, sheet),
+        file: join(renderedFolder, sheet["folder-name"], action.file(sheet).replace(/\.qmd$/, extension)),
       }));
-      return { title: `${String(product.number).padStart(2, "0")} ${product.fullTitle}`, files };
+      return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
     });
-    return { name, site: collection.configuration.site, products };
+    return { name, site: collection.settings.site as string, products: productLinks };
   }
 }
 

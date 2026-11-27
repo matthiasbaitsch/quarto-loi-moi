@@ -5,7 +5,7 @@ import { parse } from "jsr:@std/yaml@1";
 export type Yaml = Record<string, unknown>;
 
 export function readYaml(file: string): Yaml {
-  return existsSync(file) ? parse(Deno.readTextFileSync(file)) as Yaml : {};
+  return existsSync(file) ? (parse(Deno.readTextFileSync(file)) ?? {}) as Yaml : {};
 }
 
 // Merges the files with the given name from `rootFolder` down to `rootFolder/path`; later ones override earlier ones
@@ -43,10 +43,11 @@ export function replacePlaceholders(text: string, values: Record<string, string>
 
 const builtInConfig = new URL("./config/", import.meta.url).pathname;
 
-// The user's file in `learning-material/_loimoi/` if it exists, otherwise the built-in one
-export function configFile(path: string, learningMaterialFolder: string): string {
-  const own = join(learningMaterialFolder, "_loimoi", path);
-  return existsSync(own) ? own : join(builtInConfig, path);
+// The file in the first `_loimoi/` upward from `folder` if it is there, otherwise the built-in one
+export function configFile(path: string, folder: string): string {
+  const own = ancestors(folder).map((ancestor) => join(ancestor, "_loimoi")).find((ownFolder) => existsSync(ownFolder));
+  const file = own === undefined ? undefined : join(own, path);
+  return file !== undefined && existsSync(file) ? file : join(builtInConfig, path);
 }
 
 // Upward from `folder`, the first folder containing one of `names`; error if none or several in the same folder
@@ -60,10 +61,17 @@ export function resolve(names: string[], folder: string): string {
   return matches[0];
 }
 
-// The first `_loimoi/conventions.yml` upward from the working directory, otherwise the built-in one
-export function conventions(): Yaml {
-  const files = ancestors(Deno.cwd()).map((folder) => join(folder, "_loimoi/conventions.yml"));
-  return readYaml(files.find((file) => existsSync(file)) ?? join(builtInConfig, "conventions.yml"));
+export function conventions(folder: string): Yaml {
+  return readYaml(configFile("conventions.yml", folder));
+}
+
+// The Quarto configuration of the project in `folder` as Quarto resolves it (with `metadata-files`)
+export function quartoConfig(folder: string): Yaml {
+  const output = new Deno.Command("quarto", { args: ["inspect"], cwd: folder }).outputSync();
+  if (!output.success) {
+    throw new Error(`quarto inspect failed in ${folder}: ${new TextDecoder().decode(output.stderr)}`);
+  }
+  return JSON.parse(new TextDecoder().decode(output.stdout)).config as Yaml;
 }
 
 // `folder` and all folders above it, up to the root

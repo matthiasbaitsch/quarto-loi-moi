@@ -29,7 +29,7 @@ function inExercise(nodes: QmdNode[]): QmdNode[] {
 
 // Given code: the students have it, the solution needs it to run
 function hidden(cell: QmdCodeCell): QmdCodeCell {
-  if ("include" in cell.options) return cell;
+  if ("include" in cell.options()) return cell;
   const [fence, ...rest] = cell.lines;
   const lines = [fence, "#| include: false", ...rest];
   return new QmdCodeCell(lines, cell.language, cell.executable);

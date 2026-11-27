@@ -12,11 +12,11 @@ Deno.test("resolve: upward from the given folder, exactly one of the names", () 
   const course = Deno.realPathSync(Deno.makeTempDirSync());
   const collectionFolder = join(course, "lernpfad/aufgaben");
   ensureDirSync(collectionFolder);
-  assertThrows(() => resolve(["bausteine", "building-blocks"], collectionFolder), Error, "found 0");
+  assertThrows(() => resolve(["bausteine", "source-material"], collectionFolder), Error, "found 0");
 
   ensureDirSync(join(course, "bausteine"));
-  assertEquals(resolve(["bausteine", "building-blocks"], collectionFolder), join(course, "bausteine"));
+  assertEquals(resolve(["bausteine", "source-material"], collectionFolder), join(course, "bausteine"));
 
-  ensureDirSync(join(course, "building-blocks"));
-  assertThrows(() => resolve(["bausteine", "building-blocks"], collectionFolder), Error, "found 2");
+  ensureDirSync(join(course, "source-material"));
+  assertThrows(() => resolve(["bausteine", "source-material"], collectionFolder), Error, "found 2");
 });

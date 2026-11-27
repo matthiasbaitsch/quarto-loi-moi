@@ -86,7 +86,7 @@ export class QmdCodeCell extends QmdNode {
   }
 
   // From the `#|` lines
-  get options(): Yaml {
+  options(): Yaml {
     const options = this.lines.filter((line) => line.startsWith("#|")).map((line) => line.slice(2).trim());
     return (parseYaml(options.join("\n")) ?? {}) as Yaml;
   }
@@ -104,7 +104,7 @@ export class QmdCodeCell extends QmdNode {
   }
 
   override isSetup(): this is QmdCodeCell {
-    return this.options.label === "setup";
+    return this.options().label === "setup";
   }
 }
 

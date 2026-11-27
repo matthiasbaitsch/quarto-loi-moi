@@ -28,7 +28,7 @@ export function preRender(example: string): Record<string, string> {
     const cwd = join(learningMaterial, collection);
     const output = new Deno.Command("deno", { args: ["run", "--allow-all", preRenderScript], cwd }).outputSync();
     if (!output.success) throw new Error(new TextDecoder().decode(output.stderr));
-    for (const [path, content] of Object.entries(readFolder(new Collection(cwd).outputFolder()))) {
+    for (const [path, content] of Object.entries(readFolder(new Collection(cwd).shelfFolder()))) {
       files[join(collection, path)] = content;
     }
   }

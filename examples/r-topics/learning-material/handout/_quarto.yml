@@ -1,4 +1,4 @@
-# A Quarto project without a recipe: not a collection, the link pages skip it
+# A Quarto project without _collection.yml: not a collection, the link pages skip it
 project:
   type: default
   output-dir: ../../../../__output/r-topics/handout
