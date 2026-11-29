@@ -1,4 +1,4 @@
-options:
+recipe-options:
   work-files: folder
 name: "${title-slug}"
 folder-name: "blatt-${nn}"

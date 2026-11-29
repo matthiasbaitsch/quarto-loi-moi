@@ -1,7 +1,7 @@
 import { walkSync } from "@std/fs";
 import { join, relative } from "@std/path";
 import { unzipSync } from "fflate";
-import { Collection } from "../_extensions/loimoi/collection.ts";
+import { LearningMaterial } from "../_extensions/loimoi/learning-material.ts";
 
 // The output of the pre-render of each example, compared with `tests/expected/<example>/`
 // (`deno task update-expected` writes it)
@@ -23,12 +23,14 @@ export const snapshots: Record<string, string[]> = {
 // with its entries
 export function preRender(example: string): Record<string, string> {
   const learningMaterial = join(root, "examples", example, "learning-material");
+  const material = new LearningMaterial(learningMaterial);
   const files: Record<string, string> = {};
   for (const collection of snapshots[example]) {
     const cwd = join(learningMaterial, collection);
     const output = new Deno.Command("deno", { args: ["run", "--allow-all", preRenderScript], cwd }).outputSync();
     if (!output.success) throw new Error(new TextDecoder().decode(output.stderr));
-    for (const [path, content] of Object.entries(readFolder(new Collection(cwd).shelfFolder()))) {
+    const shelfFolder = material.collection(collection).settings.shelfFolder;
+    for (const [path, content] of Object.entries(readFolder(shelfFolder))) {
       files[join(collection, path)] = content;
     }
   }

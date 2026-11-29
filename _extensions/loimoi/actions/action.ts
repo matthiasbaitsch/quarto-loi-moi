@@ -1,4 +1,4 @@
-import { ProductSheet } from "../naming-conventions.ts";
+import { ProductSheet } from "../product-sheet-maker.ts";
 import { ProductFolder } from "../product-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { Yaml } from "../utilities.ts";

@@ -1,11 +1,22 @@
 import { assertEquals, assertThrows } from "@std/assert";
 import { ensureDirSync } from "@std/fs";
 import { join } from "@std/path";
-import { resolve, slug } from "../_extensions/loimoi/utilities.ts";
+import { resolve, SettingsResolver } from "../_extensions/loimoi/settings-resolver.ts";
 
-Deno.test("slug: lowercase, umlauts, other characters as one hyphen", () => {
-  assertEquals(slug("Stabtragwerke", "Stabendkräfte"), "stabtragwerke-stabendkraefte");
-  assertEquals(slug("Größe & Maß: Übung!"), "groesse-mass-uebung");
+// Each entry of `tests/invalid/settings/` is a learning material folder with one malformation in the settings of the
+// course or of its collection `collection/`. Valid settings are those of the examples.
+const invalid = new URL("invalid/settings/", import.meta.url).pathname;
+
+Deno.test("settings: every entry in tests/invalid/settings fails", () => {
+  for (const entry of Deno.readDirSync(invalid)) {
+    const folder = join(invalid, entry.name);
+    assertThrows(
+      () => new SettingsResolver(folder).collectionSettings(join(folder, "collection")),
+      Error,
+      undefined,
+      `${entry.name} does not fail`,
+    );
+  }
 });
 
 Deno.test("resolve: upward from the given folder, exactly one of the names", () => {

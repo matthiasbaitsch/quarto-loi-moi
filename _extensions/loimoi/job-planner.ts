@@ -1,6 +1,6 @@
-import { basename, join } from "jsr:@std/path@1";
+import { join } from "jsr:@std/path@1";
 import { Collection } from "./collection.ts";
-import { NamingConventions, ProductSheet } from "./naming-conventions.ts";
+import { ProductSheet, ProductSheetMaker } from "./product-sheet-maker.ts";
 import { SourceKit } from "./source-kit.ts";
 import { SourceMaterial } from "./source-material.ts";
 
@@ -10,32 +10,26 @@ export interface Job {
   sheet: ProductSheet;
 }
 
-// The jobs of a collection: kits from the source material, product sheets from the naming conventions
+// The jobs of a collection: kits from the source material, product sheets from the product sheet maker
 export class JobPlanner {
   readonly collection: Collection;
   readonly sourceMaterial: SourceMaterial;
-  readonly naming: NamingConventions;
+  readonly sheetMaker: ProductSheetMaker;
 
   constructor(collection: Collection) {
     this.collection = collection;
-    this.sourceMaterial = new SourceMaterial(collection.sourceMaterialFolder());
-    this.naming = new NamingConventions(collection);
+    this.sourceMaterial = new SourceMaterial(collection.settings.sourceMaterialFolder);
+    this.sheetMaker = new ProductSheetMaker(collection);
   }
 
-  // A job for each entry, without `products` one per building block that has the compartment; errors name the
-  // collection, as the link pages plan the jobs of all collections
+  // A job for each entry of `products`, without them one per building block that has the compartment
   jobs(): Job[] {
-    const compartment = this.collection.compartment;
-    try {
-      const entries = this.collection.entries ??
-        this.sourceMaterial.defaultBlocks(compartment).map((block) => ({ blocks: [block] }));
-      const firstNumber = this.collection.settings["first-number"] as number;
-      return entries.map((entry, i) => {
-        const kit = this.sourceMaterial.kit((entry.blocks as string[]).map((block) => join(block, compartment)));
-        return { kit, sheet: this.naming.productSheet(firstNumber + i, kit, entry) };
-      });
-    } catch (error) {
-      throw new Error(`Collection ${basename(this.collection.folder)}: ${(error as Error).message}`);
-    }
+    const settings = this.collection.settings;
+    const products = settings.products ??
+      this.sourceMaterial.defaultBlocks(settings.compartmentName).map((block) => ({ blocks: [block] }));
+    return products.map((product, i) => {
+      const kit = this.sourceMaterial.kit(product.blocks.map((block) => join(block, settings.compartmentName)));
+      return { kit, sheet: this.sheetMaker.make(settings.firstNumber + i, kit, product) };
+    });
   }
 }

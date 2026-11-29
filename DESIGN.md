@@ -12,9 +12,11 @@ The `pre-render` script runs in a collection folder inside `learning-material` a
 
 In order to simplify things, some tools are employed:
 
+- a learning material object provides the collections
+- a settings resolver works out the settings (the properties of the course and of each collection) from their sources
 - a source material object provides the kits
-- a naming conventions object knows how things are named (name patterns, words in the collection's language), fills the product sheet
-- a job planner collects the jobs: kits from the source material, product sheets from the naming conventions
+- a product sheet maker fills the product sheet (name patterns, words in the collection's language)
+- a job planner collects the jobs: kits from the source material, product sheets from the product sheet maker
 
 Remarks:
 
@@ -176,16 +178,13 @@ classDiagram
     files: string[]
   }
   class ReplaceCode {
-    step: string
     replacements: CodeReplacement[]
   }
   class CodeReplacement {
-    steps: string[]?
     languages: string[]?
     replace: string
     with: string
-    read(file: string)$ CodeReplacement[]
-    applies(step: string, language: string) boolean
+    applies(language: string) boolean
     apply(line: string) string
   }
 ```
@@ -195,54 +194,130 @@ Remarks:
 - `ReplacePlaceholders`: fills in the values of the product sheet (`values`), also in the header
 - `AttachSrc` puts the files of `src/` into an appendix of the document, as code blocks (not executed)
 - `Pipeline`: steps added by their name are created with what they need from its context (`StepContext`: the files of `src/`, the heading of the appendix)
-- `QuartoFileAction` adds a `ReplaceCode` after each step of `process`; the replacements from `code-replacements.yml`, read in `Collection.recipe()` and passed via `Recipe.read` to each `QuartoFileAction`
+- `ReplaceCode` (`replace-code` in `process`) reads the built-in `code-replacements.yml` in its constructor, not replaceable
 
 ## Process
 
 The `pre-render` script, as in the Overview:
 
-1. `collection = new Collection(folder)`: reads and checks the settings
-1. `recipe = collection.recipe()`
+1. `learningMaterial = new LearningMaterial(learningMaterialFolder)`, `collection = learningMaterial.collection(name)`: the settings of the course and the collection resolved
+1. `recipe = collection.settings.recipe`
 1. `collection.prepareShelf()`: an empty shelf
-1. for each job of `new JobPlanner(collection).jobs()`: `recipe.run(job)`, in the folder of the product on the shelf
-1. write the link pages for all collections of the learning material (`LinkPages`), which use a `JobPlanner` too
+1. for each job of `new JobPlanner(collection).jobs()`: `recipe.run(job, collection.settings.shelfFolder)`, in the folder of the product on the shelf
+1. write the link pages for all collections of the learning material (`new LinkPages(learningMaterial)`), which use a `JobPlanner` too
 
-### Collection, job planner and naming conventions
+### Learning material, collection and settings
 
 ```mermaid
 classDiagram
   direction TD
-  NamingConventions ..> ProductSheet : fills
-  JobPlanner --> Collection
-  JobPlanner --> SourceMaterial
-  JobPlanner --> NamingConventions
-  JobPlanner ..> Job : creates
-  Job --> ProductSheet
+  LearningMaterial --> SettingsResolver
+  LearningMaterial ..> Collection : creates
+  Collection --> CollectionSettings
+  CollectionSettings "1" --> "*" ProductSettings
+  SettingsResolver --> CourseSettings
+  SettingsResolver ..> Configuration : reads
+  SettingsResolver ..> Conventions : uses
+  SettingsResolver ..> CollectionSettings : resolves
+  ProductSettings ..> Configuration : reads
+  class LearningMaterial {
+    folder: string
+    resolver: SettingsResolver
+    collection(name: string) Collection
+    collections() Collection[]
+  }
+  class SettingsResolver {
+    learningMaterialFolder: string
+    courseSettings() CourseSettings
+    collectionSettings(folder: string) CollectionSettings
+  }
+  class Configuration {
+    read(folder: string)$ Configuration
+    getString(key: string, otherwise: string?) string
+    getOptionalString(key: string, otherwise: string?) string?
+    getNumber(key: string) number
+    getStrings(key: string) string[]
+    getRecord(key: string) Record
+    productConfigurations() Configuration[]?
+  }
+  class Conventions {
+    compartmentName(recipeName, collectionName)$ string?
+    lang(collectionName)$ string?
+    recipeName(collectionName)$ string?
+    sourceMaterialNames()$ string[]
+  }
+  class CourseSettings {
+    <<interface>>
+    shelfName: string
+    site: string
+    sourceMaterialFolder: string
+  }
+  class CollectionSettings {
+    <<interface>>
+    baseNamePattern: string
+    compartmentName: string
+    firstNumber: number
+    folderNamePattern: string
+    linkFormat: string
+    namePattern: string
+    outputFolder: string
+    products: ProductSettings[]?
+    recipe: Recipe
+    shelfFolder: string
+    site: string
+    sourceMaterialFolder: string
+    words: Record
+  }
+  class ProductSettings {
+    blocks: string[]
+    groupTitle: string?
+    name: string?
+    productTitle: string?
+    constructor(configuration: Configuration)
+  }
   class Collection {
     folder: string
-    settings: Record
-    compartment: string
-    entries: Record[]?
-    constructor(folder: string)
-    sourceMaterialFolder() string
-    shelfFolder() string
+    settings: CollectionSettings
     prepareShelf()
-    recipe() Recipe
   }
+```
+
+Remarks:
+
+- `SettingsResolver`: the only class that knows the sources: `_collection.yml`, `learning-material/_loimoi.yml`, the conventions, the resolved Quarto configuration (`lang`, `output-dir`), the Git remote (`site`), the defaults; the configuration files through `Configuration`. It also has the recipe (`Recipe.read`) and the words in the collection's language read, and provides the `Recipe` and `words`. These files are built in, in `_extensions/loimoi/config/`; own ones in the first `_loimoi/` upward from the collection folder replace them (`configFile` in `utilities.ts`). For each setting the first value in the order of the tables in SPEC: `getString(key, otherwise)` with the default from another source as `otherwise`. `courseSettings()`: resolved when first needed, then kept; `collectionSettings(folder)` uses them for the course's values. Called with a folder that isn't a collection is a programming error, not checked. Values are not checked (a TODO: validate the project at the beginning of the pre-render); only the keys (by `Configuration`) and the source material folder.
+- `Configuration`: each key allowed in a configuration file with its value from the file, otherwise its default; keys and defaults from the built-in `config/configuration.yml` (not replaceable), a key not allowed is an error. `read(folder)`: the collection's configuration if the folder has a `_collection.yml`, starting from the course's values for the common keys, otherwise the course's (`_loimoi.yml`). One getter per type, the type in the name instead of a cast at the call; `getString` is an error without a value. `productConfigurations()`: one configuration for each entry of `products`.
+- `ProductSettings`: a class, made from an entry's `Configuration`; `SettingsResolver.productSettings` makes them for all entries.
+- `Conventions`: what loi-moi infers from folder names, one static method per lookup; the built-in `conventions.yml` read once when the class is loaded, not replaceable.
+- `CollectionSettings`: everything that applies to the collection, the course's settings included (`shelfFolder` from the collection folder and `shelf`); every value final. `products`: missing if `_collection.yml` has none; each entry a `ProductSettings`.
+- `settings.ts`: the settings of course, collection and product.
+- `LearningMaterial`: one resolver for all its collections; `collections()`: the folders with a `_collection.yml`, in name order.
+- `Collection`: works with the values it gets, resolves nothing.
+
+### Job planner and product sheet maker
+
+```mermaid
+classDiagram
+  direction TD
+  ProductSheetMaker ..> ProductSheet : fills
+  JobPlanner --> Collection
+  JobPlanner --> SourceMaterial
+  JobPlanner --> ProductSheetMaker
+  JobPlanner ..> Job : creates
+  Job --> ProductSheet
   class JobPlanner {
     collection: Collection
     sourceMaterial: SourceMaterial
-    naming: NamingConventions
+    sheetMaker: ProductSheetMaker
     constructor(collection: Collection)
     jobs() Job[]
   }
-  class NamingConventions {
+  class ProductSheetMaker {
     words: Record
     name: string
     folderName: string
     baseName: string
     site: string
-    productSheet(k, kit, entry) ProductSheet
+    make(k, kit, settings) ProductSheet
   }
   class ProductSheet {
     <<type>>
@@ -257,13 +332,9 @@ classDiagram
 
 Remarks:
 
-- `Collection`: what the teacher configured, nothing else: the collection folder with its settings, every value final: `_collection.yml` over `learning-material/_loimoi.yml`, then the defaults (`config/settings.yml`; `conventions.yml` by collection folder name; the resolved Quarto configuration for `lang`; the Git remote for `site`). All checks are here; an unknown setting is an error.
-- `entries`: the entries of `products` as plain data (blocks, optional `name`, `product-title`, `group-title`); missing without `products`.
-- `JobPlanner`: step 2 of the procedure in SPEC; the collection says which building blocks, the source material makes the kits, the naming conventions the product sheets. `jobs()` returns a job for each entry, without `products` one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`. Error messages name the collection, as the link pages plan the jobs of all collections.
-- `NamingConventions`: the words in the collection's language and the name patterns. `productSheet` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the entry, otherwise from the kit), `full-title`, `title-slug`, `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`.
+- `JobPlanner`: step 2 of the procedure in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each entry of `products`, without them one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`.
+- `ProductSheetMaker`: the words in the collection's language and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the product's settings, otherwise from the kit), `full-title`, `title-slug`, `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`.
 - `ProductSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
-
-Configuration files: built in, in `_extensions/loimoi/config/`; own ones in the first `_loimoi/` upward from the collection folder replace them.
 
 ### Recipe and Action classes
 
@@ -275,10 +346,9 @@ classDiagram
   Action <|-- ArchiveAction
   Action ..> ProductFolder : writes into
   class Recipe {
-    folder: string
     actions: Action[]
-    read(file: string, options: Record, folder: string, replacements: CodeReplacement[])$ Recipe
-    run(job: Job)
+    read(name: string, folder: string, options: Record)$ Recipe
+    run(job: Job, shelfFolder: string)
   }
   class Action {
     <<abstract>>
@@ -294,7 +364,6 @@ classDiagram
     format: string
     zip: boolean
     link: string?
-    replacements: CodeReplacement[]
   }
   class ArchiveAction {
     add: Record[]
@@ -315,16 +384,16 @@ Remarks:
 - `QuartoFileAction` copies the folders of the compartments next to the written file (not into a zip; special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.` and `…_files` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
 - `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder other actions may have filled
-- `Recipe.run`: creates the `ProductFolder` (`folder` plus `${folder-name}`), adds the values from `provides` to the product sheet (`file()` of the action), runs the actions in order in that folder
+- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), adds the values from `provides` to the product sheet (`file()` of the action), runs the actions in order in that folder
 
 ### Link pages
 
 ```mermaid
 classDiagram
   direction LR
-  LinkPages ..> Collection : creates
+  LinkPages --> LearningMaterial
   class LinkPages {
-    learningMaterialFolder: string
+    learningMaterial: LearningMaterial
     localPage() string
     sitePage() string
     write()
@@ -333,9 +402,9 @@ classDiagram
 
 Remarks:
 
-- Collections: the folders in `learningMaterialFolder` with a `_collection.yml`; a `Collection` for each, its products from `new JobPlanner(collection).jobs()`
+- Collections from `learningMaterial.collections()`, the products of each from `new JobPlanner(collection).jobs()`
 - Per product: the actions of the recipe with a `link` (label, filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
-- Where Quarto renders the shelf: `output-dir` from the resolved Quarto configuration of the collection (`quartoConfig`), not part of `Collection`, which only knows the shelf `c/` where loi-moi writes; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
+- Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
 ## Decisions
 
@@ -344,12 +413,13 @@ Remarks:
 - **Names from folders, not from `_about.yml`.** Renaming a folder is deliberate, retyping a title is not.
 - **No project type.** A Quarto project has one type, collections need different ones (`book` for course notes); so `_quarto.yml` names the pre-render script, shared settings via `metadata-files`. Quarto requires an extension to contribute something: loi-moi contributes the metadata `loimoi: true`.
 - **Code runs on copies.** The folders of the compartments are copied into the folder of the product on the shelf, so code reading `data/…` runs there as in the work files; no folder name fixed, no working directory changed per language (as in the prototype).
+- **Settings resolved in one place.** `SettingsResolver` follows the usual layered configuration (sources in a fixed order, the first value wins, then typed and checked), without a generic framework: about a dozen settings, and some defaults depend on other values.
 - **Steps only change content.** How a file is written (`format`, `zip`) is a setting of `QuartoFileAction`, not a step.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.
 
 ## Development
 
-- One file per class, named after the class (`qmd-document.ts`); free functions in `utilities.ts`
+- One file per class, named after the class (`qmd-document.ts`); a free function in the file of its only user, in `utilities.ts` only if used in several files
 - Names for paths: `…Folder`, `…File` absolute (`shelfFolder`); `path`, `…Path` relative to a base folder named in the class or a comment (`Folder.path`); `…Name` only the last part (`collectionFolderName`); always "folder", not "dir"
 - Tests: the pre-render output of each example compared with `tests/expected/<example>/` (zips by content), the examples covering all functionality, each aspect in one example only; invalid input in `tests/invalid/`; few unit tests
 - `deno task test`, `deno task check`, `deno task update-expected`, `make examples`

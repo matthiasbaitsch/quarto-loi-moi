@@ -1,9 +1,9 @@
-import { existsSync } from "jsr:@std/fs@1";
-import { join, relative } from "jsr:@std/path@1";
+import { basename, join, relative } from "jsr:@std/path@1";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { Collection } from "./collection.ts";
 import { JobPlanner } from "./job-planner.ts";
-import { quartoConfig, replacePlaceholders, Yaml } from "./utilities.ts";
+import { LearningMaterial } from "./learning-material.ts";
+import { replacePlaceholders } from "./utilities.ts";
 
 interface LinkedFile {
   label: string;
@@ -23,15 +23,15 @@ interface CollectionLinks {
 
 // Pages with the links to the products of all collections, for the teacher, not published
 export class LinkPages {
-  readonly learningMaterialFolder: string;
+  readonly learningMaterial: LearningMaterial;
 
-  constructor(learningMaterialFolder: string) {
-    this.learningMaterialFolder = learningMaterialFolder;
+  constructor(learningMaterial: LearningMaterial) {
+    this.learningMaterial = learningMaterial;
   }
 
   // Links into the rendered output, relative to the learning material folder
   localPage(): string {
-    return this.page("Links", (_, file) => relative(this.learningMaterialFolder, file));
+    return this.page("Links", (_, file) => relative(this.learningMaterial.folder, file));
   }
 
   // The published URLs
@@ -40,8 +40,8 @@ export class LinkPages {
   }
 
   write(): void {
-    Deno.writeTextFileSync(join(this.learningMaterialFolder, "links.html"), this.localPage());
-    Deno.writeTextFileSync(join(this.learningMaterialFolder, "links-site.html"), this.sitePage());
+    Deno.writeTextFileSync(join(this.learningMaterial.folder, "links.html"), this.localPage());
+    Deno.writeTextFileSync(join(this.learningMaterial.folder, "links-site.html"), this.sitePage());
   }
 
   // One table per collection, one row per product; `href` makes the link to a rendered file
@@ -72,28 +72,18 @@ ${sections.join("\n\n")}
 `;
   }
 
-  // Collections: the folders with a `_collection.yml`, in name order; other Quarto projects (e.g. a book made without
-  // loi-moi) are skipped
   private collections(): CollectionLinks[] {
-    const names = [...Deno.readDirSync(this.learningMaterialFolder)]
-      .filter((entry) =>
-        entry.isDirectory && existsSync(join(this.learningMaterialFolder, entry.name, "_collection.yml"))
-      )
-      .map((entry) => entry.name)
-      .sort();
-    return names.map((name) => this.collection(name));
+    return this.learningMaterial.collections().map((collection) => this.links(collection));
   }
 
-  private collection(name: string): CollectionLinks {
-    const collectionFolder = join(this.learningMaterialFolder, name);
-    const collection = new Collection(collectionFolder);
-    const linked = collection.recipe().actions.filter((action): action is QuartoFileAction =>
+  private links(collection: Collection): CollectionLinks {
+    const settings = collection.settings;
+    const linked = settings.recipe.actions.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.link !== undefined
     );
-    // The shelf as rendered by Quarto, into `output-dir` of the resolved Quarto configuration
-    const outputPath = (((quartoConfig(collectionFolder).project ?? {}) as Yaml)["output-dir"] ?? ".") as string;
-    const renderedFolder = join(collectionFolder, outputPath, relative(collectionFolder, collection.shelfFolder()));
-    const extension = `.${collection.settings["link-format"]}`;
+    // The shelf as rendered by Quarto
+    const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
+    const extension = `.${settings.linkFormat}`;
     const productLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
       const files = linked.map((action) => ({
         label: replacePlaceholders(action.link as string, sheet),
@@ -101,7 +91,7 @@ ${sections.join("\n\n")}
       }));
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
     });
-    return { name, site: collection.settings.site as string, products: productLinks };
+    return { name: basename(collection.folder), site: settings.site, products: productLinks };
   }
 }
 

@@ -1,15 +1,13 @@
 import { ensureDirSync, existsSync } from "jsr:@std/fs@1";
 import { basename, dirname, relative } from "jsr:@std/path@1";
-import { CodeReplacement } from "../code-replacement.ts";
 import { MergeSetupCells } from "../processing-steps/merge-setup-cells.ts";
 import { Pipeline } from "../processing-steps/pipeline.ts";
-import { ReplaceCode } from "../processing-steps/replace-code.ts";
 import { ReplacePlaceholders } from "../processing-steps/replace-placeholders.ts";
 import { ProductFolder } from "../product-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { QmdDocument } from "../qmd-document.ts";
 import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { ProductSheet } from "../naming-conventions.ts";
+import { ProductSheet } from "../product-sheet-maker.ts";
 import { Action } from "./action.ts";
 
 export class QuartoFileAction extends Action {
@@ -19,11 +17,9 @@ export class QuartoFileAction extends Action {
   readonly format: string; // `qmd` or `ipynb`
   readonly zip: boolean; // the file zipped and deleted
   readonly link?: string; // label on the link pages, with placeholders
-  readonly replacements: CodeReplacement[];
 
-  constructor(settings: Yaml, replacements: CodeReplacement[]) {
+  constructor(settings: Yaml) {
     super(settings);
-    this.replacements = replacements;
     this.title = settings.title as string | undefined;
     this.subtitle = settings.subtitle as string | undefined;
     this.process = (settings.process ?? []) as string[];
@@ -43,10 +39,7 @@ export class QuartoFileAction extends Action {
     });
     pipeline.addStep(new ReplacePlaceholders(sheet));
     pipeline.addStep(new MergeSetupCells());
-    for (const step of this.process) {
-      pipeline.addStep(step);
-      pipeline.addStep(new ReplaceCode(step, this.replacements));
-    }
+    for (const step of this.process) pipeline.addStep(step);
     const doc = pipeline.run(kit.document());
 
     const header = { ...doc.header };

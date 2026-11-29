@@ -244,7 +244,7 @@ The recipe is selected in `_collection.yml`, otherwise by convention:
 
 ```yml
 recipe: exercises
-options:
+recipe-options:
   work-files: folder
 ```
 
@@ -274,9 +274,9 @@ actions:
 
 Remarks:
 
-- Own files (`conventions.yml`, `recipes/`, `words/`, `code-replacements.yml`) in `_loimoi/`, the first one found upward from the collection folder
-- Recipe and compartment of each collection from `conventions.yml` (e.g. `aufgaben/` uses the recipe `exercises` and the compartments `aufgaben/`); own conventions in `_loimoi/conventions.yml`
-- Source material folder set with `source-material` in `_loimoi.yml`, otherwise found upward from the collection folder, named after one of the names in `conventions.yml` (`source-material/` or `bausteine/`); error if there is none, or several in the same folder
+- Own files (`recipes/`, `words/`) in `_loimoi/`, the first one found upward from the collection folder
+- Recipe and compartment of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the recipe `exercises` and the compartments `aufgaben/`)
+- Source material folder set with `source-material` in `_loimoi.yml`, otherwise found upward from the learning material folder, named after one of the names in `conventions.yml` (`source-material/` or `bausteine/`); error if there is none, or several in the same folder
 - Predefined recipes come with loi-moi; own recipes in `_loimoi/recipes/` override them by name
 - A recipe might declare options
 - Use options with care (readability, maintenance)
@@ -376,7 +376,7 @@ actions:
       when: {work-files: notebook}
       name: "${base-name}-${exercises}"
       title: "${exercise-sheet} ${n}"
-      process: [exercise-scaffold]
+      process: [exercise-scaffold, replace-code]
       format: ipynb
       zip: true                                  # notebook deleted after zip
       provides: work-files
@@ -385,7 +385,7 @@ actions:
       when: {work-files: folder}
       name: "${base-name}-${exercises}/${name}-${exercises}"
       title: "${exercise-sheet} ${n}"
-      process: [exercise-scaffold]
+      process: [exercise-scaffold, replace-code]
 
   - archive:                                     # folder deleted after zip
       when: {work-files: folder}
@@ -460,17 +460,7 @@ Processing steps (`process`):
 | `exercise-solution` | keeps what belongs into the solution |
 | `attach-src` | adds the files of `src/` as code blocks (not executed, with line numbers) in an appendix, headed e.g. `src/truss.py`; not the files with `lm-no-attach` in the first line (e.g. `# lm-no-attach`), such as copies of code from an earlier sheet |
 | `show-markers` | marks in HTML what goes into the scaffold, the solution, or both (given code): a colored line on the left with a label |
-
-After each step, the code replacements from `code-replacements.yml` for that step and the language of the cell are applied to the code of executable cells. Predefined: for Julia in the scaffold, `include("src/` becomes `# includet("src/` (Quarto renders with `include`, students use Revise). Own replacements in `_loimoi/code-replacements.yml` replace the predefined ones:
-
-```yml
-replacements:
-  - scope:                      # all steps or all languages if missing
-      steps: [exercise-scaffold]
-      languages: [julia]
-    replace: 'include("src/'
-    with: '# includet("src/'
-```
+| `replace-code` | applies the replacements of the built-in `code-replacements.yml` for the language of the cell to the code of executable cells, e.g. for Julia `include("src/` becomes `# includet("src/` (Quarto renders with `include`, students use Revise) |
 
 What the three exercise steps keep:
 
@@ -484,7 +474,7 @@ Code in `src/` growing from sheet to sheet: each building block has the code as 
 
 ### Properties and their sources
 
-A property belongs to the course (`learning-material/_loimoi.yml`), a collection (`_collection.yml`) or a product. A value set for a collection replaces the one set for the course. Defaults are tried in order; convention(x) is the rule in `conventions.yml` for x, Quarto the collection's Quarto configuration.
+A property belongs to the course (`learning-material/_loimoi.yml`), a collection (`_collection.yml`) or a product.
 
 #### Properties of the course
 
@@ -498,37 +488,31 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 
 | Property | Meaning | Set in | Default |
 |---|---|---|---|
+| `base-name`, `folder-name` | patterns for the base of the file names and the product folder | course, collection | `${folder-name}`, `${nn}-${name}` |
 | `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); convention(recipe); error |
 | `first-number` | number of the first product | collection | `1` |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`) | course, collection | `html` |
+| `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
-| `products` | the products, one entry each | collection | building blocks |
+| `products` | the products, one entry each | collection | from building blocks |
 | `recipe` | recipe that makes the products | collection | convention(folder); error |
 | `recipe-options` | options of the recipe | collection | recipe |
 
-Each entry of `products` has `blocks`, the building blocks of the product (paths relative to the source material folder), and may set `name`, `product-title` and `group-title`.
+#### Properties of the product (product sheet)
 
-Other keys are an error, as is a setting in the wrong file, a setting with an invalid value or a missing recipe; checked when the files are read.
-
-#### Product sheet
-
-The properties of the product sheet are the placeholders `${…}`, filled in per product when the recipe runs: in recipes (names, titles, links) and in the header and text of the parts; not in the opening lines of divs (fixed: exercise ids, markers, Quarto classes) and not in code cells, whose code may use `${…}` itself (shell, JavaScript).
+All properties can be used as placeholders `${…}` in recipes and parts; some are also used by loi-moi itself (`folder-name` for the product folder, `nn` and `full-title` on the link pages).
 
 | Property | Kind | Meaning | Source |
 |---|---|---|---|
-| `block-folder`, `block-path` | given | last folder and path of the first building block, numbers stripped (`sequences`, `convergence-sequences`) | kit |
+| `block-folder`, `block-path` | given | last folder and path of the first building block, numbers stripped (`sequences`, `convergence-sequences`) | path of the first building block |
 | `n` | given | number of the product (`1`) | position in the list, `first-number` |
 | words (`exercises`, …), `site` | given | words in the collection's language (`aufgaben`), URL of the site | collection |
-| `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | pattern |
+| `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | patterns `base-name`, `folder-name` |
 | `full-title` | computed | `${group-title}: ${product-title}`, or `${product-title}` alone (`Convergence: Sequences`) | `group-title`, `product-title` |
-| `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | entry; kit |
+| `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | entry; `group-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `hash` | computed | part of names students can't guess (`2094a057`) | `nn`, `name` |
-| `name` | computed | name of the product, part of names (`convergence-sequences`) | entry; pattern |
+| `name` | computed | name of the product, part of names (`convergence-sequences`) | pattern `name` |
 | `nn` | computed | `${n}` with two digits (`01`) | `n` |
 | `title-slug` | computed | slug of `${full-title}` (`convergence-sequences`) | `full-title` |
 | `work-files`, … | recipe | URL of a file the recipe writes, e.g. for a download link | action with `provides` |
-
-Patterns can be set for the course or the collection; defaults: `name` `${block-path}`, `folder-name` `${nn}-${name}`, `base-name` `${folder-name}`.
-
-Without `product-title` in the entry or the kit, loi-moi stops with an error.

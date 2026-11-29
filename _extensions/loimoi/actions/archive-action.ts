@@ -3,7 +3,7 @@ import { basename, join, relative } from "jsr:@std/path@1";
 import { ProductFolder } from "../product-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { ProductSheet } from "../naming-conventions.ts";
+import { ProductSheet } from "../product-sheet-maker.ts";
 import { Action } from "./action.ts";
 
 // An entry of `add`: a path, or a path with a new name

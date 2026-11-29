@@ -1,0 +1,13 @@
+# Collection keys, and a common key that replaces the course's value
+link-format: html
+first-number: 3
+recipe: exercises
+recipe-options:
+  work-files: folder
+compartment: aufgaben
+products:
+  - blocks: [10-convergence/10-sequences]
+  - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
+    name: functions-power-series-continuity
+    product-title: Power series and continuity
+    group-title: Functions

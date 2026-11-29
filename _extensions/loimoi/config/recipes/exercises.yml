@@ -25,7 +25,7 @@ quarto-files:
   - when: { work-files: notebook }
     name: "${base-name}-${exercises}"
     title: "${exercise-sheet} ${n}"
-    process: [exercise-scaffold]
+    process: [exercise-scaffold, replace-code]
     format: ipynb
     zip: true
     provides: work-files
@@ -33,7 +33,7 @@ quarto-files:
   - when: { work-files: folder }
     name: "${base-name}-${exercises}/${name}-${exercises}"
     title: "${exercise-sheet} ${n}"
-    process: [exercise-scaffold]
+    process: [exercise-scaffold, replace-code]
 
 archives:
   - when: { work-files: folder }

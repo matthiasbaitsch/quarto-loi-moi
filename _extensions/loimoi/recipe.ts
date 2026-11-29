@@ -1,12 +1,11 @@
 import { Action } from "./actions/action.ts";
 import { ArchiveAction } from "./actions/archive-action.ts";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
-import { CodeReplacement } from "./code-replacement.ts";
 import { ProductFolder } from "./product-folder.ts";
 import type { Job } from "./job-planner.ts";
 import { existsSync } from "jsr:@std/fs@1";
 import { join } from "jsr:@std/path@1";
-import { readYaml, Yaml } from "./utilities.ts";
+import { configFile, readYaml, Yaml } from "./utilities.ts";
 
 interface Option {
   values: string[];
@@ -15,20 +14,14 @@ interface Option {
 
 export class Recipe {
   readonly actions: Action[];
-  readonly folder: string;
 
-  constructor(actions: Action[], folder: string) {
+  constructor(actions: Action[]) {
     this.actions = actions;
-    this.folder = folder;
   }
 
-  // Only the actions whose `when` matches the options
-  static read(
-    file: string,
-    options: Record<string, string>,
-    folder: string,
-    replacements: CodeReplacement[],
-  ): Recipe {
+  // The recipe `name` for the collection in `folder`; only the actions whose `when` matches the options
+  static read(name: string, folder: string, options: Record<string, string>): Recipe {
+    const file = configFile(`recipes/${name}.yml`, folder);
     if (!existsSync(file)) throw new Error(`Recipe not found: ${file}`);
     const yaml = readYaml(file);
     const chosen = choose((yaml.options ?? {}) as Record<string, Option>, options, file);
@@ -37,15 +30,15 @@ export class Recipe {
     const quartoFiles = ((yaml["quarto-files"] ?? []) as Yaml[]).filter(matches);
     const archives = ((yaml.archives ?? []) as Yaml[]).filter(matches);
     const actions = [
-      ...quartoFiles.map((entry) => new QuartoFileAction(entry, replacements)),
+      ...quartoFiles.map((entry) => new QuartoFileAction(entry)),
       ...archives.map((entry) => new ArchiveAction(entry)),
     ];
-    return new Recipe(actions, folder);
+    return new Recipe(actions);
   }
 
-  // In the folder of the product; the values from `provides` are known before the first action runs
-  run(job: Job): void {
-    const folder = new ProductFolder(join(this.folder, job.sheet["folder-name"]));
+  // In the folder of the product on the shelf; the values from `provides` are known before the first action runs
+  run(job: Job, shelfFolder: string): void {
+    const folder = new ProductFolder(join(shelfFolder, job.sheet["folder-name"]));
     Deno.mkdirSync(folder.folder);
     const values = { ...job.sheet };
     for (const action of this.actions) {

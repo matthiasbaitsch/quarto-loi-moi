@@ -4,6 +4,7 @@ import { ExerciseScaffold } from "./exercise-scaffold.ts";
 import { ExerciseSheet } from "./exercise-sheet.ts";
 import { ExerciseSolution } from "./exercise-solution.ts";
 import { ProcessingStep } from "./processing-step.ts";
+import { ReplaceCode } from "./replace-code.ts";
 import { ShowMarkers } from "./show-markers.ts";
 
 // What steps added by their name may need
@@ -18,6 +19,7 @@ const steps: Record<string, (context: StepContext) => ProcessingStep> = {
   "exercise-sheet": () => new ExerciseSheet(),
   "exercise-scaffold": () => new ExerciseScaffold(),
   "exercise-solution": () => new ExerciseSolution(),
+  "replace-code": () => new ReplaceCode(),
   "show-markers": () => new ShowMarkers(),
 };
 
