@@ -2,6 +2,7 @@ import { walkSync } from "@std/fs";
 import { join, relative } from "@std/path";
 import { unzipSync } from "fflate";
 import { LearningMaterial } from "../_extensions/loimoi/learning-material.ts";
+import { TeacherLinkPages } from "../_extensions/loimoi/teacher-link-pages.ts";
 
 // The output of the pre-render of each example, compared with `tests/expected/<example>/`
 // (`deno task update-expected` writes it)
@@ -18,9 +19,9 @@ export const snapshots: Record<string, string[]> = {
   "r-topics": ["exercises", "theory-slides", "programming-slides"],
 };
 
-// Runs the pre-render in each collection folder, as Quarto does; returns the files of the output folder (path
-// relative to the collection folder, without the output folder) and the link pages → content; a zip as a folder
-// with its entries
+// Runs the pre-render in each collection folder, as Quarto does, then writes the link pages; returns the files of the
+// output folder (path relative to the collection folder, without the output folder) and the link pages → content; a
+// zip as a folder with its entries
 export function preRender(example: string): Record<string, string> {
   const learningMaterial = join(root, "examples", example, "learning-material");
   const material = new LearningMaterial(learningMaterial);
@@ -34,6 +35,7 @@ export function preRender(example: string): Record<string, string> {
       files[join(collection, path)] = content;
     }
   }
+  new TeacherLinkPages(material).write();
   for (const page of ["links.html", "links-site.html"]) {
     files[page] = Deno.readTextFileSync(join(learningMaterial, page));
   }

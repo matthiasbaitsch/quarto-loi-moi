@@ -204,7 +204,8 @@ The `pre-render` script, as in the Overview:
 1. `recipe = collection.settings.recipe`
 1. `collection.prepareShelf()`: an empty shelf
 1. for each job of `new JobPlanner(collection).jobs()`: `recipe.run(job, collection.settings.shelfFolder)`, in the folder of the product on the shelf
-1. write the link pages for all collections of the learning material (`new LinkPages(learningMaterial)`), which use a `JobPlanner` too
+
+The link pages are written by a program of their own, `write-teacher-link-pages.ts`: `new TeacherLinkPages(new LearningMaterial(folder)).write()`.
 
 ### Learning material, collection and settings
 
@@ -363,7 +364,7 @@ classDiagram
     process: string[]
     format: string
     zip: boolean
-    linkPageLabel: string?
+    teacherLinkPagesLabel: string?
   }
   class ArchiveAction {
     add: Record[]
@@ -386,13 +387,13 @@ Remarks:
 - `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder other actions may have filled
 - `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), adds the values from `provides` to the product sheet (`file()` of the action), runs the actions in order in that folder
 
-### Link pages
+### Teacher link pages
 
 ```mermaid
 classDiagram
   direction LR
-  LinkPages --> LearningMaterial
-  class LinkPages {
+  TeacherLinkPages --> LearningMaterial
+  class TeacherLinkPages {
     learningMaterial: LearningMaterial
     localPage() string
     sitePage() string
@@ -402,8 +403,9 @@ classDiagram
 
 Remarks:
 
+- Written by `write-teacher-link-pages.ts`, not by the pre-render: a render makes only its own collection, an error in another collection does not stop it
 - Collections from `learningMaterial.collections()`, the products of each from `new JobPlanner(collection).jobs()`
-- Per product: the actions of the recipe with a `link-page-label` (filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
+- Per product: the actions of the recipe with a `teacher-link-pages-label` (filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
 ## Decisions

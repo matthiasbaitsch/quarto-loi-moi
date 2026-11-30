@@ -1,4 +1,4 @@
 quarto-files:
   - name: "${base-name}"
     title: "${full-title}"
-    link-page-label: "${slides-label}"
+    teacher-link-pages-label: "${slides-label}"

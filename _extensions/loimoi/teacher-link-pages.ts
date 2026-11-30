@@ -22,7 +22,7 @@ interface CollectionLinks {
 }
 
 // Pages with the links to the products of all collections, for the teacher, not published
-export class LinkPages {
+export class TeacherLinkPages {
   readonly learningMaterial: LearningMaterial;
 
   constructor(learningMaterial: LearningMaterial) {
@@ -79,14 +79,14 @@ ${sections.join("\n\n")}
   private links(collection: Collection): CollectionLinks {
     const settings = collection.settings;
     const linked = settings.recipe.actions.filter((action): action is QuartoFileAction =>
-      action instanceof QuartoFileAction && action.linkPageLabel !== undefined
+      action instanceof QuartoFileAction && action.teacherLinkPagesLabel !== undefined
     );
     // The shelf as rendered by Quarto
     const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
     const extension = `.${settings.linkFormat}`;
     const productLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
       const files = linked.map((action) => ({
-        label: replacePlaceholders(action.linkPageLabel as string, sheet),
+        label: replacePlaceholders(action.teacherLinkPagesLabel as string, sheet),
         file: join(renderedFolder, sheet["folder-name"], action.file(sheet).replace(/\.qmd$/, extension)),
       }));
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };

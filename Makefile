@@ -5,6 +5,8 @@ COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-par
 	examples/r-topics/learning-material/theory-slides examples/r-topics/learning-material/programming-slides \
 	examples/nummat/lernpfad/aufgaben \
 	examples/nummat/lernpfad/folien examples/numpde/lernpfad/aufgaben examples/mathe-b/lernpfad/aufgaben
+LEARNING_MATERIALS = examples/python-flat/learning-material examples/julia-parts/learning-material \
+	examples/r-topics/learning-material examples/mathe-b/lernpfad examples/nummat/lernpfad examples/numpde/lernpfad
 
 # Copy the extension into the example projects (Quarto does not follow a symlink to an extension)
 examples:
@@ -52,10 +54,18 @@ render-numpde: examples
 render-mathe-b: examples
 	quarto render examples/mathe-b/lernpfad/aufgaben --execute-daemon 300
 
+# The teacher link pages (links.html, links-site.html) of the examples, the courses if they are on this machine
+write-teacher-link-pages:
+	for folder in $(LEARNING_MATERIALS); do \
+		if [ -d $$folder ]; then \
+			deno run --allow-all _extensions/loimoi/write-teacher-link-pages.ts $$folder || exit 1; \
+		fi; \
+	done
+
 # Remove what loi-moi, Quarto and `make examples` produced in the examples
 clean:
 	rm -rf __output
 	for example in $(EXAMPLES); do rm -rf $$example/_extensions/loimoi; done
 	for collection in $(COLLECTIONS); do rm -rf $$collection/c $$collection/generated $$collection/.quarto; done
 
-.PHONY: examples render render-python-flat render-julia-parts render-r-topics render-nummat render-numpde render-mathe-b clean
+.PHONY: examples write-teacher-link-pages render render-python-flat render-julia-parts render-r-topics render-nummat render-numpde render-mathe-b clean

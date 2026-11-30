@@ -229,9 +229,9 @@ metadata-files:
 
 loi-moi uses the collection's Quarto configuration as Quarto resolves it (with `metadata-files`): `lang` and `output-dir`.
 
-### Link pages
+### Teacher link pages
 
-On every render of a collection, loi-moi writes two pages with the links to the products of all collections of the learning material (folders with a `_collection.yml`), not published, in `.gitignore`:
+A program of its own, `_extensions/loimoi/write-teacher-link-pages.ts`, run with the learning material folder (or in it), writes two pages with the links to the products of all collections of the learning material (folders with a `_collection.yml`), not published, in `.gitignore`; e.g. `make write-teacher-link-pages` after rendering:
 
 - `links.html`: links to the local output, to check
 - `links-site.html`: links to the published site
@@ -356,21 +356,21 @@ actions:
       title: "${exercise-sheet} ${n}"
       subtitle: "${full-title}"
       process: [exercise-sheet]
-      link-page-label: "${exercise-sheet}"
+      teacher-link-pages-label: "${exercise-sheet}"
 
   - quarto-file:
       name: "${base-name}-${exercises}-${solution}-${hash}"
       title: "${solutions-to-exercise-sheet} ${n}"
       subtitle: "${full-title}"
       process: [exercise-solution, attach-src, show-markers]
-      link-page-label: "${solution-label}"
+      teacher-link-pages-label: "${solution-label}"
 
   - quarto-file:                                 # what the teacher writes, scaffold and solution marked
       name: "${base-name}-${exercises}-${preview}-${hash}"
       title: "${exercise-sheet} ${n}"
       subtitle: "${full-title}"
       process: [attach-src, show-markers]
-      link-page-label: "${preview-label}"
+      teacher-link-pages-label: "${preview-label}"
 
   - quarto-file:                                 # single Jupyter notebook
       when: {work-files: notebook}
@@ -405,7 +405,7 @@ actions:
   - quarto-file:
       name: "${base-name}"
       title: "${full-title}"
-      link-page-label: "${slides-label}"
+      teacher-link-pages-label: "${slides-label}"
 ```
 
 E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`.
@@ -437,7 +437,7 @@ Keys of every action:
 | `process` | processing steps, in this order | none |
 | `format` | `qmd` or `ipynb` | `qmd` |
 | `zip` | file zipped, the original deleted | `false` |
-| `link-page-label` | label on the link pages, with placeholders | not on the link pages |
+| `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
 `archive`: copies the files of `add` into the folder `name`, zips it and deletes the folder.
 
