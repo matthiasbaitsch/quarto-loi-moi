@@ -356,21 +356,21 @@ actions:
       title: "${exercise-sheet} ${n}"
       subtitle: "${full-title}"
       process: [exercise-sheet]
-      link: "${exercise-sheet}"
+      link-page-label: "${exercise-sheet}"
 
   - quarto-file:
       name: "${base-name}-${exercises}-${solution}-${hash}"
       title: "${solutions-to-exercise-sheet} ${n}"
       subtitle: "${full-title}"
       process: [exercise-solution, attach-src, show-markers]
-      link: "${solution-label}"
+      link-page-label: "${solution-label}"
 
   - quarto-file:                                 # what the teacher writes, scaffold and solution marked
       name: "${base-name}-${exercises}-${preview}-${hash}"
       title: "${exercise-sheet} ${n}"
       subtitle: "${full-title}"
       process: [attach-src, show-markers]
-      link: "${preview-label}"
+      link-page-label: "${preview-label}"
 
   - quarto-file:                                 # single Jupyter notebook
       when: {work-files: notebook}
@@ -405,7 +405,7 @@ actions:
   - quarto-file:
       name: "${base-name}"
       title: "${full-title}"
-      link: "${slides-label}"
+      link-page-label: "${slides-label}"
 ```
 
 E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`.
@@ -437,7 +437,7 @@ Keys of every action:
 | `process` | processing steps, in this order | none |
 | `format` | `qmd` or `ipynb` | `qmd` |
 | `zip` | file zipped, the original deleted | `false` |
-| `link` | label on the link pages, with placeholders | not linked |
+| `link-page-label` | label on the link pages, with placeholders | not on the link pages |
 
 `archive`: copies the files of `add` into the folder `name`, zips it and deletes the folder.
 

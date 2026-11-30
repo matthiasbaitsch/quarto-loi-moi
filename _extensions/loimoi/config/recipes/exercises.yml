@@ -8,19 +8,19 @@ quarto-files:
     title: "${exercise-sheet} ${n}"
     subtitle: "${full-title}"
     process: [exercise-sheet]
-    link: "${exercise-sheet}"
+    link-page-label: "${exercise-sheet}"
 
   - name: "${base-name}-${exercises}-${solution}-${hash}"
     title: "${solutions-to-exercise-sheet} ${n}"
     subtitle: "${full-title}"
     process: [exercise-solution, attach-src, show-markers]
-    link: "${solution-label}"
+    link-page-label: "${solution-label}"
 
   - name: "${base-name}-${exercises}-${preview}-${hash}" 
     title: "${exercise-sheet} ${n}"
     subtitle: "${full-title}"
     process: [attach-src, show-markers]
-    link: "${preview-label}"
+    link-page-label: "${preview-label}"
 
   - when: { work-files: notebook }
     name: "${base-name}-${exercises}"

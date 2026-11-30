@@ -16,7 +16,7 @@ export class QuartoFileAction extends Action {
   readonly process: string[];
   readonly format: string; // `qmd` or `ipynb`
   readonly zip: boolean; // the file zipped and deleted
-  readonly link?: string; // label on the link pages, with placeholders
+  readonly linkPageLabel?: string; // label on the link pages, with placeholders
 
   constructor(settings: Yaml) {
     super(settings);
@@ -25,7 +25,7 @@ export class QuartoFileAction extends Action {
     this.process = (settings.process ?? []) as string[];
     this.format = (settings.format ?? "qmd") as string;
     this.zip = (settings.zip ?? false) as boolean;
-    this.link = settings.link as string | undefined;
+    this.linkPageLabel = settings["link-page-label"] as string | undefined;
   }
 
   file(sheet: ProductSheet): string {

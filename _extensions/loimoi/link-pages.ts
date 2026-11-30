@@ -79,14 +79,14 @@ ${sections.join("\n\n")}
   private links(collection: Collection): CollectionLinks {
     const settings = collection.settings;
     const linked = settings.recipe.actions.filter((action): action is QuartoFileAction =>
-      action instanceof QuartoFileAction && action.link !== undefined
+      action instanceof QuartoFileAction && action.linkPageLabel !== undefined
     );
     // The shelf as rendered by Quarto
     const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
     const extension = `.${settings.linkFormat}`;
     const productLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
       const files = linked.map((action) => ({
-        label: replacePlaceholders(action.link as string, sheet),
+        label: replacePlaceholders(action.linkPageLabel as string, sheet),
         file: join(renderedFolder, sheet["folder-name"], action.file(sheet).replace(/\.qmd$/, extension)),
       }));
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };

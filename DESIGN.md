@@ -363,7 +363,7 @@ classDiagram
     process: string[]
     format: string
     zip: boolean
-    link: string?
+    linkPageLabel: string?
   }
   class ArchiveAction {
     add: Record[]
@@ -403,7 +403,7 @@ classDiagram
 Remarks:
 
 - Collections from `learningMaterial.collections()`, the products of each from `new JobPlanner(collection).jobs()`
-- Per product: the actions of the recipe with a `link` (label, filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
+- Per product: the actions of the recipe with a `link-page-label` (filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
 ## Decisions
