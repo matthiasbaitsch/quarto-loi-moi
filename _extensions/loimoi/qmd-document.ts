@@ -72,9 +72,8 @@ export class QmdDocument {
     return new QmdDocument(this.header, this.nodes.flatMap((node) => node.map(f)));
   }
 
-  // A Jupyter notebook for `.ipynb`, otherwise Quarto
   write(file: string): void {
-    Deno.writeTextFileSync(file, file.endsWith(".ipynb") ? this.ipynb() : this.text());
+    Deno.writeTextFileSync(file, this.text());
   }
 }
 

@@ -1,14 +1,16 @@
 import { Action } from "./actions/action.ts";
 import { ArchiveAction } from "./actions/archive-action.ts";
+import { NotebookAction } from "./actions/notebook-action.ts";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { ProductFolder } from "./product-folder.ts";
 import type { Job } from "./job-planner.ts";
 import { join } from "jsr:@std/path@1";
 import { configFile, readYaml, Yaml } from "./utilities.ts";
 
-interface Option {
-  values: string[];
-  default: string;
+// A recipe file with the recipe it includes resolved
+interface Definition {
+  parameters: Yaml;
+  procedure: Yaml[];
 }
 
 export class Recipe {
@@ -18,16 +20,12 @@ export class Recipe {
     this.procedure = procedure;
   }
 
-  // The recipe `name` for the collection in `folder`; only the actions whose `when` matches the options, in the order
-  // of the recipe
-  static read(name: string, folder: string, recipeOptions: Record<string, string>): Recipe {
-    const definition = readYaml(configFile(`recipes/${name}.yml`, folder));
-    const options = { ...defaultOptions(definition), ...recipeOptions };
-    const procedure: Action[] = [];
-    for (const settings of definition.procedure as Yaml[]) {
-      if (applies(settings, options)) procedure.push(createAction(settings));
-    }
-    return new Recipe(procedure);
+  // The recipe `name` for the collection in `folder`, its parameters filled in: the value from `parameters`,
+  // otherwise the declared default
+  static read(name: string, folder: string, parameters: Yaml): Recipe {
+    const definition = readDefinition(name, folder);
+    const values = { ...definition.parameters, ...parameters };
+    return new Recipe(definition.procedure.map((settings) => createAction(fillParameters(settings, values) as Yaml)));
   }
 
   // In the folder of the product on the shelf; the values from `provides` are known before the first action runs
@@ -42,18 +40,35 @@ export class Recipe {
   }
 }
 
-// Whether the `when` of an action matches the options
-function applies(settings: Yaml, options: Record<string, string>): boolean {
-  return Object.entries((settings.when ?? {}) as Yaml).every(([option, value]) => options[option] === value);
+// The actions of the included recipe come first; on the same parameter, the including recipe's default wins
+function readDefinition(name: string, folder: string): Definition {
+  const yaml = readYaml(configFile(`recipes/${name}.yml`, folder));
+  const included = yaml.include === undefined
+    ? { parameters: {}, procedure: [] }
+    : readDefinition(yaml.include as string, folder);
+  return {
+    parameters: { ...included.parameters, ...(yaml.parameters ?? {}) as Yaml },
+    procedure: [...included.procedure, ...(yaml.procedure ?? []) as Yaml[]],
+  };
 }
 
-// An entry of `actions`, by its key `action`: `quarto-file` or `archive`
+// A value that is exactly `${parameter}` replaced by the parameter's value, also in lists and maps; other placeholders
+// stay for the product sheet
+function fillParameters(value: unknown, parameters: Yaml): unknown {
+  if (typeof value === "string") {
+    const key = value.match(/^\$\{([\w-]+)\}$/)?.[1];
+    return key !== undefined && key in parameters ? parameters[key] : value;
+  }
+  if (Array.isArray(value)) return value.map((item) => fillParameters(item, parameters));
+  if (typeof value === "object" && value !== null) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, fillParameters(item, parameters)]));
+  }
+  return value;
+}
+
+// An entry of `procedure`, by its key `action`: `quarto-file`, `notebook` or `archive`
 function createAction(settings: Yaml): Action {
-  return settings.action === "archive" ? new ArchiveAction(settings) : new QuartoFileAction(settings);
-}
-
-// The declared default of each option
-function defaultOptions(definition: Yaml): Record<string, string> {
-  const declared = (definition.options ?? {}) as Record<string, Option>;
-  return Object.fromEntries(Object.entries(declared).map(([name, option]) => [name, option.default]));
+  if (settings.action === "archive") return new ArchiveAction(settings);
+  if (settings.action === "notebook") return new NotebookAction(settings);
+  return new QuartoFileAction(settings);
 }

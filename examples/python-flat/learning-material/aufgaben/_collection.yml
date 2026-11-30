@@ -1,5 +1,8 @@
-recipe-options:
-  work-files: folder
+recipe: exercises-with-project
+parameters:
+  add:
+    - /_templates/exercises/_quarto.yml
+    - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"
 name: "${title-slug}"
 folder-name: "blatt-${nn}"
 base-name: "${name}"

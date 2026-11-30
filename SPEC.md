@@ -75,7 +75,7 @@ __output/exercises/c/
 
 How to make products in a collection from the source material
 
-1. Get the recipe for the kind of product in this collection
+1. Get the recipe named by this collection
 1. Collect a job for each product (source kit and product sheet)
 1. Use the recipe to make product k from job k, for k = 1 to N
 
@@ -107,7 +107,7 @@ Remarks:
 ### Making products
 
 - **Source kit**: the parts for one product, from the matching compartment of each of its building blocks; provides default values for name and titles
-- **Recipe** (`exercises.yml`): options and a procedure, the sequence of actions that make a product from its source kit
+- **Recipe** (`exercises.yml`): parameters and a procedure, the sequence of actions that make a product from its source kit; may include another recipe
 - **Action**: performs one specific task
 - **Product sheet**: the values for one product (number, name, titles, …), from k, the source kit and the collection; used in recipes and parts as `${…}`
 - **Job**: a source kit and its product sheet: everything needed to make one product
@@ -153,7 +153,7 @@ Remarks:
 - Building blocks identified by their path in the source material, with numbers (e.g. `10-convergence/10-sequences`)
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
 - Compartment names in English or German, e.g. `exercises/` or `aufgaben/`
-- Folders and files starting with `_` or `.` ignored, also Quarto's `…_files` folders
+- Folders and files starting with `_` or `.` ignored, also Quarto's `…_files` folders; read only where a recipe names them (e.g. `/_templates/…`)
 - Folders of a compartment (e.g. `images/`, `data/`) copied into the folder of the product (a zipped notebook contains only the notebook); error if two compartments of the product have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
 
 ## Learning material
@@ -163,8 +163,8 @@ Examples for folder layout
 ```         
 learning-material/
 ├── _loimoi.yml             settings for the course (optional)
-├── exercises/              collection, by convention
-│   ├── _collection.yml     empty
+├── exercises/              collection, compartment by convention
+│   ├── _collection.yml     only the recipe
 │   ├── _quarto.yml
 │   └── c/                  shelf
 ├── theory-slides/          collection, with configuration
@@ -186,6 +186,7 @@ name: "${title-slug}"                               # for all collections
 Example for `learning-material/exercises/_collection.yml`
 
 ```yml
+recipe: exercises-with-notebook                     # recipe that makes the products
 first-number: 1                                     # number of the first product
 products:                                           # one entry per product
   - blocks: [10-convergence/10-sequences]           # name and titles from the building block
@@ -199,7 +200,7 @@ products:                                           # one entry per product
 Remarks:
 
 - Products put on the shelf `c/` (in `.gitignore`)
-- A collection is a folder with a `_collection.yml`, which may be empty
+- A collection is a folder with a `_collection.yml`, which names its recipe
 - Settings for the course in `_loimoi.yml`, for a collection in `_collection.yml`; some may be in both, then the collection's value applies (see the appendix)
 - Sensible defaults for all settings
 - `.qmd` files of a compartment combined in name order, compartments of a product in the given order
@@ -238,48 +239,37 @@ A program of its own, `_extensions/loimoi/write-teacher-link-pages.ts`, run with
 
 ### Recipes
 
-A recipe is a YAML file with the sequence of actions that make a product from its source kit.
-
-The recipe is selected in `_collection.yml`, otherwise by convention:
+A recipe is a YAML file with the sequence of actions that make a product from its source kit. Each collection names its recipe in `_collection.yml` and sets the values of its parameters:
 
 ```yml
-recipe: exercises
-recipe-options:
-  work-files: folder
+recipe: exercises-with-project
+parameters:
+  add:
+    - /_templates/exercises/_quarto.yml
 ```
 
-Example for a recipe with an option
+A recipe may include another recipe, as a cookbook refers to a basic recipe, and declare parameters with defaults; `${parameter}` stands for a whole value, lists and maps included:
 
 ```yml
-options:
-  variant:
-    values: [a, b, c]
-    default: a
+include: exercises                               # its actions first
+
+parameters:
+  add: []                                        # default
 
 procedure:
-  - action: quarto-file
-    name: "${base-name}-always"                  # for every value
-    process: [...]
-
-  - action: quarto-file
-    when: {variant: a}
-    name: "${base-name}-only-a"
-    process: [...]
-
-  - action: quarto-file
-    when: {variant: b}
-    name: "${base-name}-only-b"
-    process: [...]
+  - action: archive
+    name: "${base-name}-${exercises}"
+    add: "${add}"
 ```
 
 Remarks:
 
+- Parameters filled in when the recipe is read, the value from `parameters` in `_collection.yml`, otherwise the default; placeholders of the product sheet in their values (e.g. `${name}`) filled in for each product
+- A parameter of an included recipe comes along; on the same name, the including recipe's default wins
 - Own files (`recipes/`, `words/`) in `_loimoi/`, the first one found upward from the collection folder
-- Recipe and compartment of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the recipe `exercises` and the compartments `aufgaben/`)
+- Compartment of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the compartments `aufgaben/`)
 - Source material folder set with `source-material` in `_loimoi.yml`, otherwise found upward from the learning material folder, named after one of the names in `conventions.yml` (`source-material/` or `bausteine/`); error if there is none, or several in the same folder
 - Predefined recipes come with loi-moi; own recipes in `_loimoi/recipes/` override them by name
-- A recipe might declare options
-- Use options with care (readability, maintenance)
 
 ### Exercises
 
@@ -330,7 +320,7 @@ learning-material/exercises/c/
 Examples for work files
 
 ```
-single notebook (as in numPDE)                  Positron project (as in Mathematik B)
+exercises-with-notebook (as in numPDE)          exercises-with-project (as in Mathematik B)
 
 01-convergence-sequences-exercises.zip          01-convergence-sequences-exercises.zip
 └── 01-convergence-sequences-exercises.ipynb    └── 01-convergence-sequences-exercises/
@@ -340,16 +330,11 @@ single notebook (as in numPDE)                  Positron project (as in Mathemat
                                                     └── data/fibonacci.csv
 ```
 
-#### Recipe
+#### Recipes
 
-The predefined recipe `exercises.yml`:
+The predefined recipe `exercises.yml`, alone for sheets on paper:
 
 ```yml
-options:
-  work-files:
-    values: [notebook, folder]
-    default: notebook
-
 procedure:
   - action: quarto-file
     name: "${base-name}-${exercises}"
@@ -371,29 +356,39 @@ procedure:
     subtitle: "${full-title}"
     process: [attach-src, show-markers]
     teacher-link-pages-label: "${preview-label}"
+```
 
-  - action: quarto-file                          # single Jupyter notebook
-    when: {work-files: notebook}
+`exercises-with-notebook.yml`, the work files a single Jupyter notebook:
+
+```yml
+include: exercises
+
+procedure:
+  - action: notebook
     name: "${base-name}-${exercises}"
     title: "${exercise-sheet} ${n}"
     process: [exercise-scaffold, replace-code]
-    format: ipynb
-    zip: true                                    # notebook deleted after zip
     provides: work-files
+```
 
-  - action: quarto-file                          # folder, e.g. a project
-    when: {work-files: folder}
+`exercises-with-project.yml`, the work files a folder, e.g. a project:
+
+```yml
+include: exercises
+
+parameters:
+  add: []                                        # e.g. templates
+
+procedure:
+  - action: quarto-file
     name: "${base-name}-${exercises}/${name}-${exercises}"
     title: "${exercise-sheet} ${n}"
     process: [exercise-scaffold, replace-code]
 
   - action: archive                              # folder deleted after zip
-    when: {work-files: folder}
     name: "${base-name}-${exercises}"
     provides: work-files
-    add:
-      - /_templates/exercises/_quarto.yml
-      - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"
+    add: "${add}"
 ```
 
 ### Slides
@@ -425,22 +420,26 @@ Keys of every action:
 
 | Key | Meaning | Default |
 |---|---|---|
-| `action` | which action: `quarto-file` or `archive` | required |
+| `action` | which action: `quarto-file`, `notebook` or `archive` | required |
 | `name` | file written, relative to the product folder, without extension, with placeholders | required |
-| `when` | option values for which the action runs, e.g. `{work-files: folder}` | always |
 | `provides` | placeholder filled with the URL of the file, e.g. `work-files` | – |
 
-`quarto-file`: combines the `.qmd` files of the compartments, runs the processing steps and writes a Quarto file or a Jupyter notebook; the folders of the compartments are copied next to it.
+`quarto-file` and `notebook` combine the `.qmd` files of the compartments and run the processing steps:
 
 | Key | Meaning | Default |
 |---|---|---|
 | `title`, `subtitle` | title and subtitle in the header, with placeholders | from the parts |
 | `process` | processing steps, in this order | none |
-| `format` | `qmd` or `ipynb` | `qmd` |
-| `zip` | file zipped, the original deleted | `false` |
+
+`quarto-file`: writes a Quarto file; the folders of the compartments are copied next to it.
+
+| Key | Meaning | Default |
+|---|---|---|
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
-`archive`: copies the files of `add` into the folder `name`, zips it and deletes the folder.
+`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text).
+
+`archive`: copies the files of `add` into the folder `name`, which an earlier action wrote, zips it and deletes the folder.
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -490,15 +489,15 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | Property | Meaning | Set in | Default |
 |---|---|---|---|
 | `base-name`, `folder-name` | patterns for the base of the file names and the product folder | course, collection | `${folder-name}`, `${nn}-${name}` |
-| `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); convention(recipe); error |
+| `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); error |
 | `first-number` | number of the first product | collection | `1` |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`) | course, collection | `html` |
 | `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
+| `parameters` | values of the parameters of the recipe | collection | recipe |
 | `products` | the products, one entry each | collection | from building blocks |
-| `recipe` | recipe that makes the products | collection | convention(folder); error |
-| `recipe-options` | options of the recipe | collection | recipe |
+| `recipe` | recipe that makes the products | collection | required |
 
 #### Properties of the product (product sheet)
 

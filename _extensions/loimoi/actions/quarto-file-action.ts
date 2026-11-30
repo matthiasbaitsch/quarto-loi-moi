@@ -1,58 +1,30 @@
 import { ensureDirSync, existsSync } from "jsr:@std/fs@1";
-import { basename, dirname, relative } from "jsr:@std/path@1";
-import { MergeSetupCells } from "../processing-steps/merge-setup-cells.ts";
-import { Pipeline } from "../processing-steps/pipeline.ts";
-import { ReplacePlaceholders } from "../processing-steps/replace-placeholders.ts";
+import { dirname, relative } from "jsr:@std/path@1";
 import { ProductFolder } from "../product-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { QmdDocument } from "../qmd-document.ts";
 import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
 import { ProductSheet } from "../product-sheet-maker.ts";
-import { Action } from "./action.ts";
+import { DocumentAction } from "./document-action.ts";
 
-export class QuartoFileAction extends Action {
-  readonly title?: string;
-  readonly subtitle?: string;
-  readonly process: string[];
-  readonly format: string; // `qmd` or `ipynb`
-  readonly zip: boolean; // the file zipped and deleted
+export class QuartoFileAction extends DocumentAction {
   readonly teacherLinkPagesLabel?: string; // label on the teacher link pages, with placeholders
 
   constructor(settings: Yaml) {
     super(settings);
-    this.title = settings.title as string | undefined;
-    this.subtitle = settings.subtitle as string | undefined;
-    this.process = (settings.process ?? []) as string[];
-    this.format = (settings.format ?? "qmd") as string;
-    this.zip = (settings.zip ?? false) as boolean;
     this.teacherLinkPagesLabel = settings["teacher-link-pages-label"] as string | undefined;
   }
 
   file(sheet: ProductSheet): string {
-    return `${replacePlaceholders(this.name, sheet)}.${this.zip ? "zip" : this.format}`;
+    return `${replacePlaceholders(this.name, sheet)}.qmd`;
   }
 
   run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {
-    const pipeline = new Pipeline({
-      srcFiles: kit.files("src/*", { absolute: true }),
-      appendix: sheet.appendix,
-    });
-    pipeline.addStep(new ReplacePlaceholders(sheet));
-    pipeline.addStep(new MergeSetupCells());
-    for (const step of this.process) pipeline.addStep(step);
-    const doc = pipeline.run(kit.document());
-
-    const header = { ...doc.header };
-    if (this.title !== undefined) header.title = replacePlaceholders(this.title, sheet);
-    if (this.subtitle !== undefined) header.subtitle = replacePlaceholders(this.subtitle, sheet);
+    const doc = this.document(kit.document(), kit, sheet);
     const name = replacePlaceholders(this.name, sheet);
-    const file = folder.path(`${name}.${this.format}`);
+    const file = folder.path(`${name}.qmd`);
     ensureDirSync(dirname(file));
-    new QmdDocument(header, doc.nodes).write(file);
-    if (this.zip) {
-      folder.zip({ [basename(file)]: Deno.readFileSync(file) }, `${name}.zip`);
-      Deno.removeSync(file);
-    }
+    doc.write(file);
     const target = folder.sub(dirname(name));
     copyImages(doc, kit, target);
     copyFolders(kit, target, this.process.includes("exercise-scaffold"));

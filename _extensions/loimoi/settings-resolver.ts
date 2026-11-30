@@ -30,9 +30,8 @@ export class SettingsResolver {
     const name = basename(folder);
     const configuration = Configuration.read(folder);
     const productSettings = SettingsResolver.productSettings(configuration.productConfigurations());
-    const recipeName = configuration.getString("recipe", Conventions.recipeName(name));
-    const compartmentName = configuration.getString("compartment", Conventions.compartmentName(recipeName, name));
-    const recipe = Recipe.read(recipeName, folder, configuration.getRecord("recipe-options"));
+    const compartmentName = configuration.getString("compartment", Conventions.compartmentName(name));
+    const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
     const quarto = quartoConfig(folder);
     const outputPath = (((quarto.project ?? {}) as Yaml)["output-dir"] ?? ".") as string;
     const lang = configuration.getString("lang", (quarto.lang as string | undefined) ?? Conventions.lang(name) ?? "en");

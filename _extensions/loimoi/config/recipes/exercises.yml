@@ -1,8 +1,3 @@
-options:
-  work-files:
-    values: [notebook, folder]
-    default: notebook
-
 procedure:
   - action: quarto-file
     name: "${base-name}-${exercises}"
@@ -24,26 +19,3 @@ procedure:
     subtitle: "${full-title}"
     process: [attach-src, show-markers]
     teacher-link-pages-label: "${preview-label}"
-
-  - action: quarto-file
-    when: { work-files: notebook }
-    name: "${base-name}-${exercises}"
-    title: "${exercise-sheet} ${n}"
-    process: [exercise-scaffold, replace-code]
-    format: ipynb
-    zip: true
-    provides: work-files
-
-  - action: quarto-file
-    when: { work-files: folder }
-    name: "${base-name}-${exercises}/${name}-${exercises}"
-    title: "${exercise-sheet} ${n}"
-    process: [exercise-scaffold, replace-code]
-
-  - action: archive
-    when: { work-files: folder }
-    name: "${base-name}-${exercises}"
-    provides: work-files
-    add:
-      - /_templates/exercises/_quarto.yml
-      - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"

@@ -1,9 +1,9 @@
 # Collection keys, and a common key that replaces the course's value
 link-format: html
 first-number: 3
-recipe: exercises
-recipe-options:
-  work-files: folder
+recipe: exercises-with-project
+parameters:
+  add: []
 compartment: aufgaben
 products:
   - blocks: [10-convergence/10-sequences]

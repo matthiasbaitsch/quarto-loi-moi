@@ -9,18 +9,9 @@ collection-languages:
   slides: en
   folien: de
 
-# Collection folder → recipe
-collection-recipes:
-  exercises: exercises
-  aufgaben: exercises
-  slides: slides
-  folien: slides
-
-# Recipe → collection folder → compartment
+# Collection folder → compartment
 compartments:
-  exercises:
-    exercises: exercises
-    aufgaben: aufgaben
-  slides:
-    slides: slides
-    folien: folien
+  exercises: exercises
+  aufgaben: aufgaben
+  slides: slides
+  folien: folien

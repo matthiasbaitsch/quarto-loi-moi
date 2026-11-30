@@ -13,6 +13,7 @@
 ## Later
 
 - [ ] Selection of building blocks by subtree, products in folder order, so no product list is needed (e.g. `folien-r-alle` only the R building blocks of Mathe B; r-topics `theory-slides` and `programming-slides`). Not needed yet: Mathe B, the only course with several subtrees, lists its products by hand.
+- [ ] Try to simplify recipes. Parameters stay: filled into each recipe that has the slot, they are clear, and setting them is preferred over writing recipes of one's own.
 - [ ] Mathe B: solution sheet with executed code.
 - [ ] Recipes for slides, course notes, all slides, course slides; Informatik (C#).
 - [ ] Several collections in one render.

@@ -46,8 +46,8 @@ export class Configuration {
     return this.get(key) as string[];
   }
 
-  getRecord(key: string): Record<string, string> {
-    return this.get(key) as Record<string, string>;
+  getRecord(key: string): Yaml {
+    return this.get(key) as Yaml;
   }
 
   // A configuration for each entry of `products`, undefined without

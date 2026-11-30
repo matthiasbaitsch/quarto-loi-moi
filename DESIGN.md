@@ -136,7 +136,7 @@ classDiagram
 Remarks:
 
 - `read(...files)`: headers merged, error if values clash
-- `write(file)`: a Jupyter notebook for `.ipynb`, otherwise Quarto
+- `write(file)`: a Quarto file; `ipynb()` the document as a Jupyter notebook
 - `map(f)`: each node replaced by `f(node)` (none, itself, or several); a `QmdDiv` maps its children first
 - `transformText(f)`: a new node with `f` applied to each line of text; a `QmdDiv` only to its children (its opening line holds fixed things); a `QmdCodeCell` unchanged, as its code may use `${…}` itself (shell, JavaScript)
 - `options()`: read from the `#|` lines when asked, so they always match the lines
@@ -242,9 +242,8 @@ classDiagram
     productConfigurations() Configuration[]?
   }
   class Conventions {
-    compartmentName(recipeName, collectionName)$ string?
+    compartmentName(collectionName)$ string?
     lang(collectionName)$ string?
-    recipeName(collectionName)$ string?
     sourceMaterialNames()$ string[]
   }
   class CourseSettings {
@@ -343,12 +342,14 @@ Remarks:
 classDiagram
   direction TD
   Recipe "1" --> "*" Action
-  Action <|-- QuartoFileAction
+  Action <|-- DocumentAction
+  DocumentAction <|-- QuartoFileAction
+  DocumentAction <|-- NotebookAction
   Action <|-- ArchiveAction
   Action ..> ProductFolder : writes into
   class Recipe {
     procedure: Action[]
-    read(name: string, folder: string, options: Record)$ Recipe
+    read(name: string, folder: string, parameters: Record)$ Recipe
     run(job: Job, shelfFolder: string)
   }
   class Action {
@@ -358,12 +359,14 @@ classDiagram
     file(sheet: ProductSheet) string
     run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder)
   }
-  class QuartoFileAction {
+  class DocumentAction {
+    <<abstract>>
     title: string?
     subtitle: string?
     process: string[]
-    format: string
-    zip: boolean
+    document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet) QmdDocument
+  }
+  class QuartoFileAction {
     teacherLinkPagesLabel: string?
   }
   class ArchiveAction {
@@ -382,10 +385,12 @@ classDiagram
 
 Remarks:
 
-- `QuartoFileAction` copies the folders of the compartments next to the written file (not into a zip; special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.` and `…_files` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
+- `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set; the source is `kit.document()`
+- `QuartoFileAction` copies the folders of the compartments next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.` and `…_files` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
-- `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder other actions may have filled
-- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), adds the values from `provides` to the product sheet (`file()` of the action), runs the actions in order in that folder
+- `NotebookAction` writes only the zipped notebook, no folders
+- `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder an earlier action filled
+- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), adds the values from `provides` to the product sheet (`file()` of the action), runs the actions in order in that folder
 
 ### Teacher link pages
 
@@ -416,7 +421,7 @@ Remarks:
 - **No project type.** A Quarto project has one type, collections need different ones (`book` for course notes); so `_quarto.yml` names the pre-render script, shared settings via `metadata-files`. Quarto requires an extension to contribute something: loi-moi contributes the metadata `loimoi: true`.
 - **Code runs on copies.** The folders of the compartments are copied into the folder of the product on the shelf, so code reading `data/…` runs there as in the work files; no folder name fixed, no working directory changed per language (as in the prototype).
 - **Settings resolved in one place.** `SettingsResolver` follows the usual layered configuration (sources in a fixed order, the first value wins, then typed and checked), without a generic framework: about a dozen settings, and some defaults depend on other values.
-- **Steps only change content.** How a file is written (`format`, `zip`) is a setting of `QuartoFileAction`, not a step.
+- **Steps only change content.** How a document is written (Quarto file, zipped notebook) is an action (`QuartoFileAction`, `NotebookAction`), not a step.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.
 
 ## Development

@@ -10,7 +10,9 @@ products:
   - blocks: [theory/continuity, programming/continuity]
     product-title: Continuity
 
-recipe: exercises
-recipe-options:
-  work-files: folder
+recipe: exercises-with-project
+parameters:
+  add:
+    - /_templates/exercises/_quarto.yml
+    - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"
 first-number: 5

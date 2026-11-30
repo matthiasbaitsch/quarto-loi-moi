@@ -18,7 +18,7 @@ course:
 collection:
   first-number: 1
   recipe:
-  recipe-options: {}
+  parameters: {}
   compartment:
   products:
 
