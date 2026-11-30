@@ -1,0 +1,149 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 3
+subtitle: Grundlagen von ggplot2
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+d_pinguine <- penguins
+library(readxl)
+d_bruecken <- read_excel("daten/Brueckenstatistik-excel.xlsx") |> filter(baujahr >= 1900, baujahr <= 2026)
+```
+
+::: {#exr-erster-plot}
+## Ein erster Plot Schritt für Schritt
+
+### Schritt 1: Daten anschauen
+
+### Schritt 2: Leere Zeichenfläche
+
+### Schritt 3: Punkte
+
+### Schritt 4: Farbe
+
+### Schritt 5: Form
+
+### Schritt 6: Größe und Transparenz für alle Punkte
+
+### Schritt 7: Beschriftung
+
+::: {.lm-solution}
+### Fertiger Plot
+
+```{r}
+ggplot(data = d_pinguine) +
+  geom_point(
+    mapping = aes(x = flipper_len, y = body_mass, color = species, shape = island),
+    size = 3,
+    alpha = 0.5
+  ) +
+  labs(
+    x = "Flossenlänge in mm",
+    y = "Körpermasse in g",
+    color = "Art",
+    shape = "Insel",
+    title = "Pinguine in der Antarktis"
+  )
+```
+
+### Daten
+
+- `d_pinguine` ist ein Dataframe mit 344 Zeilen (Beobachtungen) und 8 Spalten (Merkmale).
+- Statistische Einheit: ein Pinguin. Jede Zeile beschreibt einen Pinguin.
+- `species` (Art) und `island` (Insel): diskret, nominalskaliert, qualitativ.
+- `flipper_len` (Flossenlänge) und `body_mass` (Körpermasse): stetig, verhältnisskaliert, quantitativ. Erfasst sind sie allerdings in ganzen Millimetern bzw. Gramm, die Daten selbst sind also diskret (wie die Körpergröße im Skript).
+- `NA` (*not available*) bedeutet, dass der Wert fehlt, z. B. weil er nicht gemessen wurde.
+
+### Beobachtungen
+
+- Schritt 2: `ggplot(...)` erzeugt nur die leere Zeichenfläche. Es fehlt noch die Angabe, was gezeichnet werden soll.
+- Schritt 3: Jeder Punkt ist ein Pinguin, x ist die Flossenlänge, y die Körpermasse. Bei zwei Pinguinen fehlen die Messwerte (`NA`), sie können nicht gezeichnet werden.
+- Schritt 4: Die Farbe hängt von der Art ab. ggplot ordnet jeder Art eine Farbe zu und erzeugt dazu die Legende.
+- Schritt 5: Die Form hängt von der Insel ab. Gentoo-Pinguine gibt es nur auf Biscoe, Chinstrap nur auf Dream, Adelie auf allen drei Inseln.
+- Schritt 6: Innerhalb von `aes(...)` wird eine visuelle Eigenschaft einem Merkmal zugeordnet, sie ändert sich also von Punkt zu Punkt. Außerhalb gilt der Wert für alle Punkte gleich.
+- Schritt 7: `labs(...)` setzt Achsenbeschriftungen, Titel der Legenden und Titel des Plots.
+
+### Warnung beseitigen
+
+Beim fertigen Plot oben meldet R "Removed 2 rows containing missing values". Lesen Sie solche Meldungen immer: Hier fehlen bei zwei Pinguinen Flossenlänge und Körpermasse (`NA`), ggplot lässt sie deshalb weg. Das ist in Ordnung, sollte aber eine bewusste Entscheidung sein. Mit `drop_na` entfernen Sie die beiden Zeilen ausdrücklich, und die Warnung verschwindet:
+
+```{r}
+d_pinguine_vollstaendig <- drop_na(d_pinguine, flipper_len, body_mass)
+ggplot(data = d_pinguine_vollstaendig) +
+  geom_point(mapping = aes(x = flipper_len, y = body_mass))
+```
+:::
+:::
+
+::: {#exr-plots-selbst-erstellen}
+## Plots mit ggplot2 selbst erstellen
+
+### Ein kleiner Datensatz
+
+::: {.lm-solution}
+```{r}
+d_klein <- tibble(
+  a = c(1, 2, 3, 4),
+  b = c(2, 4, 1, 3),
+  c = c("x", "y", "x", "y"),
+  d = c(1, 4, 2, 3)
+)
+
+ggplot(data = d_klein) +
+  geom_point(mapping = aes(x = a, y = b, color = c, size = d))
+```
+:::
+
+### Zustand der Brücken an Bundesfernstraßen
+
+::: {.lm-solution}
+Dataframe
+
+- Statistische Einheit: ein Bauwerk bzw. Teilbauwerk. Jede Zeile beschreibt eines.
+- `baujahr` ist quantitativ (diskret, intervallskaliert), `baustoffklasse` ist qualitativ (nominalskaliert).
+- Die Zustandsnote ist ordinalskaliert wie eine Schulnote: Sie lässt sich ordnen, aber Abstände und Quotienten sind nicht sinnvoll interpretierbar. Eine Brücke mit Note 3.0 ist nicht "doppelt so schlecht" wie eine mit Note 1.5.
+
+Zustandsnote und Baujahr
+
+```{r}
+ggplot(data = d_bruecken) +
+  geom_point(mapping = aes(x = baujahr, y = zustandsnote))
+```
+
+Die Punkte überdecken sich so stark, dass man kaum etwas erkennt. Sie liegen in Zeilen, weil die Zustandsnote nur in Schritten von 0.1 vergeben wird, und viele Brücken haben dasselbe Baujahr und dieselbe Note.
+
+```{r}
+ggplot(data = d_bruecken) +
+  geom_jitter(mapping = aes(x = baujahr, y = zustandsnote), alpha = 0.05)
+```
+
+- Viele Brücken stammen aus den 1930er Jahren (Bau der ersten Autobahnen) und vor allem aus der Zeit von etwa 1960 bis heute.
+- Neuere Brücken haben tendenziell bessere Noten. Noten von 3.0 und schlechter kommen vor allem bei Brücken aus den 1960er und 1970er Jahren vor.
+
+Baustoffe
+
+```{r}
+ggplot(data = d_bruecken) +
+  geom_jitter(mapping = aes(x = baujahr, y = zustandsnote, color = baustoffklasse), alpha = 0.2) +
+  labs(x = "Baujahr", y = "Zustandsnote", color = "Baustoff")
+```
+
+Viel lässt sich nicht erkennen. Die meisten Brücken sind aus Beton/Stahlbeton oder Spannbeton, die Farben der anderen Baustoffe gehen zwischen den vielen sich überdeckenden Punkten unter.
+
+```{r}
+ggplot(data = d_bruecken) +
+  geom_jitter(mapping = aes(x = baujahr, y = zustandsnote), alpha = 0.2) +
+  labs(x = "Baujahr", y = "Zustandsnote") +
+  facet_wrap(~baustoffklasse)
+```
+
+- Spannbetonbrücken wurden vor allem ab etwa 1960 gebaut. Bei denen aus den 1960er und 1970er Jahren gibt es viele Noten von 3.0 und schlechter.
+- Bei Beton/Stahlbeton sieht man die vielen Brücken aus den 1930er Jahren. Noten von 3.0 und schlechter kommen bei Brücken bis etwa 1980 vor, bei neueren Brücken kaum.
+- Bei Stahl und Stahlverbund gibt es ebenfalls einige schlechte Noten bei Brücken aus den 1960er und 1970er Jahren.
+- Holz, Stein und sonstige Baustoffe kommen nur selten vor.
+:::
+:::

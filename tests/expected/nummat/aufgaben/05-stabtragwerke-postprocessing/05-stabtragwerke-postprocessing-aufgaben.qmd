@@ -1,0 +1,68 @@
+---
+title: Aufgabenblatt 5
+subtitle: 'Stabtragwerke: Postprocessing'
+---
+
+Laden Sie das [Notebook](05-stabtragwerke-postprocessing-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+```{python}
+#| label: setup
+#| include: false
+%load_ext autoreload
+%autoreload 2
+
+import numpy as np
+import matplotlib.pyplot as plt
+from src.truss import *
+from src.structures import *
+```
+
+::: {#exr-groesse-des-systems}
+## Größe des Systems
+
+Erstellen Sie eine Funktion `struct_size(s)` (später in `src/truss.py`), mit der ein Maß für die Abmessungen des Tragwerks ermittelt wird. Verwenden Sie die Funktion in `draw_system`, um die Kräfte passend zur Größe des Tragwerks zu zeichnen. Eine gute Möglichkeit besteht darin, das geometrische Mittel von Breite und Höhe des Systems zu verwenden, also
+$$
+  \sqrt{(x_{\max} - x_{\min}) \cdot (y_{\max} - y_{\min})}.
+$$
+Bei einem flachen System, zum Beispiel einem einzelnen horizontalen Stab, ist das Produkt null. Verwenden Sie dann die größere der beiden Abmessungen.
+:::
+
+::: {#exr-darstellung}
+## Darstellung der Berechnungsergebnisse
+
+Die folgenden Abbildungen zeigen verschiedene Möglichkeiten, die berechneten Ergebnisse darzustellen. Sie sollen als Anregung dienen, Ihre eigenen Ergebnisse können (müssen aber nicht) auch anders dargestellt werden.
+
+![](bilder/darstellung-verformung.png){width="34%"} ![](bilder/darstellung-normalkraefte.png){width="34%"} ![](bilder/darstellung-ausgabe.png){width="25%"}
+
+### Verformung
+
+Erstellen Sie eine Funktion `draw_deformation(s)` zum Plotten des verformten Systems.
+
+### Normalkräfte
+
+Implementieren Sie eine Funktion `draw_member_forces(s)`, mit der die Normalkräfte dargestellt werden können.
+
+Tipp: Sie können den Vektor $\mathbf{d}_0$ um 90° drehen, mit der Normalkraft und einem geeigneten Faktor skalieren und zu den Knotenkoordinaten eines Stabes addieren. Flächen zeichnen Sie mit `Polygon` aus `matplotlib.patches`, man könnte aber auch Linien verwenden wie in RSTAB.
+
+### Ausgabe der Berechnungsergebnisse
+
+Geben Sie die berechneten Verschiebungen und Normalkräfte in einer Funktion `print_results(s)` als Tabellen aus.
+:::
+
+::: {#exr-anwendungen}
+## Anwendungen
+
+### Eigenes Tragwerk
+
+Stellen Sie Verformung und Normalkräfte für Ihr Anwendungsbeispiel aus dem Aufgabenblatt "Datenstrukturen und Visualisierung" graphisch dar.
+
+### Wäscheleine
+
+Berechnen Sie mit Ihrem Programm die Verformung einer Wäscheleine von $\SI{5}{\metre}$ Länge (Stahlseil, $\SI{3}{\milli\metre}$ Durchmesser) mit einem Wäschestück (Masse $\SI{1}{\kilo\gram}$ als Einzellast in der Mitte).
+
+### Statisch unterbestimmte Systeme
+
+Was passiert, wenn Sie ein statisch unterbestimmtes System berechnen? Was hat das mit der Theorie der linearen Gleichungssysteme aus Mathematik 1 zu tun?
+
+Tipp: Für eine gegebene Verschiebung $\hat{\mathbf{u}}$ liefert das Produkt $\hat{\mathbf{K}}\hat{\mathbf{u}}$ die äußeren Kräfte, mit denen ein Gleichgewichtszustand erreicht wird. Was bedeutet es in diesem Zusammenhang, wenn das lineare Gleichungssystem $\hat{\mathbf{K}}\hat{\mathbf{u}} = \mathbf{0}$ nichttriviale Lösungen $\hat{\mathbf{u}} \neq \mathbf{0}$ besitzt?
+:::

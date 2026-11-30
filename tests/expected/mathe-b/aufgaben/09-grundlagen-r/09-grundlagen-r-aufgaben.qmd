@@ -1,0 +1,77 @@
+---
+title: Aufgabenblatt 9
+subtitle: Grundlagen R
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+Laden Sie das Positron-Projekt [09-grundlagen-r-aufgaben.zip](09-grundlagen-r-aufgaben.zip) herunter und entpacken Sie die Datei. Bearbeiten Sie die Aufgaben in `grundlagen-r-aufgaben.qmd`.
+
+::: {#exr-rechengenauigkeit}
+## Rechengenauigkeit
+
+1. Berechnet R den Wert $10^{16}(1 - \frac{1}{49} \cdot (5 \cdot 18 - 83)^2)$ korrekt? Warum ist das so?
+1. Ist $(3 + 4^5) - 23$ ohne Rest durch 7 teilbar?
+:::
+
+::: {#exr-variablen}
+## Variablen
+
+1. Definieren Sie für sich (oder jemand anderen) die Variablen `name`, `age`, `weight` und `height`.
+1. Berechnen Sie den BMI (Gewicht durch Körpergröße in Metern zum Quadrat).
+1. Geben Sie in einer Zeile Namen, Alter und BMI (drei signifikante Stellen) aus.
+:::
+
+::: {#exr-mittelwert-standardabweichung}
+## Mittelwert und Standardabweichung
+
+Berechnen Sie für die Werte $0, 1, 2, \dots, 10$ Mittelwert und Standardabweichung, ohne die Funktionen `mean`, `sd` und `var` zu verwenden.
+:::
+
+::: {#exr-vektoren}
+## Vektoren
+
+1. Erzeugen Sie die Vektoren mit den Zahlen $1, 2, \dots, 10$, mit den Zahlen $0, 0.1, 0.2, \dots, 1$ und mit den Zahlen $1, 1, 2, 2, 3, 3$.
+1. Berechnen Sie die Quadrate der Zahlen von 1 bis 10 und deren Summe.
+1. Welche der Zahlen von 1 bis 100 sind durch 7 teilbar? Wie viele sind es?
+:::
+
+::: {#exr-dataframes}
+## Dataframes
+
+Die Tabelle enthält Einwohnerzahl und Fläche von drei Städten im Ruhrgebiet (gerundet).
+
+| Stadt    | Einwohner | Fläche (km²) |
+|----------|-----------|--------------|
+| Bochum   | 365000    | 145          |
+| Dortmund | 595000    | 281          |
+| Essen    | 584000    | 210          |
+
+1. Erzeugen Sie mit `tibble()` einen Dataframe mit den Merkmalen `stadt`, `einwohner` und `flaeche`.
+1. Geben Sie die Einwohnerzahlen als Vektor aus.
+1. Berechnen Sie die Einwohnerdichte (Einwohner pro km²) der drei Städte. Welche Stadt ist am dichtesten besiedelt?
+:::
+
+::: {#exr-datumswerte}
+## Datumswerte einlesen
+
+Lesen Sie die folgenden Datumswerte ein: `"1. Januar 2010"`, `"2015-Mar-06"`, `"6 Jun 2011"`, `"August 19 (1966)"`, `"12/30/14"`
+:::
+
+::: {#exr-geburtstag}
+## Geburtstag
+
+1. An welchem Wochentag sind Sie geboren?
+1. Welcher Tag im Jahr war das?
+:::
+
+::: {#exr-zeitdifferenzen}
+## Zeitdifferenzen
+
+1. Wie viele Tage sind Sie heute alt?
+1. Geben Sie das Ergebnis mit `sprintf()` als Satz aus, zum Beispiel „Ich bin 12345 Tage alt.“
+:::

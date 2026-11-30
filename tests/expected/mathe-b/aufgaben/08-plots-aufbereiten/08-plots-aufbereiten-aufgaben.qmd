@@ -1,0 +1,53 @@
+---
+title: Aufgabenblatt 8
+subtitle: Plots aufbereiten
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/data-exercise-03.Rdata")
+load("daten/data-exercise-06.Rdata")
+```
+
+Laden Sie das Positron-Projekt [08-plots-aufbereiten-aufgaben.zip](08-plots-aufbereiten-aufgaben.zip) herunter und entpacken Sie die Datei. In `plots-aufbereiten-aufgaben.qmd` finden Sie zu jeder Aufgabe einen Plot, den Sie aufbereiten sollen.
+
+::: {#exr-entfernungen}
+## Entfernungen in andere Städte
+
+Bereiten Sie das Balkendiagramm der Entfernungen von Bochum in andere Städte auf:
+
+1. Sortieren Sie die Balken nach der Entfernung.
+1. Beschriften Sie die y-Achse mit Einheit, die Beschriftung der x-Achse ist überflüssig.
+1. Sorgen Sie dafür, dass sich die Städtenamen nicht überlappen.
+:::
+
+::: {#exr-geschlecht}
+## Studierende an der BO: Geschlecht
+
+Bereiten Sie das Balkendiagramm der Studierenden nach Geschlecht auf:
+
+1. Wählen Sie eigene Farben mit `scale_fill_manual`.
+1. Die Legende wiederholt nur die Beschriftung der x-Achse, lassen Sie sie weg.
+1. Beschriften Sie die y-Achse auf Deutsch.
+:::
+
+::: {#exr-fachbereiche}
+## Studierende an der BO: Fachbereiche
+
+Bereiten Sie das Kreisdiagramm der Studierenden nach Fachbereichen auf:
+
+1. Wählen Sie eine Farbpalette mit `scale_fill_brewer`.
+1. Entfernen Sie Achsen, Beschriftungen und Hintergrund, die bei einem Kreisdiagramm nichts aussagen.
+1. Wäre ein Balkendiagramm hier besser? Begründen Sie Ihre Antwort.
+:::
+
+::: {#exr-histogramm-uhrzeit}
+## Histogramm mit Uhrzeit (Rechtecke)
+
+Bereiten Sie das zweidimensionale Histogramm der Geschwindigkeiten über der Uhrzeit an der Universitätsstraße auf:
+
+1. Wählen Sie eine Farbskala mit `scale_fill_distiller`, auf der man auch kleine Anzahlen gut erkennt (Tipp: logarithmische Skala).
+1. Beschriften Sie die Achsen mit Einheiten.
+:::

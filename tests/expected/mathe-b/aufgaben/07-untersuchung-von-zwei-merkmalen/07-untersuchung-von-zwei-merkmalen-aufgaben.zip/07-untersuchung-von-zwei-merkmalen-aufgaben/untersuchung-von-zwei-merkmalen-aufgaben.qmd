@@ -1,0 +1,72 @@
+---
+title: Aufgabenblatt 7
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/zwei-merkmale-aufgaben-1.Rdata")
+load("daten/zwei-merkmale-aufgaben-2.Rdata")
+library(datasauRus)
+```
+
+## Streuplots sowie zweidimensionale Histogramme und Dichtefunktionen in R
+
+### Streuplot
+
+```{r}
+
+```
+
+### Zweidimensionales Histogramm
+
+```{r}
+
+```
+
+### Dichtefunktionsplot
+
+```{r}
+
+```
+
+## Datasaurus Dozen in R
+
+### Streuplots
+
+```{r}
+
+```
+
+### Ausgleichsgeraden
+
+```{r}
+
+```
+
+### Kenngrößen
+
+```{r}
+
+```
+
+## Korrelationskoeffizient und Ausgleichsgerade in R
+
+### Linienplot
+
+```{r}
+
+```
+
+### Streuplots
+
+```{r}
+
+```
+
+### Andere Darstellungsformen
+
+```{r}
+
+```

@@ -1,0 +1,55 @@
+---
+title: Aufgabenblatt 2
+subtitle: 'Bohrpfahl: Lineare Räume und Variationsprobleme'
+---
+
+```{julia}
+#| label: setup
+#| include: false
+using CairoMakie
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Mathematics
+```
+
+::: {#exr-funktionale}
+## Bilinearformen und Skalarprodukte
+
+Wir betrachten verschiedene Funktionale, die jeweils zwei Funktionen $[0, l] \to \mathbb{R}$ mit $l > 0$ eine reelle Zahl zuordnen.
+
+$$
+\begin{aligned}
+  &\text{(a)} \quad & a(u, v) &= \int_0^l u'(x) \cdot v'(x) \,\mathrm{d}x \\[1ex]
+  &\text{(b)} \quad & a(u, v) &= \int_0^l \big(u(x) + v(x)\big) \,\mathrm{d}x \\[1ex]
+  &\text{(c)} \quad & a(u, v) &= 42 \\[1ex]
+  &\text{(d)} \quad & a(u, v) &= u(0) \cdot v(l) \\[1ex]
+  &\text{(e)} \quad & a(u, v) &= \int_0^l u(x) \cdot v(x) \,\mathrm{d}x + u(0) \cdot v(l) - u(l) \cdot v(0) \\[1ex]
+  &\text{(f)} \quad & a(u, v) &= \int_0^l u'(x) \cdot v'(x) \,\mathrm{d}x + u(0) \cdot v(0)
+\end{aligned}
+$$
+
+Beantworten Sie für jedes Funktional die folgenden Fragen:
+
+- Ist $a$ eine Bilinearform?
+- Ist $a$ symmetrisch?
+- Ist $a$ positiv definit?
+- Ist $a$ ein Skalarprodukt?
+
+Julia hilft Ihnen dabei, Gegenbeispiele zu finden. Laden Sie hierfür das [Notebook](02-bohrpfahl-lineare-raeume-und-variationsprobleme-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Im Notebook sind einige Testfunktionen definiert.
+
+### Beispiel: Funktional (a)
+
+Für das Funktional (a) sind die Eigenschaften im Notebook als Beispiel schon mit den Testfunktionen geprüft. Interpretieren Sie das Ergebnis.
+
+### Funktionale (b) bis (f)
+
+Gehen Sie für die Funktionale (b) bis (f) genauso vor.
+
+### Zusammenfassung
+
+Fassen Sie Ihre Ergebnisse in einer Tabelle zusammen.
+
+### Was zeigt die Überprüfung?
+
+Was können Sie aus der Prüfung mit einzelnen Testfunktionen schließen, und was nicht?
+:::

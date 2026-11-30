@@ -1,0 +1,88 @@
+---
+title: Aufgabenblatt 6
+subtitle: 'Anfangswertprobleme: Einführung'
+---
+
+::: {#exr-rueckhaltebecken}
+## Füllhöhe eines Regenrückhaltebeckens
+
+Betrachten Sie die Differentialgleichung für die Füllhöhe $h(t)$ des Regenrückhaltebeckens aus dem Skript. Überlegen Sie ohne zu rechnen anhand der Differentialgleichung, wie sich die Füllhöhe mit der Zeit entwickelt, und skizzieren Sie den Verlauf von $h(t)$ für die folgenden Fälle.
+
+### Kein Zufluss
+
+Das Becken ist zu Beginn bis zur Höhe $h_0 > 0$ gefüllt, und es fließt kein Wasser zu, $Q_\mathrm{zu}(t) = 0$. Wann sinkt die Füllhöhe am schnellsten?
+
+### Konstanter Zufluss
+
+Das Becken ist zu Beginn leer, $h_0 = 0$, und der Zufluss ist konstant, $Q_\mathrm{zu}(t) = Q_0$. Wie verändert sich die Steigung $h'(t)$, während sich das Becken füllt? Gibt es eine Füllhöhe, bei der sich $h$ nicht mehr ändert, und wie groß ist sie?
+
+### Rechteckzufluss
+
+Das Becken ist zu Beginn leer, $h_0 = 0$. Ein Starkregen der Dauer $T$ führt auf den Zufluss
+$$
+  Q_\mathrm{zu}(t) =
+  \begin{cases}
+    Q_0 & \text{für } 0 \leq t \leq T, \\
+    0 & \text{für } t > T.
+  \end{cases}
+$$
+Skizzieren Sie neben $h(t)$ auch den Abfluss $Q_\mathrm{ab}(t)$ und vergleichen Sie ihn mit dem Zufluss. Wann ist der Abfluss am größten? Was bewirkt das Becken für die Kanalisation?
+:::
+
+::: {#exr-auskuehlen-gebaeude}
+## Auskühlen eines Einfamilienhauses
+
+Im Winter fällt bei einer Außentemperatur von $\theta_\mathrm{U} = \SI{-5}{\degreeCelsius}$ die Heizung eines Einfamilienhauses aus. Zu diesem Zeitpunkt beträgt die Raumtemperatur $\theta_0 = \SI{20}{\degreeCelsius}$. Für die Raumtemperatur $\theta(t)$ gilt das newtonsche Abkühlungsgesetz aus dem Skript mit der Auskühlzeitkonstanten $\tau$. Wir vergleichen einen unsanierten Altbau mit einem Neubau in Passivhausqualität. Beide Häuser haben dieselbe Geometrie mit der Nettogrundfläche $A_\mathrm{NGF} = \SI{150}{\metre\squared}$, dem Nettoraumvolumen $V = \SI{375}{\metre\cubed}$ und den folgenden Bauteilen.
+
+| Bauteil     | Fläche $A_j$ in $\si{\metre\squared}$ | $U_j$ Altbau in $\si{\watt\per\metre\squared\per\kelvin}$ | $U_j$ Neubau in $\si{\watt\per\metre\squared\per\kelvin}$ |
+|:------------|-------------------:|------------------------:|------------------------:|
+| Außenwand   | 186                | 1.4                     | 0.15                    |
+| Fenster     | 30                 | 2.8                     | 0.80                    |
+| Dach        | 80                 | 0.9                     | 0.12                    |
+| Bodenplatte | 80                 | 1.0                     | 0.15                    |
+
+Lüftung und wirksame Wärmekapazität ermitteln wir nach DIN/TS 18599-2 [@DIN185992202510]. Wie im Skript berücksichtigen wir Transmission und Lüftung, mit dem Luftwechsel $n = \SI{0.7}{\per\hour}$ im undichten Altbau und dem wirksamen Luftwechsel $n = \SI{0.15}{\per\hour}$ im Neubau mit Lüftungsanlage und Wärmerückgewinnung. Beide Häuser sind mittelschwer gebaut, die wirksame Wärmekapazität ist $C_\mathrm{wirk} = \SI{90}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$.
+
+### Lösung der Differentialgleichung
+
+Zeigen Sie durch Einsetzen, dass
+$$
+  \theta(t) = \theta_\mathrm{U} + (\theta_0 - \theta_\mathrm{U}) \, e^{-t/\tau}
+$$
+die Differentialgleichung und die Anfangsbedingung erfüllt. Bestimmen Sie daraus eine Formel für die Zeit $t^*$, nach der die Raumtemperatur auf den Wert $\theta^*$ gesunken ist.
+
+### Zeitkonstanten
+
+Berechnen Sie für beide Häuser den Wärmetransferkoeffizienten $H$ aus Transmission und Lüftung, die wirksame Wärmekapazität $C_\mathrm{wirk}$ und die Zeitkonstante $\tau$.
+
+### Auskühlzeit
+
+Nach welcher Zeit ist die Raumtemperatur in beiden Häusern auf $\SI{15}{\degreeCelsius}$ gesunken? Wie ändert sich das Ergebnis für den Neubau, wenn er in leichter Holzbauweise mit $C_\mathrm{wirk} = \SI{50}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ errichtet wird?
+:::
+
+::: {#exr-klassifikation}
+## Klassifikation von Differentialgleichungen
+
+Im Skript sind uns Differentialgleichungen für das Auskühlen eines Gebäudes, das Regenrückhaltebecken, den Einmassenschwinger (einmal für die Auslenkung $u$ allein, einmal mit der Geschwindigkeit $v$ als zweiter unbekannter Funktion), das Räuber-Beute-Modell, die Biegelinie eines Balkens, die Wärmeleitung in einem Stab sowie Wetter- und Klimamodelle begegnet.
+
+### Räuber-Beute-Modell
+
+Welcher Term macht das Räuber-Beute-Modell nichtlinear? Was beschreibt dieser Term inhaltlich?
+
+### Einordnung
+
+Ordnen Sie diese Differentialgleichungen ein: Ist die Gleichung gewöhnlich oder partiell, welche Ordnung hat sie, ist sie linear oder nichtlinear, hat sie (falls linear) konstante Koeffizienten, und handelt es sich um eine einzelne Gleichung oder um ein System?
+
+::: {.lm-sheet}
+| Gleichung          | gewöhnlich/partiell | Ordnung | linear/nichtlinear | konstante Koeffizienten | einzeln/System |
+|:-------------------|:--------------------|:-------:|:-------------------|:-----------------------|:---------------|
+| Auskühlen          |                     |         |                    |                        |                |
+| Rückhaltebecken    |                     |         |                    |                        |                |
+| Einmassenschwinger |                     |         |                    |                        |                |
+| Einmassenschwinger ($u$, $v$) |          |         |                    |                        |                |
+| Räuber-Beute       |                     |         |                    |                        |                |
+| Biegelinie         |                     |         |                    |                        |                |
+| Wärmeleitung       |                     |         |                    |                        |                |
+| Wetter und Klima   |                     |         |                    |                        |                |
+:::
+:::

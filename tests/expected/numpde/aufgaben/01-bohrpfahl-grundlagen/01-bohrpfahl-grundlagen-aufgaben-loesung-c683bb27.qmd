@@ -1,0 +1,125 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 1
+subtitle: 'Bohrpfahl: Grundlagen'
+---
+
+::: {#exr-herleitung-schwache-form}
+## Herleitung der schwachen Form
+
+::: {.lm-solution}
+Kann man nur selber lösen.
+:::
+:::
+
+::: {#exr-balken-auf-zwei-federn}
+## Balken auf zwei Federn
+
+::: {.lm-solution}
+![](bilder/balken-auf-zwei-federn-loesung-1.png){width="60%" fig-align="center"}
+
+![](bilder/balken-auf-zwei-federn-loesung-2.png){width="60%" fig-align="center"}
+
+![](bilder/balken-auf-zwei-federn-loesung-3.png){width="60%" fig-align="center"}
+
+![](bilder/balken-auf-zwei-federn-loesung-4.png){width="60%" fig-align="center"}
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using CairoMakie
+using MMJMesh.Plots
+using MMJMesh.Mathematics
+```
+
+::: {#exr-balken-auf-zwei-federn-julia}
+## Balken auf zwei Federn mit Julia
+
+### Systemparameter
+
+::: {.lm-solution}
+```{julia}
+l = 3.7
+EI = 2.2
+k = 3.9
+q = 1.1
+```
+:::
+
+### Funktion $w$
+
+::: {.lm-solution}
+```{julia}
+x = parameter(0 .. l)
+w = q * (12*EI*l + k*l^3*x - 2*k*l*x^3 + k*x^4) / (24*EI*k)
+
+fplot(w, zero(x))
+```
+
+Der Verlauf ist plausibel: Die Biegelinie ist symmetrisch, und an den Enden ist $w$ gleich der Federsenkung $w(0) = w(l) = \frac{ql}{2k}$, weil jede Feder die halbe Last trägt.
+
+```{julia}
+println(w(0))
+println(q * l / (2 * k))
+```
+:::
+
+### Bilinearform und Linearform
+
+::: {.lm-solution}
+```{julia}
+a(w, δw) = EI*integrate(w'' * δw'', 0 .. l) + k*w(0)*δw(0) + k*w(l)*δw(l)
+b(δw) = q * integrate(δw, 0 .. l)
+```
+:::
+
+### Variationsproblem auswerten
+
+::: {.lm-solution}
+Testfunktionen
+
+```{julia}
+δw1 = sin(x) + x
+δw2 = one(x)
+δw3 = x^3/4 - 2x
+δw4 = cos(2x) * exp(x / 3)
+
+fplot(δw1, δw2, δw3, δw4)
+```
+
+Bedingung prüfen
+
+```{julia}
+println(a(w, δw1) ≈ b(δw1))
+println(a(w, δw2) ≈ b(δw2))
+println(a(w, δw3) ≈ b(δw3))
+println(a(w, δw4) ≈ b(δw4))
+```
+
+Die Bedingung ist für alle untersuchten Testfunktionen erfüllt. Das spricht dafür, dass $w$ die Lösung ist, beweist es aber nicht: Dafür müsste die Bedingung für *alle* Testfunktionen gelten, und wir können nur endlich viele ausprobieren.
+:::
+
+### Randwertproblem
+
+::: {.lm-solution}
+Differentialgleichung
+
+```{julia}
+fplot(EI * w'''' - q)
+```
+
+Randbedingungen
+
+```{julia}
+println(-EI * w'''(0) ≈ k * w(0))
+println(-EI * w'''(l) ≈ -k * w(l))
+println(w''(0) ≈ 0)
+println(w''(l) ≈ 0)
+```
+
+Differentialgleichung und Randbedingungen sind erfüllt, $w$ löst also das Randwertproblem.
+:::
+:::

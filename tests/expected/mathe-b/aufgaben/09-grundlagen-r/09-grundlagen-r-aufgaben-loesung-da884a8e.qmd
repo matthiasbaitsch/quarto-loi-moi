@@ -1,0 +1,138 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 9
+subtitle: Grundlagen R
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+::: {#exr-rechengenauigkeit}
+## Rechengenauigkeit
+
+::: {.lm-solution}
+```{r}
+1e16 * (1 - 1 / 49 * (5 * 18 - 83)^2)
+((3 + 4^5) - 23) %% 7
+```
+
+1. Nein, Rundungsfehler
+1. Nein, der Rest der Division durch 7 müsste Null sein
+:::
+:::
+
+::: {#exr-variablen}
+## Variablen
+
+::: {.lm-solution}
+```{r}
+name <- "Horst Mustermann"
+age <- 32
+weight <- 89
+height <- 1.83
+bmi <- weight / height^2
+paste0(name, ", ", age, " Jahre, BMI = ", signif(bmi, 3))
+```
+:::
+:::
+
+::: {#exr-mittelwert-standardabweichung}
+## Mittelwert und Standardabweichung
+
+::: {.lm-solution}
+```{r}
+x <- 0:10
+n <- length(x)
+xmid <- 1 / n * sum(x)
+xmid
+s <- sqrt(1 / n * sum((x - xmid)^2))
+s
+
+sd(x)
+```
+:::
+:::
+
+::: {#exr-vektoren}
+## Vektoren
+
+::: {.lm-solution}
+```{r}
+1:10
+seq(0, 1, by = 0.1)
+rep(1:3, each = 2)
+```
+
+```{r}
+q <- (1:10)^2
+q
+sum(q)
+```
+
+```{r}
+a <- 1:100
+a[a %% 7 == 0]
+length(a[a %% 7 == 0])
+```
+:::
+:::
+
+::: {#exr-dataframes}
+## Dataframes
+
+::: {.lm-solution}
+```{r}
+d <- tibble(
+  stadt = c("Bochum", "Dortmund", "Essen"),
+  einwohner = c(365000, 595000, 584000),
+  flaeche = c(145, 281, 210)
+)
+d$einwohner
+d$einwohner / d$flaeche
+```
+
+Essen ist am dichtesten besiedelt.
+:::
+:::
+
+::: {#exr-datumswerte}
+## Datumswerte einlesen
+
+::: {.lm-solution}
+```{r}
+dmy("1. January 2010")
+ymd("2015-Mar-06")
+dmy("6 Jun 2011")
+mdy("August 19 (1966)")
+mdy("12/30/14")
+```
+:::
+:::
+
+::: {#exr-geburtstag}
+## Geburtstag
+
+::: {.lm-solution}
+```{r}
+bd <- dmy("29.8.1958")
+wday(bd, label = TRUE)
+yday(bd)
+```
+:::
+:::
+
+::: {#exr-zeitdifferenzen}
+## Zeitdifferenzen
+
+::: {.lm-solution}
+```{r}
+alter <- today() - bd
+alter
+sprintf("Ich bin %i Tage alt.", as.integer(alter))
+```
+:::
+:::

@@ -1,0 +1,353 @@
+---
+filters:
+  - loimoi
+title: Aufgabenblatt 3
+subtitle: 'Bohrpfahl: Approximation von Funktionen'
+---
+
+::: {#exr-quadratische-basisfunktionen}
+## Abschnittsweise quadratische Basisfunktionen
+
+Es lassen sich auch Basisfunktionen definieren, die abschnittsweise quadratisch sind. Hierzu wird jeweils noch ein Knoten in der Mitte jedes Elements angeordnet. Die Eigenschaft
+
+$$
+  \varphi_i(x_j) =
+  \begin{cases}
+    1 & \text{falls} \quad i = j \\
+    0 & \text{sonst}
+  \end{cases}
+$$
+
+soll weiterhin erfüllt sein. 
+
+Aufgaben:
+
+1. Skizzieren Sie die Basisfunktionen für $N_e = 3$ Elemente gleicher Länge. 
+
+1. Wie verläuft die Funktion $u_h = \sum \hat u_i \cdot \varphi_i$, wenn der Vektor der Knotenwerte mit 
+  $$
+    \hat{\mathbf{u}} = (2, 1.5, 1, 2, 1, 1, 2)
+  $$
+  vorgegeben wird. 
+
+1. Was können Sie hier über die Differenzierbarkeit von $u_h$ sagen?
+
+Tipp: Schauen Sie sich nochmal die Lagrange-Polynome an. Diese Aufgabe erfordert keinerlei Rechnungen, Skizze reicht!
+
+::: {.lm-solution}
+![](bilder/quadratische-basisfunktionen-loesung-1.png){width="60%" fig-align="center"}
+
+![](bilder/quadratische-basisfunktionen-loesung-2.png){width="60%" fig-align="center"}
+:::
+:::
+
+::: {#exr-hermite-basisfunktionen}
+## Basisfunktionen mit stetigen Ableitungen
+
+Für die Berechnung von Balkentragwerken mit Finiten Elementen werden Basisfunktionen benötigt, deren Ableitungen stetig sind. Grundlage hierfür sind die so genannten Hermite-Polynome
+
+::: {.lm-sheet}
+```{julia}
+#| echo: false
+include(joinpath(dirname(Base.active_project()), "_setup.jl"))
+fig = Figure(size = (500, 200))
+fplot!(Axis(fig[1, 1]), hermitefunctions([0, 6])...)
+fig
+```
+:::
+
+deren Funktionswert oder deren Ableitung an den Enden entweder den Wert null oder eins hat (siehe @fish_first_2007, S. 260).
+
+Aufgaben:
+
+1. Warum ist es physikalisch nicht möglich, dass die Durchbiegung von Biegebalken (ohne Gelenke) einen Knick hat?
+
+1. Kombinieren Sie die Hermite-Polynome abschnittsweise zu geeigneten Basisfunktionen und skizzieren Sie den Verlauf.
+
+1. Skizzieren Sie zusätzlich noch die erste Ableitung der Basisfunktionen. Denken Sie daran, dass die Ableitung einer kubischen Funktion quadratisch ist.
+
+1. Welche physikalische Interpretation besitzen dann die Koeffizienten $\hat{w}_i$ in der Linearkombination $w_h(x) = \sum \hat w_i \cdot \varphi_i(x)$?
+
+::: {.lm-solution}
+**Zu Punkt 1**
+
+Der Balken würde brechen.
+
+**Zu Punkt 2 und 3**
+
+![](bilder/hermite-basisfunktionen-loesung.png){width="60%" fig-align="center"}
+
+**Zu Punkt 4**
+
+Koeffizienten mit ungeradem Index entsprechen einer Verschiebung, Koeffizienten mit einem geraden Index einer Verdrehung.
+
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using CairoMakie
+using LinearAlgebra
+using MMJMesh.Plots
+using MMJMesh.Mathematics
+```
+
+::: {#exr-approximation-hutfunktionen}
+## Approximation mit Hutfunktionen
+
+Die Funktion
+
+$$
+    f: [0, 4\pi] \to \mathbb{R} \quad \text{mit} \quad f(x) = \cos x \cdot \left(1 - \frac{1}{4\pi}x\right)
+$$
+
+soll mithilfe abschnittsweise linearer Basisfunktionen approximiert werden. Laden Sie hierfür das [Notebook](03-bohrpfahl-approximation-von-funktionen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+::: {.callout-tip title="Tipps für Julia"}
+```{.julia}
+sin.([0, pi/2])               # Funktion an mehreren Stellen auswerten (Punkt!)
+nodes = range(0, 4π, 5)       # 5 Knoten von 0 bis 4π
+phis = hatfunctions(nodes)    # Hutfunktionen zu den Knoten
+c ⋅ phis                      # Linearkombination, Summe c[i] * phis[i] (\cdot)
+integrate(u, 0 .. 4π)         # Funktion u von 0 bis 4π integrieren
+scatterlines(xs, ys)          # Verlauf mit Punkten und Linien plotten
+```
+
+Weitere Funktionen von `MMJMesh` in der [Dokumentation](https://matthiasbaitsch.github.io/mmjmesh/guide/). Wie man doppelt-logarithmische Plots liest, zeigt der Abschnitt "Zur Interpretation von loglog-Plots" am Ende des Notebooks.
+:::
+
+```{julia}
+x = parameter(0 .. 4π)
+u = cos(x)
+v = 1 - x / 4π
+f = u * v
+
+fplot(u, v, f)
+```
+
+### Funktionswerte
+
+Ändern Sie den Code im Notebook
+
+```{.julia}
+x = [1, 3, 7]
+y = 0 * x
+p = fplot(f)
+scatter!(x, y, color=:tomato)
+p
+```
+
+so ab, dass die Tomaten auf dem Graphen von $f$ liegen.
+
+::: {.lm-scaffold}
+```{julia}
+x = [1, 3, 7]
+y = 0 * x
+p = fplot(f)
+scatter!(x, y, color = :tomato)
+p
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+x = [1, 3, 7]
+y = f.(x)
+p = fplot(f)
+scatter!(x, y, color = :tomato)
+p
+```
+:::
+
+### Approximation
+
+Erzeugen Sie in Julia die Approximation
+
+$$
+    f_a(x) = \sum_{i=1}^n f(x_i) \cdot \varphi_i(x)
+$$
+
+wobei $x_i$ die Stelle des $i$-ten Knotens ist, als Julia-Variable `fa`. Plotten Sie $f$ und $f_a$ in einem Koordinatensystem. Plotten Sie darüber hinaus die Fehlerfunktion $e = f - f_a$.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+Funktion
+
+```{julia}
+nodes = range(0, 4π, 6)
+phis = hatfunctions(nodes)
+uHat = f.(nodes)
+fa = uHat ⋅ phis
+fplot(fa, f)
+```
+
+Fehler
+
+```{julia}
+e = f - fa
+fplot(e)
+```
+:::
+
+### Norm
+
+Erstellen Sie eine Julia-Funktion `norm2(u)`, die
+
+$$
+    \lVert u \rVert_2 = \sqrt{\int_0^{4\pi} \!\!\! u^2(x) \, \mathrm{d}x}
+$$
+
+berechnet. Ermitteln Sie damit die Norm $\lVert e \rVert_2$ des Fehlers $e$.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+norm2(u) = sqrt(integrate(u * u, domain(u)))
+
+norm2(e)
+```
+:::
+
+### Konvergenz
+
+Es soll untersucht werden, wie sich der Fehler verhält, wenn Sie die Anzahl der Elemente (und damit der Basisfunktionen) erhöhen. Erstellen Sie dafür eine Funktion `approximation_error(Ne)`, die den Approximationsfehler für `Ne` Elemente berechnet. Berechnen Sie den Fehler für $N_e = 4, 8, \dots, 2^{10}$. Plotten Sie den Fehler über
+
+- die Anzahl der Elemente $N_e$ sowie
+- die Elementgröße $h = 4\pi / N_e$.
+
+Stellen Sie beide Ergebnisse zusätzlich noch in einer [doppelt-logarithmischen Skala](https://docs.makie.org/stable/reference/blocks/axis#xscale) dar.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+Funktion, um den Approximationsfehler zu berechnen
+
+```{julia}
+function approximation_error(Ne)
+	nodes = range(0, 4π, Ne + 1)
+	phis = hatfunctions(nodes)
+	fa = f.(nodes) ⋅ phis
+	return norm2(f - fa)
+end
+
+approximation_error(4)
+```
+
+Approximationsfehler für $4, 8, \dots, 2^{10}$ Elemente
+
+```{julia}
+Nes = 2 .^ (2:10)
+hs = 4π ./ Nes
+es = approximation_error.(Nes)
+```
+
+Fehler über Anzahl der Elemente
+
+```{julia}
+scatterlines(Nes, es)
+```
+
+Fehler über Elementgröße
+
+```{julia}
+scatterlines(hs, es)
+```
+
+Mit loglog-Skala
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1], xscale = log2, yscale = log10)
+scatterlines!(Nes, es)
+fig
+```
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1], xscale = log2, yscale = log10)
+scatterlines!(hs, es)
+fig
+```
+:::
+
+::: {.lm-scaffold}
+### Zur Interpretation von loglog-Plots
+
+```{julia}
+mks = monomials(1:4, 0.0001 .. 1)
+fplot(mks...)
+```
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1], xscale = log10, yscale = log10)
+fplot!(mks...)
+fig
+```
+:::
+:::
+
+::: {#exr-doppelt-logarithmisch}
+## Doppelt-logarithmische Darstellung
+
+Konvergenzuntersuchungen werden häufig doppelt-logarithmisch dargestellt, wie in der vorigen Aufgabe und im Abschnitt "Zur Interpretation von loglog-Plots" im Notebook.
+
+### Auf dem Papier lösen
+
+1. Zeigen Sie, dass der Graph der Funktion $y = C \cdot x^n$ mit $C > 0$ in doppelt-logarithmischer Darstellung eine Gerade ist. Welche Steigung hat sie, und welchen Wert hat sie bei $x = 1$?
+
+    Tipp: Führen Sie die Koordinaten $\hat{x} = \lg x$ und $\hat{y} = \lg y$ ein.
+
+1. Lesen Sie aus dem Plot des Fehlers über der Elementgröße $h$ in der vorigen Aufgabe die Steigung ab. Um welchen Faktor wird der Fehler kleiner, wenn Sie $h$ halbieren?
+
+::: {.lm-solution}
+**Zu Punkt 1**
+
+![](bilder/doppelt-logarithmisch-loesung.png){width="60%" fig-align="center"}
+
+**Zu Punkt 2**
+
+Für kleine $h$ ist die Steigung 2, der Fehler verhält sich also wie $C \cdot h^2$. Halbiert man $h$, wird der Fehler etwa um den Faktor $2^2 = 4$ kleiner. Bei sehr groben Netzen (wenige Elemente) gilt das noch nicht.
+:::
+
+### Mit Julia lösen
+
+Überprüfen Sie Ihre Antwort im Notebook: Berechnen Sie für aufeinanderfolgende Netze das Verhältnis $e_k / e_{k+1}$ der Fehler und daraus die Steigung $\log_2(e_k / e_{k+1})$. Ab welcher Elementanzahl stimmt Ihre Antwort?
+
+Tipp: `es[1:end-1] ./ es[2:end]` teilt jeden Eintrag des Vektors `es` durch den folgenden.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+Verhältnis aufeinanderfolgender Fehler (Halbierung von $h$)
+
+```{julia}
+es[1:(end-1)] ./ es[2:end]
+```
+
+Steigung im loglog-Plot
+
+```{julia}
+log2.(es[1:(end-1)] ./ es[2:end])
+```
+:::
+:::

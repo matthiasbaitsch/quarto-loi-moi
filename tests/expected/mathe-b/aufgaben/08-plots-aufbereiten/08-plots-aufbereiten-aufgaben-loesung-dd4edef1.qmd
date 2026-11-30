@@ -1,0 +1,102 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 8
+subtitle: Plots aufbereiten
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/data-exercise-03.Rdata")
+load("daten/data-exercise-06.Rdata")
+```
+
+::: {#exr-entfernungen}
+## Entfernungen in andere Städte
+
+```{r}
+#| include: false
+d_bo_entfernung <- tibble(
+  stadt =      c("Essen", "Wattenscheid", "Dortmund", "Herne", "Wuppertal", "Gelsenkirchen", "Mülheim"),
+  entfernung =    c(17.8,           10.2,       15.4,    10.7,        21.4,            14.1,       27.2)
+)
+```
+
+```{r}
+#| include: false
+ggplot(data = d_bo_entfernung) +
+  geom_col(mapping = aes(x = stadt, y = entfernung))
+```
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_bo_entfernung) +
+  geom_col(mapping = aes(x = fct_reorder(stadt, entfernung), y = entfernung)) +
+  guides(x = guide_axis(angle = 45)) +
+  labs(x = NULL, y = "Entfernung (km)")
+```
+:::
+:::
+
+::: {#exr-geschlecht}
+## Studierende an der BO: Geschlecht
+
+```{r}
+#| include: false
+ggplot(data = d_bo_vm) +
+  geom_bar(mapping = aes(x = Geschlecht, fill = Geschlecht))
+```
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_bar(mapping = aes(x = Geschlecht, fill = Geschlecht)) +
+  scale_fill_manual(values = c("m" = "orange", "w" = "blue"), guide = "none") +
+  labs(y = "Anzahl")
+```
+:::
+:::
+
+::: {#exr-fachbereiche}
+## Studierende an der BO: Fachbereiche
+
+```{r}
+#| include: false
+ggplot(data = d_bo_vm) +
+  geom_bar(mapping = aes(x = 0, fill = Fachbereich)) +
+  coord_polar(theta = "y")
+```
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_bar(mapping = aes(x = 0, fill = Fachbereich), color = "black", width = 1) +
+  coord_polar(theta = "y") +
+  scale_fill_brewer(palette = "Set3") +
+  theme_void()
+```
+
+Ein Balkendiagramm wäre besser: Längen kann man genauer vergleichen als Winkel, und die Anzahlen lassen sich an der Achse ablesen.
+:::
+:::
+
+::: {#exr-histogramm-uhrzeit}
+## Histogramm mit Uhrzeit (Rechtecke)
+
+```{r}
+#| include: false
+ggplot(data = d_unistrasse) +
+  geom_bin2d(aes(x = Uhrzeit, y = Geschwindigkeit), binwidth = c(0.5, 3))
+```
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_bin2d(aes(x = Uhrzeit, y = Geschwindigkeit), binwidth = c(0.5, 3)) +
+  scale_fill_distiller(palette = "Purples", direction = 1, trans = "log10", guide = "legend") +
+  labs(x = "Uhrzeit (h)", y = "Geschwindigkeit (km/h)", fill = "Anzahl")
+```
+:::
+:::

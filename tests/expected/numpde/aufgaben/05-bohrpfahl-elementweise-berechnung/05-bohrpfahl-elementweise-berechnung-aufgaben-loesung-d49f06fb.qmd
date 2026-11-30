@@ -1,0 +1,504 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 5
+subtitle: 'Bohrpfahl: Elementweise Berechnung'
+---
+
+::: {#exr-assemblierungsmatrizen}
+## Assemblierungsmatrizen
+:::
+
+::: {#exr-indexschreibweise}
+## Assemblierung in Indexschreibweise
+
+::: {.lm-solution}
+**Zu Punkt 1 (Indexschreibweise)**
+
+Mit $\mathbf{B} = \mathbf{K}^e \mathbf{A}^e$ ist $B_{kj} = \sum_{l=1}^{2} K^e_{kl} A^e_{lj}$. Wegen $\left((\mathbf{A}^e)^\top\right)_{ik} = A^e_{ki}$ folgt
+
+$$
+\left((\mathbf{A}^e)^\top {} \mathbf{K}^e \mathbf{A}^e\right)_{ij}
+= \sum_{k=1}^{2} A^e_{ki} B_{kj}
+= \sum_{k=1}^{2} \sum_{l=1}^{2} A^e_{ki} \, K^e_{kl} \, A^e_{lj}.
+$$
+
+Das ist die Doppelsumme in der Darstellung von $K_{ij}$. Summiert man über die Elemente, erhält man $\mathbf{K} = \sum_{e=1}^{N_e} (\mathbf{A}^e)^\top {} \mathbf{K}^e \mathbf{A}^e$.
+
+**Zu Punkt 2 (Einträge ungleich null)**
+
+Sind $I^e_1$ und $I^e_2$ die Knotennummern von Element $e$, so ist $A^e_{ki} = 1$ für $i = I^e_k$ und sonst null. In der Doppelsumme ist ein Summand also nur für $i = I^e_k$ und $j = I^e_l$ von null verschieden, und dann ist er gleich $K^e_{kl}$. Die Matrix $(\mathbf{A}^e)^\top {} \mathbf{K}^e \mathbf{A}^e$ hat deshalb nur in den Zeilen und Spalten $I^e_1, I^e_2$ Einträge ungleich null, dort stehen die Einträge von $\mathbf{K}^e$:
+
+$$
+\left((\mathbf{A}^e)^\top {} \mathbf{K}^e \mathbf{A}^e\right)_{I^e_k I^e_l} = K^e_{kl}.
+$$
+
+Statt mit den Assemblierungsmatrizen zu multiplizieren, kann man $\mathbf{K}^e$ also direkt an diesen Stellen zu $\mathbf{K}$ addieren.
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+using LinearAlgebra
+import CairoMakie
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+using MMJMesh.Mathematics
+```
+
+::: {#exr-untermatrizen-addieren}
+## Untermatrizen addieren
+
+### Untermatrix mit Indexvektor
+
+::: {.lm-solution}
+```{julia}
+I = [4, 1]
+K = reshape(collect(1:16), 4, 4)  # veränderbar mit collect
+Ke = [100 200; 300 400]
+
+display(K)
+display(Ke)
+display(K[I, I])
+
+K[I, I] += Ke
+
+display(K)
+```
+:::
+
+### Assemblierungsmatrix
+
+::: {.lm-solution}
+```{julia}
+K = reshape(1:16, 4, 4)
+Ke = [100 200; 300 400]
+Ae = [0 0 0 1; 1 0 0 0]
+K += Ae' * Ke * Ae
+
+display(K)
+```
+:::
+:::
+
+::: {#exr-elementmatrizen}
+## Elementsteifigkeitsmatrix und Elementlastvektor
+:::
+
+::: {#exr-feder-einzellast}
+## Feder und Einzellast
+:::
+
+::: {#exr-originelles-netz}
+## Originell nummeriertes Netz
+
+::: {.lm-solution}
+Mit den Knotennummern der Elemente $\mathbf{I}^1 = [1, 4]^\top$, $\mathbf{I}^2 = [5, 2]^\top$, $\mathbf{I}^3 = [4, 5]^\top$ und $\mathbf{I}^4 = [3, 1]^\top$ werden die Einträge von $\mathbf{K}^e$ und $\mathbf{r}^e$ an den entsprechenden Stellen addiert. Das linke Ende ist Knoten 3, das rechte Knoten 2:
+
+$$
+\mathbf{K} =
+\begin{bmatrix}
+2\alpha & 0 & \beta & \beta & 0 \\
+0 & \alpha + S & 0 & 0 & \beta \\
+\beta & 0 & \alpha & 0 & 0 \\
+\beta & 0 & 0 & 2\alpha & \beta \\
+0 & \beta & 0 & \beta & 2\alpha
+\end{bmatrix},
+\qquad
+\mathbf{r} =
+\begin{bmatrix}
+nh \\ nh/2 \\ nh/2 + F \\ nh \\ nh
+\end{bmatrix}
+$$
+
+mit $\alpha = \frac{EA}{h} + \frac{Ch}{3}$ und $\beta = -\frac{EA}{h} + \frac{Ch}{6}$.
+
+Gegenüber der fortlaufenden Nummerierung (Knoten von links nach rechts in der Reihenfolge 3, 1, 4, 5, 2) sind nur Zeilen und Spalten vertauscht. $\mathbf{K}$ ist nach wie vor symmetrisch, die Bandstruktur geht aber verloren. Die Lösung $\hat{\mathbf{u}}$ enthält dieselben Werte in anderer Reihenfolge.
+:::
+:::
+
+::: {#exr-elementweise-assemblierung}
+## Elementweise Assemblierung
+
+```{julia}
+#| include: false
+# Basiswerte
+E = 35e9
+d = 0.8
+l = 20
+F = 2e6
+ρ = 2500
+g = 9.81
+S = 120e6
+c = 1.75e7
+
+# Abgeleitete Werte
+C = c * π * d
+A = π * d^2 / 4
+EA = E * A
+n = ρ * g * A;
+```
+
+```{julia}
+#| include: false
+a(u, δu) = integrate(EA * u' * δu' + C * u * δu, 0 .. l) + S * u(l) * δu(l)
+b(δu) = integrate(n * δu, 0 .. l) + F * δu(0)
+
+Ne = 4
+phis = hatfunctions(range(0, l, Ne + 1))
+K_global = [a(phi_j, phi_i) for phi_i = phis, phi_j = phis]
+r_global = [b(phi_i) for phi_i = phis]
+uHat_global = K_global \ r_global;
+```
+
+### Elementweise Berechnung
+
+::: {.lm-solution}
+```{julia}
+N = Ne + 1
+h = l / Ne
+
+Ke = EA / h * [1 -1; -1 1] + C * h / 6 * [2 1; 1 2]
+re = n * h / 2 * [1, 1]
+
+K = zeros(N, N)
+r = zeros(N)
+
+for e = 1:Ne
+    Ie = [e, e + 1]
+    K[Ie, Ie] += Ke
+    r[Ie] += re
+end
+
+r[1] += F
+K[end, end] += S;
+```
+:::
+
+### Näherungslösung
+
+::: {.lm-solution}
+```{julia}
+uHat = K \ r
+uh = uHat ⋅ phis
+fplot(uh)
+```
+:::
+
+### Vergleich
+
+::: {.lm-solution}
+```{julia}
+[uHat uHat_global]
+```
+
+$\hat{\mathbf{u}}$ stimmt bis auf Rundungsfehler überein, weil schon $\mathbf{K}$ und $\mathbf{r}$ dieselben sind. Die elementweise Berechnung ist nur eine andere Organisation derselben Integrale: Das Integral über das Gebiet ist die Summe der Integrale über die Elemente, und auf jedem Element sind nur die beiden Basisfunktionen zu den Knoten des Elements von null verschieden. Die Elementsteifigkeitsmatrix enthält genau diese Beiträge, die Assemblierung addiert sie an die Stellen der zugehörigen Knotennummern. Wie bei der globalen Integration kommt die Feder im letzten Diagonaleintrag von $\mathbf{K}$ hinzu und die Einzellast im ersten Eintrag von $\mathbf{r}$.
+:::
+
+### Bewertung
+
+::: {.lm-solution}
+Der Code funktioniert nur für ein uniformes Netz mit fortlaufender Nummerierung: $\mathbf{K}^e$ und $\mathbf{r}^e$ werden einmal für die Elementlänge $h$ berechnet, und die Knotennummern $e$ und $e + 1$ der Elemente stehen fest im Code. Ebenso stehen Feder und Einzellast an festen Stellen. Für ein anderes Netz oder ein anderes Problem muss der Code an all diesen Stellen geändert werden, er ist also nicht wiederverwendbar.
+:::
+:::
+
+::: {#exr-fe-netze-und-daten}
+## FE-Netze und Daten
+
+### FE-Netz
+
+::: {.lm-solution}
+```{julia}
+m = Mesh(0 .. 20, 4)
+mplot(m) |> mconf()
+```
+:::
+
+### Schleife über die Netzobjekte
+
+::: {.lm-solution}
+```{julia}
+for e = entities(m)
+    println(e)
+    println(nodeindices(e))
+end
+```
+:::
+
+### Ein Element
+
+::: {.lm-solution}
+```{julia}
+e3 = element(m, 3)
+length(e3)
+```
+:::
+
+### Daten im Netz
+
+::: {.lm-solution}
+```{julia}
+setdata!(group(m, :elements), :test, 99)
+println(data(element(m, 3), :test))
+
+e2 = element(m, 2)
+println(hasdata(e2, :test))
+println(hasdata(e2, :hallo))
+```
+:::
+
+### Funktionen im Netz
+
+::: {.lm-solution}
+```{julia}
+f = sin
+println(f(π / 4))
+
+setdata!(group(m, :elements), :do_it, f)
+ef = data(element(m, 4), :do_it)
+println(ef(π / 4))
+```
+
+Im Netz werden für die Elemente Funktionen gespeichert, die die Elementsteifigkeitsmatrix und den Elementlastvektor berechnen, für die Knoten Funktionen für Feder und Einzellast. Die Assemblierung läuft über alle Netzobjekte, fragt mit `hasdata` ab, ob eine Funktion gespeichert ist, ruft sie gegebenenfalls auf und addiert das Ergebnis an den Stellen der zugehörigen Knotennummern zu $\mathbf{K}$ bzw. $\mathbf{r}$. Welche Beiträge wo anfallen, steht damit allein im Netz.
+:::
+:::
+
+::: {#exr-assemblierung-mit-netz}
+## Assemblierung mit Netz
+
+### Funktionen für Elemente und Knoten
+
+::: {.lm-solution}
+```{julia}
+function kefunc_pile(e)
+    h = length(e)
+    return EA / h * [1 -1; -1 1] + C * h / 6 * [2 1; 1 2]
+end
+
+function refunc_pile(e)
+    h = length(e)
+    return n * h / 2 * [1, 1]
+end
+
+function kefunc_spring(n)
+    return [S]
+end
+
+function refunc_force(n)
+    return [F]
+end
+
+m = Mesh(0 .. l, 4)
+e2 = element(m, 2)
+n3 = node(m, 3)
+println("K2 = ", kefunc_pile(e2))
+println("r2 = ", refunc_pile(e2))
+println("S = ", kefunc_spring(n3))
+println("F = ", refunc_force(n3))
+```
+:::
+
+### Näherungslösung
+
+::: {.lm-solution}
+```{julia}
+Ne = 4
+N = Ne + 1
+m = Mesh(0 .. l, Ne)
+
+setdata!(group(m, :elements), :kefunc, kefunc_pile)
+setdata!(group(m, :elements), :refunc, refunc_pile)
+setdata!(node(m, N), :kefunc, kefunc_spring)
+setdata!(node(m, 1), :refunc, refunc_force)
+
+K = zeros(N, N)
+r = zeros(N)
+
+for e = entities(m)
+    Ie = nodeindices(e)
+    if hasdata(e, :kefunc)
+        kefunc = data(e, :kefunc)
+        K[Ie, Ie] += kefunc(e)
+    end
+    if hasdata(e, :refunc)
+        refunc = data(e, :refunc)
+        r[Ie] += refunc(e)
+    end
+end
+
+uHat = K \ r
+[uHat uHat_global]
+```
+:::
+
+### Bewertung
+
+::: {.lm-solution}
+Die Schleife über die Netzobjekte weiß nichts mehr über das konkrete Problem: Welche Beiträge wo anfallen, steht allein im Netz. Das Ergebnis ist wieder dasselbe. Wiederverwendbar ist der Code aber noch nicht: Die Funktionen für Elemente und Knoten greifen direkt auf die Systemparameter zu, und die Assemblierung steht als Code im Notebook statt in einer Funktion.
+:::
+:::
+
+::: {#exr-parametrisierte-funktionen}
+## Parametrisierte Funktionen
+
+### Parametrisierte Funktionen
+
+::: {.lm-solution}
+```{julia}
+function cosk(k)
+    function f(x)
+        return cos(k * x)
+    end
+    return f
+end
+
+p = CairoMakie.lines(0 .. 2π, cos)
+for k = 2:4
+    CairoMakie.lines!(0 .. 2π, cosk(k))
+end
+p
+```
+:::
+
+### Funktionen für den Bohrpfahl
+
+::: {.lm-solution}
+Code der Funktionen in `src/pile.jl` im Anhang.
+
+```{julia}
+include("src/pile.jl")
+
+m = Mesh(0 .. 20, 23)
+e8 = element(m, 8)
+n4 = node(m, 4)
+
+kefunc = pile_ke(3.2, 8.9)
+refunc = pile_re(1.8)
+s1 = spring(121.4)
+f1 = force(18.2)
+
+display(kefunc(e8))
+display(refunc(e8))
+display(s1(n4))
+display(f1(n4))
+```
+:::
+:::
+
+::: {#exr-funktion-fuer-die-assemblierung}
+## Funktion für die Assemblierung
+
+### Funktion mit zwei Rückgabewerten
+
+```{julia}
+#| include: true
+function test(x)
+    return x, x^2
+end
+
+y1, y2 = test(2)
+println("y1 = ", y1, ", y2 = ", y2)
+```
+
+### Gleichungssystem für den Bohrpfahl
+
+::: {.lm-solution}
+Code von `assemble_kr` in `src/fem.jl` im Anhang.
+
+```{julia}
+include("src/pile.jl")
+include("src/fem.jl")
+
+m = Mesh(0 .. l, 4)
+setdata!(group(m, :elements), :kefunc, pile_ke(EA, C))
+setdata!(group(m, :elements), :refunc, pile_re(n))
+setdata!(node(m, nnodes(m)), :kefunc, spring(S))
+setdata!(node(m, 1), :refunc, force(F))
+
+K, r = assemble_kr(m)
+uHat = K \ r
+display([uHat uHat_global])
+mplot(m, uHat)
+```
+:::
+
+### Bewertung
+
+::: {.lm-solution}
+Alles steht in Funktionen, die beliebig wiederverwendet werden können: `pile_ke`, `pile_re`, `spring` und `force` formulieren das Problem Bohrpfahl für beliebige Parameter und Netze, `assemble_kr` stellt das Gleichungssystem für beliebige Netze und Probleme auf.
+:::
+:::
+
+::: {#exr-code-auslagern}
+## Code in Dateien auslagern
+
+::: {.lm-solution}
+Die Funktionen für den Bohrpfahl stehen in `src/pile.jl`, die Funktion für die Assemblierung in `src/fem.jl` (im Anhang).
+:::
+:::
+
+## Anhang
+
+### `src/fem.jl`
+
+```{.julia .number-lines}
+using SparseArrays
+using LinearAlgebra
+
+function assemble_kr(m)
+    N = nnodes(m)
+    K = zeros(N, N)
+    r = zeros(N)
+
+    for e = entities(m)
+        I = nodeindices(e)
+        if hasdata(e, :kefunc)
+            kef = data(e, :kefunc)
+            K[I, I] += kef(e)
+        end
+        if hasdata(e, :refunc)
+            ref = data(e, :refunc)
+            r[I] += ref(e)
+        end
+    end
+
+    return K, r
+end
+```
+
+### `src/pile.jl`
+
+```{.julia .number-lines}
+function pile_ke(EA, C)
+    function kefunc(e)
+        h = length(e)
+        return EA / h * [1 -1; -1 1] + C * h / 6 * [2 1; 1 2]
+    end
+    return kefunc
+end
+
+function pile_re(n)
+    function refunc(e)
+        h = length(e)
+        return n * h / 2 * [1, 1]
+    end
+    return refunc
+end
+
+function spring(S)
+    function kefunc(n)
+        return [S]
+    end
+    return kefunc
+end
+
+function force(F)
+    function refunc(n)
+        return [F]
+    end
+    return refunc
+end
+```

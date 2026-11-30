@@ -1,0 +1,120 @@
+---
+title: Aufgabenblatt 4
+subtitle: 'Stabtragwerke: Berechnung'
+---
+
+Laden Sie das [Notebook](04-stabtragwerke-berechnung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+## Teil 1: Vorbereitung
+
+In den folgenden Aufgaben lernen Sie ein paar nützliche Dinge für die Berechnung der Verschiebungen kennen.
+
+```{python}
+#| label: setup
+#| include: false
+import numpy as np
+%load_ext autoreload
+%autoreload 2
+
+from src.truss import *
+from src.structures import *
+```
+
+::: {#exr-umsortieren}
+## Vektoren und Matrizen umsortieren
+
+Gegeben sind
+$$
+  \mathbf{A} = \mmat{1 & 2 & 3 & 4 \\ 5 & 6 & 7 & 8}
+  \quad \text{und} \quad
+  \mathbf{x} = \mmat{1 & 2 & 3 & 4 & 5 & 6 & 7 & 8}\mtran.
+$$
+Sortieren Sie mit der Funktion `np.reshape` die Matrix $\mathbf{A}$ zum Vektor
+$$
+  \mmat{1 & 5 & 2 & 6 & 3 & 7 & 4 & 8}\mtran
+$$
+und den Vektor $\mathbf{x}$ zur Matrix
+$$
+  \mmat{1 & 3 & 5 & 7 \\ 2 & 4 & 6 & 8}
+$$
+um. Nach welchem Schema werden die Einträge umgeordnet?
+:::
+
+::: {#exr-indexvektor}
+## Addition einer Untermatrix mit Indexvektor
+
+Kopieren Sie den Code und führen Sie die Anweisungen aus. Was passiert da?
+
+```{.python}
+A = np.ones([6, 6])
+I = [5, 0]
+B = np.array([[1, 2], [3, 4]])
+A[np.ix_(I, I)] += B
+A
+```
+:::
+
+::: {#exr-assemblierungsmatrix}
+## Assemblierungsmatrix
+
+Betrachten Sie den Stab 3 des Rechenbeispiels aus dem Skript. Er verläuft von Knoten 3 nach Knoten 2 und hat die Dehnsteifigkeit $EA = 60$ MN; die Daten sind im Notebook bereits eingegeben. Die Berechnungen sollen in Python erfolgen.
+
+### Element- und Assemblierungsmatrix
+
+Stellen Sie die Elementsteifigkeitsmatrix $\mathbf{K}^3$ und die Assemblierungsmatrix $\mathbf{A}^3$ auf.
+
+### Globale Steifigkeitsmatrix
+
+Berechnen Sie die globale Steifigkeitsmatrix für Stab 3 mithilfe der Beziehung $\hat{\mathbf{K}}^3 = \left(\mathbf{A}^3\right)\mtran\mathbf{K}^3\mathbf{A}^3$.
+
+### Indexvektor
+
+Zeigen Sie, dass Sie dasselbe Ergebnis erzielen, wenn Sie $\mathbf{K}^3$ mithilfe des Indexvektors $\mathbf{I}^3 = \mmat{5 & 6 & 3 & 4}\mtran$ auf eine $6\times{6}$-Nullmatrix addieren. Berücksichtigen Sie, dass die Indizierung in Python bei 0 beginnt.
+:::
+
+## Teil 2: Programmierung
+
+Es sollen zwei Funktionen zur Berechnung der Verschiebungen und Normalkräfte programmiert werden, die am Schluss in `src/truss.py` stehen. Für ein gegebenes System `s` soll die Berechnung wie folgt ablaufen:
+
+```{.python}
+s.u_hat = solve(s)
+s.N = member_forces(s)
+```
+
+::: {#exr-verschiebungen}
+## Verschiebungen
+
+Implementieren Sie die Funktion
+
+```{.python}
+def solve(s):
+    u_hat = 99 # TODO
+    return u_hat
+```
+
+mit der für das Tragsystem `s` die Verschiebungen $\hat{\mathbf{u}}$ berechnet werden. Dabei sollen die Verschiebungen so in einer Matrix angeordnet werden, dass jede Spalte den Verschiebungsvektor eines Knotens enthält.
+
+::: {.callout-tip title="Tipps"}
+- Gehen Sie nach der Berechnungsprozedur aus dem Skript vor.
+- Vergleichen Sie Zwischen- und Endergebnisse Ihrer Rechnung mit dem Rechenbeispiel aus dem Skript.
+:::
+:::
+
+::: {#exr-normalkraefte}
+## Normalkräfte
+
+Implementieren Sie die Funktion
+
+```{.python}
+def member_forces(s):
+    N = 99 # TODO
+    return N
+```
+
+die für das Tragsystem `s` mithilfe der Verschiebungen `s.u_hat` die Normalkräfte für alle Stäbe berechnet. Die Ergebnisse sollen in einem Vektor zurückgegeben werden.
+
+::: {.callout-tip title="Tipps"}
+- Verwenden Sie die Funktion `truss_n` aus dem Aufgabenblatt "Stabendkräfte", um für einen einzelnen Stab die Normalkraft zu berechnen.
+- Vergleichen Sie Ihre Ergebnisse mit dem Rechenbeispiel aus dem Skript.
+:::
+:::

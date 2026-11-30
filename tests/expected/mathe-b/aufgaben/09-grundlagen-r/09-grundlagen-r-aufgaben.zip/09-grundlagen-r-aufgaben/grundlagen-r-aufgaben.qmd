@@ -1,0 +1,57 @@
+---
+title: Aufgabenblatt 9
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+## Rechengenauigkeit
+
+```{r}
+
+```
+
+## Variablen
+
+```{r}
+
+```
+
+## Mittelwert und Standardabweichung
+
+```{r}
+
+```
+
+## Vektoren
+
+```{r}
+
+```
+
+## Dataframes
+
+```{r}
+
+```
+
+## Datumswerte einlesen
+
+```{r}
+
+```
+
+## Geburtstag
+
+```{r}
+
+```
+
+## Zeitdifferenzen
+
+```{r}
+
+```

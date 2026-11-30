@@ -1,0 +1,75 @@
+---
+title: Aufgabenblatt 2
+subtitle: Statistische Daten
+---
+
+::: {#exr-organisation-von-daten}
+## Organisation von Daten
+
+In der Excel-Datei [beispiel-rohdaten.xlsx](01-daten/beispiel-rohdaten.xlsx) finden Sie die fiktive Daten zu Ländern und Fallzahlen (Beispiel im Skript). Ermitteln Sie für alle vier angegebenen Lösungen zur Organisation der Daten
+
+- die gesamte Anzahl der Fälle sowie
+- deren Anteil an der Gesamtbevölkerung.
+
+In welcher der vier Lösungen ist die Aufgabe am einfachsten? Wodurch zeichnet sich diese Lösung aus?
+
+Zur Kontrolle: Richtig sind 547660 Fälle sowie ein Anteil von 0.019% an der Gesamtbevölkerung.
+:::
+
+::: {#exr-eigenschaften-von-merkmalen}
+## Eigenschaften von Merkmalen
+
+Eine Firma interessiert sich im Rahmen der Planung von Parkplätzen und dem Einsatz von firmeneigenen Bussen dafür, in welcher Entfernung ihre Beschäftigten von der Arbeitsstätte wohnen und mit welchen Beförderungsmitteln die Arbeitsstätte überwiegend erreicht wird. Sie greift dazu auf eine Untersuchung zurück, die zur Erfassung der wirtschaftlichen Lage der Mitarbeiterinnen und Mitarbeiter durchgeführt wurde. Bei der Untersuchung wurden an einem Stichtag 50 Beschäftige ausgewählt und befragt hinsichtlich
+
+- Haushaltsgröße (Anzahl der im Haushalt lebenden Personen),
+- monatliche Miete,
+- Beförderungsmittel, mit dem die Arbeitsstätte überwiegend erreicht wird,
+- Entfernung zwischen Wohnung und Arbeitsstätte,
+- eigene Einschätzung der wirtschaftlichen Lage mit 1 = sehr gut, $\dots$ , 5 = sehr schlecht.
+
+Aufgaben: 
+
+1. Geben Sie die Grundgesamtheit und die statistischen Einheiten an.
+
+1. Geben Sie für jedes Merkmal an,
+    a) welche Ausprägungen es gibt und ob das Merkmal stetig oder diskret ist,
+    a) welches Skalenniveau zugrunde liegt,
+    a) ob es sich um ein qualitatives oder ein quantitatives Merkmal handelt.
+
+Es bietet sich an, die Angaben in tabellarischer Form zusammenzustellen.
+
+Quelle: Fahrmeir, L., Heumann, C., Künstler, R., Pigeot, I., & Tutz, G. (2016). Statistik, Der Weg zur Datenanalyse (8. Auflage).
+:::
+
+::: {#exr-temperaturaufzeichnung}
+## Temperaturaufzeichnung
+
+In einer Temperaturaufzeichnung werden die Werte als Zahlen mit einer Nachkommastelle aufgezeichnet. Handelt es sich um ein diskretes oder um ein stetiges Merkmal?
+:::
+
+::: {#exr-datenquellen-im-internet}
+## Datenquellen im Internet
+
+Im Internet steht eine unglaubliche Menge an Daten zur Verfügung. Recherchieren Sie zu einem Thema, das **Sie** interessiert. 
+
+Was können Sie finden? Gehen Sie dabei auf folgende Punkte ein:
+
+- In welchen Format liegen die Daten vor?
+
+- Wie sind die Daten organisiert?
+
+- Welchen Umfang besitzt die Datenbasis?
+
+- Welche Merkmale werden erfasst? Charakterisieren Sie die Merkmale!
+
+Falls Sie Inspiration brauchen, können Sie beispielsweise zu folgenden Themen recherchieren:
+
+- Lufttemperatur in Bochum (Deutscher Wetterdienst)
+- Entwicklung der Lebenserwartung weltweit
+- Verkehr auf Bundesautobahnen
+- Potential für Windkraftanlagen in Regionen Deutschlands
+- Anmeldungen elektrischer Personenkraftwagen in Europa
+- Entwicklung der Baupreise in Deutschland
+- Entwicklungsindikatoren (Weltbank)
+- Entwicklung des Energiesplits in Deutschland
+:::

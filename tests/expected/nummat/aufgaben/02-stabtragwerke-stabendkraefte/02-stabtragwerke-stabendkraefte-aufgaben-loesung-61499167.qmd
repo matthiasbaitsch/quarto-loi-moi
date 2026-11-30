@@ -1,0 +1,217 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 2
+subtitle: 'Stabtragwerke: Stabendkräfte'
+---
+
+::: {#exr-grundidee}
+## Grundidee der direkten Steifigkeitsmethode
+
+::: {.lm-solution}
+![](bilder/stabendkraefte-loesung-1.png){width="60%"}
+:::
+:::
+
+::: {#exr-alternative-herleitung}
+## Alternative Herleitung der Elementsteifigkeitsmatrix (freiwillig)
+
+::: {.lm-solution}
+![](bilder/stabendkraefte-loesung-6.png){width="60%"}
+:::
+:::
+
+```{python}
+#| label: setup
+#| include: false
+import numpy as np
+%load_ext autoreload
+%autoreload 2
+
+from src.truss import *
+```
+
+::: {#exr-stabendkraefte}
+## Stabendkräfte nach geometrisch exakter und vereinfachter Formulierung
+
+```{python}
+#| include: false
+x1 = np.array([1.0, 0.0])
+x2 = np.array([4.0, 4.0])
+
+u1 = np.array([0.1, 0.05])
+u2 = np.array([0.14, 0.09])
+v1 = np.array([-1.0, 0.0])
+v2 = np.array([1.0, -4.0])
+```
+
+### Geometrisch exakte Formulierung
+
+::: {.lm-solution}
+Dehnsteifigkeit in kN und Länge des unverformten Stabs in m
+
+```{python}
+A = 51**2 - 49**2
+EA = 210000 * A * 1e-3
+l0 = np.linalg.norm(x2 - x1)
+print("EA =", EA)
+print("l0 =", l0)
+```
+
+Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$
+
+```{python}
+l = np.linalg.norm(x2 + u2 - (x1 + u1))
+N = EA * (l - l0) / l0
+d = (x2 + u2 - (x1 + u1)) / l
+print("N =", N)
+print("P =", N * np.concatenate((-d, d)))
+```
+
+Verschiebungen $\mathbf{v}_1, \mathbf{v}_2$
+
+```{python}
+l = np.linalg.norm(x2 + v2 - (x1 + v1))
+N = EA * (l - l0) / l0
+d = (x2 + v2 - (x1 + v1)) / l
+print("N =", N)
+print("P =", N * np.concatenate((-d, d)))
+```
+
+Der Stab hat nach der Verschiebung $\mathbf{v}_1, \mathbf{v}_2$ wieder die Länge $l = l_0 = 5$ m, er wird nur gedreht. Deshalb ist $N = 0$.
+:::
+
+### Elementsteifigkeitsmatrix
+
+::: {.lm-solution}
+```{python}
+t0 = np.concatenate((x1 - x2, x2 - x1)) / l0
+K = EA / l0 * np.outer(t0, t0)
+print(K)
+```
+:::
+
+### Formulierung für kleine Verformungen
+
+::: {.lm-solution}
+Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$
+
+```{python}
+u = np.concatenate((u1, u2))
+print("N =", EA / l0 * np.dot(t0, u))
+print("P =", K @ u)
+```
+
+Verschiebungen $\mathbf{v}_1, \mathbf{v}_2$
+
+```{python}
+v = np.concatenate((v1, v2))
+print("N =", EA / l0 * np.dot(t0, v))
+print("P =", K @ v)
+```
+
+Für die Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$ unterscheiden sich die Ergebnisse kaum ($N = 470.5$ kN exakt, $N = 470.4$ kN linearisiert): Die Verschiebungen sind klein gegenüber der Stablänge. Die Verschiebungen $\mathbf{v}_1, \mathbf{v}_2$ drehen den Stab dagegen, ohne seine Länge zu ändern. Exakt ist deshalb $N = 0$, die Formulierung für kleine Verformungen liefert aber $N = -16800$ kN, weil sie nur die Projektion der Verschiebungen auf die unverformte Stabachse berücksichtigt. Für so große Verschiebungen ist die Vereinfachung nicht zulässig.
+:::
+:::
+
+::: {#exr-programmierung}
+## Programmierung der Stabendkräfte
+
+```{python}
+#| include: false
+EA = 42000
+x1 = np.array([1.0, 0.0])
+x2 = np.array([4.0, 4.0])
+u1 = np.array([0.1, 0.05])
+u2 = np.array([0.14, 0.09])
+v1 = np.array([-1.0, 0.0])
+v2 = np.array([1.0, -4.0])
+```
+
+### Stabendkräfte nach der geometrisch exakten Formulierung
+
+```{python}
+#| include: false
+print("Verschiebung u:", truss_p(EA, x1, x2, u1, u2))
+print("Verschiebung v:", truss_p(EA, x1, x2, v1, v2))
+```
+
+::: {.lm-solution}
+Code für `truss_p` im Anhang.
+:::
+
+### Elementsteifigkeitsmatrix
+
+::: {.lm-solution}
+```{python}
+print("K =\n", truss_ke(EA, x1, x2))
+```
+
+Code für `truss_ke` im Anhang.
+:::
+
+### Normalkraft nach der Formulierung für kleine Verformungen
+
+::: {.lm-solution}
+```{python}
+print("Verschiebung u:", truss_n(EA, x1, x2, u1, u2))
+print("Verschiebung v:", truss_n(EA, x1, x2, v1, v2))
+```
+
+Code für `truss_n` im Anhang.
+:::
+
+### Stabendkräfte nach der Formulierung für kleine Verformungen
+
+::: {.lm-solution}
+```{python}
+print("Verschiebung u:", truss_p_lin(EA, x1, x2, u1, u2))
+print("Verschiebung v:", truss_p_lin(EA, x1, x2, v1, v2))
+```
+
+Code für `truss_p_lin` im Anhang.
+:::
+:::
+
+## Anhang
+
+### `src/truss.py`
+
+```{.python .number-lines}
+import numpy as np
+
+
+# -----------------------------------------------------------------------------
+# Stabendkräfte und Elementsteifigkeitsmatrix eines Fachwerkstabs
+# -----------------------------------------------------------------------------
+#
+def truss_p(EA, x1, x2, u1, u2):
+    """Vektor der Stabendkräfte nach der geometrisch exakten Formulierung"""
+    l0 = np.linalg.norm(x2 - x1)
+    l = np.linalg.norm(x2 + u2 - (x1 + u1))
+    d = (x2 + u2 - (x1 + u1)) / l
+    t = np.concatenate((-d, d))
+    return EA * (l - l0) / l0 * t
+
+
+def truss_ke(EA, x1, x2):
+    """Elementsteifigkeitsmatrix"""
+    l0 = np.linalg.norm(x2 - x1)
+    d0 = (x2 - x1) / l0
+    t0 = np.concatenate((-d0, d0))
+    return EA / l0 * np.outer(t0, t0)
+
+
+def truss_n(EA, x1, x2, u1, u2):
+    """Normalkraft nach der Formulierung für kleine Verformungen"""
+    l0 = np.linalg.norm(x2 - x1)
+    d0 = (x2 - x1) / l0
+    return EA / l0 * np.dot(u2 - u1, d0)
+
+
+def truss_p_lin(EA, x1, x2, u1, u2):
+    """Vektor der Stabendkräfte nach der Formulierung für kleine Verformungen"""
+    K = truss_ke(EA, x1, x2)
+    u = np.concatenate((u1, u2))
+    return K @ u
+```

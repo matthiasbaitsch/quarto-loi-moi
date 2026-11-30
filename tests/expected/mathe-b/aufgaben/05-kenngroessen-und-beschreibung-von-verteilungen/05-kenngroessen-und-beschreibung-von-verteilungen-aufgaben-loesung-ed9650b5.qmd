@@ -1,0 +1,194 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 5
+subtitle: Kenngrößen und Beschreibung von Verteilungen
+---
+
+::: {#exr-mittelwert}
+## Mittelwert
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-01-mittelwert.png)
+:::
+:::
+
+::: {#exr-summe-der-absoluten-abweichungen}
+## Summe der absoluten Abweichungen
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-02-summe-der-absoluten-abweichungen.png)
+:::
+:::
+
+::: {#exr-median}
+## Median
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-03-median.png)
+:::
+:::
+
+::: {#exr-lagemasse-berechnen}
+## Lagemaße berechnen
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-04-lagemasse-berechnen.png)
+:::
+:::
+
+::: {#exr-mittlere-dichte}
+## Mittlere Dichte
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-05-mittlere-dichte.png)
+:::
+:::
+
+::: {#exr-quantile}
+## Quantile
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-06-quantile.png)
+:::
+:::
+
+::: {#exr-lorenzkurve}
+## Lorenzkurve
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-07-lorenzkurve.png)
+:::
+:::
+
+::: {#exr-gini-koeffizient}
+## Gini-Koeffizient
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-08-gini-koeffizient-1.png)
+
+![](_bilder/l-kenngroessen-08-gini-koeffizient-2.png)
+:::
+:::
+
+```{r}
+#| label: setup
+#| include: false
+library(ineq)
+library(tidyverse)
+load("daten/kenngroessen-aufgaben.Rdata")
+lc_to_tibble <- function(lc) { tibble(u = lc$p, v = lc$L) }
+```
+
+::: {#exr-lage-und-streumasse}
+## Lage- und Streumaße
+
+::: {.lm-solution}
+```{r}
+mean(d_bo_vm$Zeit)
+median(d_bo_vm$Zeit)
+max(d_bo_vm$Zeit) - min(d_bo_vm$Zeit)
+var(d_bo_vm$Zeit)
+sd(d_bo_vm$Zeit)
+```
+:::
+:::
+
+::: {#exr-histogramm}
+## Histogramm
+
+::: {.lm-solution}
+```{r}
+m <- mean(d_bo_vm$Zeit)
+s <- sd(d_bo_vm$Zeit)
+ggplot(data = d_bo_vm) +
+  geom_histogram(mapping = aes(x = Zeit), boundary = 0, binwidth = 15) +
+  geom_vline(xintercept = c(m - s, m, m + s), color = c("red", "blue", "red"))
+```
+:::
+:::
+
+::: {#exr-verteilungsfunktion}
+## Verteilungsfunktion
+
+::: {.lm-solution}
+```{r}
+p <- c(0.25, 0.5, 0.75)
+q <- quantile(d_bo_vm$Zeit, probs = p, type = 2)
+ggplot(data = d_bo_vm) +
+  geom_hline(yintercept = p, color = "orange") +
+  geom_vline(xintercept = q, color = "red") +
+  geom_step(mapping = aes(x = Zeit), stat = "ecdf")
+```
+:::
+:::
+
+::: {#exr-boxplot}
+## Boxplot
+
+::: {.lm-solution}
+### Boxplot aller Fahrzeiten
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(mapping = aes(y = Zeit))
+```
+
+### Fahrzeiten und Fachbereiche
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(mapping = aes(x = Fachbereich, y = Zeit))
+```
+
+### Fahrzeiten und Verkehrsmittel
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(mapping = aes(x = Verkehrsmittel, y = Zeit), varwidth = TRUE)
+```
+
+### Fahrzeiten, Fachbereiche und Geschlecht
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(
+    mapping = aes(x = Fachbereich, y = Zeit, fill = Geschlecht),
+    varwidth = TRUE
+  )
+```
+:::
+:::
+
+::: {#exr-lorenzkurve}
+## Lorenzkurve
+
+::: {.lm-solution}
+### Lorenzkurve der Fahrzeiten
+
+```{r}
+d_lc <- lc_to_tibble(Lc(d_bo_vm$Zeit))
+ggplot(data = d_lc) +
+  geom_ribbon(
+    mapping = aes(x = u, ymin = v, ymax = u),
+    color = "black",
+    fill = "light blue"
+  )
+```
+
+### Gini-Koeffizient
+
+```{r}
+n <- nrow(d_bo_vm)
+Gini(d_bo_vm$Zeit)
+Gini(d_bo_vm$Zeit, corr = TRUE)
+```
+
+Für $n =$ `{r} n` Beobachtungen ist dabei der Vorfaktor für den Lorenz-Münzer-Koeffizienten mit $n / (n-1) =$ `{r} signif(n/(n-1), 4)` nahe bei 1. Der Unterschied ist vernachlässigbar.
+
+### Anmerkungen
+
+- Die beiden Zahlen im Satz oben berechnet R beim Rendern direkt im Text. Im Quelltext steht an diesen Stellen `` `{{r}} n` `` und `` `{{r}} signif(n/(n-1), 4)` ``: R-Code zwischen zwei Backticks (`` ` ``), nach dem ersten Backtick `{r}`. Das Ergebnis wird in den Text eingesetzt.
+- Mathematische Formeln werden zwischen Dollarzeichen gesetzt und verwenden die Schreibweise von LaTeX.
+:::
+:::

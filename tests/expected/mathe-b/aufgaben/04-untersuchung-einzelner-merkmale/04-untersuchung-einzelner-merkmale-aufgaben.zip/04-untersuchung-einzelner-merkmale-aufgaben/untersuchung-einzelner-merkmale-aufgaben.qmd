@@ -1,0 +1,34 @@
+---
+title: Aufgabenblatt 4
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/einzelne-merkmale-aufgaben.Rdata")
+```
+
+## Entfernungen zu umliegenden Städten
+
+```{r}
+
+```
+
+## Merkmale der befragten Personen
+
+```{r}
+
+```
+
+## Wahl der Verkehrsmittel
+
+```{r}
+
+```
+
+## Wegezeiten
+
+```{r}
+
+```

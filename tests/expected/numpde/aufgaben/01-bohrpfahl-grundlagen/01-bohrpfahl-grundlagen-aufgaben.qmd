@@ -1,0 +1,76 @@
+---
+title: Aufgabenblatt 1
+subtitle: 'Bohrpfahl: Grundlagen'
+---
+
+::: {#exr-herleitung-schwache-form}
+## Herleitung der schwachen Form
+
+Schreiben Sie die Herleitung der schwachen Form für den Bohrpfahl so auf, dass Sie für sich selber jeden Schritt nachvollziehen können.
+:::
+
+::: {#exr-balken-auf-zwei-federn}
+## Balken auf zwei Federn
+
+Gegeben ist der dargestellte Balken, der links und rechts auf Federn gelagert ist.
+
+![](bilder/balken.png){width="90%" fig-align="center"}
+
+1. Formulieren Sie das zugehörige Randwertproblem. In den Gleichungen soll als Unbekannte nur die Verschiebungsfunktion $w$ auftauchen.
+
+1. Überführen Sie das Randwertproblem in die schwache Formulierung. Sie müssen hierzu zweimal partiell integrieren.
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using CairoMakie
+using MMJMesh.Plots
+using MMJMesh.Mathematics
+```
+
+::: {#exr-balken-auf-zwei-federn-julia}
+## Balken auf zwei Federn mit Julia
+
+Überprüfen Sie mit Julia, ob die Funktion
+
+$$
+  w(x) =
+  q \cdot \frac{12 \cdot EI \cdot l + k \cdot l^3 \cdot x - 2 k \cdot l \cdot x^3 + k \cdot x^4}
+  {24 \cdot EI \cdot k}
+$$
+
+eine Lösung des Balkenproblems aus der vorigen Aufgabe ist. Laden Sie hierfür das [Notebook](01-bohrpfahl-grundlagen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+::: {.callout-tip title="Tipps für Julia"}
+```{.julia}
+x = parameter(0 .. l)       # Variable x auf dem Intervall [0, l]
+w = 1 + x^2                 # Funktion von x
+w', w'', w'''               # Ableitungen von w
+w(0.5)                      # Funktion auswerten
+fplot(w, w')                # Funktionen plotten
+integrate(w, 0 .. l)        # Funktion w von 0 bis l integrieren
+x ≈ y                       # Vergleich mit Rundungstoleranz (\approx)
+```
+:::
+
+### Systemparameter
+
+Definieren Sie Zahlenwerte für die Systemparameter, zum Beispiel $l = 3.7$, $EI = 2.2$, $k = 3.9$ und $q = 1.1$.
+
+### Funktion $w$
+
+Stellen Sie die Funktion $w$ in Julia auf und plotten Sie den Graphen. Ist der Verlauf plausibel?
+
+### Bilinearform und Linearform
+
+Stellen Sie die Bilinearform $a$ und die Linearform $b$ des Variationsproblems als Julia-Funktionen auf.
+
+### Variationsproblem auswerten
+
+Überprüfen Sie die Bedingung $a(w, \delta w) = b(\delta w)$ für verschiedene Testfunktionen, zum Beispiel $\delta w(x) = \sin x + x$. Was können Sie aus dem Ergebnis schließen?
+
+### Randwertproblem
+
+Prüfen Sie, ob $w$ das Randwertproblem löst.
+:::

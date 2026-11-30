@@ -1,6 +1,7 @@
-import { walkSync } from "@std/fs";
+import { existsSync, walkSync } from "@std/fs";
 import { join, relative } from "@std/path";
 import { unzipSync } from "fflate";
+import { Configuration } from "../_extensions/loimoi/configuration.ts";
 import { LearningMaterial } from "../_extensions/loimoi/learning-material.ts";
 import { TeacherLinkPages } from "../_extensions/loimoi/teacher-link-pages.ts";
 
@@ -12,21 +13,38 @@ const preRenderScript = join(root, "_extensions/loimoi/pre-render.ts");
 
 export const expected = join(root, "tests/expected");
 
-// Example → its collections
-export const snapshots: Record<string, string[]> = {
-  "julia-parts": ["exercises", "slides"],
-  "python-flat": ["aufgaben"],
-  "r-topics": ["exercises", "theory-slides", "programming-slides"],
+interface Snapshot {
+  learningMaterial: string; // folder in the example
+  collections: string[];
+}
+
+// Example → its learning material and collections; the courses are git-ignored, with their source material outside
+// the repository
+export const snapshots: Record<string, Snapshot> = {
+  "julia-parts": { learningMaterial: "learning-material", collections: ["exercises", "slides"] },
+  "python-flat": { learningMaterial: "learning-material", collections: ["aufgaben"] },
+  "r-topics": { learningMaterial: "learning-material", collections: ["exercises", "theory-slides", "programming-slides"] },
+  "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
+  "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien"] },
+  "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
 };
+
+// Whether the example and its source material are on this machine
+export function available(example: string): boolean {
+  const folder = learningMaterialFolder(example);
+  if (!existsSync(folder)) return false;
+  const path = Configuration.read(folder).getOptionalString("source-material");
+  return path === undefined || existsSync(join(folder, path));
+}
 
 // Runs the pre-render in each collection folder, as Quarto does, then writes the link pages; returns the files of the
 // output folder (path relative to the collection folder, without the output folder) and the link pages → content; a
 // zip as a folder with its entries
 export function preRender(example: string): Record<string, string> {
-  const learningMaterial = join(root, "examples", example, "learning-material");
+  const learningMaterial = learningMaterialFolder(example);
   const material = new LearningMaterial(learningMaterial);
   const files: Record<string, string> = {};
-  for (const collection of snapshots[example]) {
+  for (const collection of snapshots[example].collections) {
     const cwd = join(learningMaterial, collection);
     const output = new Deno.Command("deno", { args: ["run", "--allow-all", preRenderScript], cwd }).outputSync();
     if (!output.success) throw new Error(new TextDecoder().decode(output.stderr));
@@ -40,6 +58,10 @@ export function preRender(example: string): Record<string, string> {
     files[page] = Deno.readTextFileSync(join(learningMaterial, page));
   }
   return files;
+}
+
+function learningMaterialFolder(example: string): string {
+  return join(root, "examples", example, snapshots[example].learningMaterial);
 }
 
 // Path relative to `folder` → content

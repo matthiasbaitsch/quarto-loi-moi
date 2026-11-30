@@ -1,0 +1,252 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 4
+subtitle: 'Stabtragwerke: Berechnung'
+---
+
+```{python}
+#| label: setup
+#| include: false
+import numpy as np
+%load_ext autoreload
+%autoreload 2
+
+from src.truss import *
+from src.structures import *
+```
+
+::: {#exr-umsortieren}
+## Vektoren und Matrizen umsortieren
+
+```{python}
+#| include: false
+A = np.array([[1, 2, 3, 4], [5, 6, 7, 8]])
+x = np.array([1, 2, 3, 4, 5, 6, 7, 8])
+```
+
+::: {.lm-solution}
+```{python}
+print(np.reshape(A, 8, order="F"))
+print(np.reshape(x, (2, 4), order="F"))
+```
+
+`np.reshape` mit `order="F"` liest und schreibt die Einträge spaltenweise (wie Fortran, Julia und Matlab), mit der Voreinstellung `order="C"` zeilenweise. Für die Anordnung der Freiheitsgrade $\hat{u}_1, \hat{u}_2, \dots$ (Knoten für Knoten) brauchen wir die spaltenweise Variante, weil jede Spalte der Matrix der Knotenverschiebungen zu einem Knoten gehört.
+:::
+:::
+
+::: {#exr-indexvektor}
+## Addition einer Untermatrix mit Indexvektor
+
+::: {.lm-solution}
+```{python}
+#| echo: false
+A = np.ones([6, 6])
+I = [5, 0]
+B = np.array([[1, 2], [3, 4]])
+A[np.ix_(I, I)] += B
+A
+```
+
+`np.ix_(I, I)` wählt die Zeilen und Spalten mit den Indizes aus `I` aus, in der Reihenfolge von `I`. Der Eintrag `B[i, j]` wird also auf `A[I[i], I[j]]` addiert, hier zum Beispiel `B[0, 0] = 1` auf `A[5, 5]` und `B[0, 1] = 2` auf `A[5, 0]`.
+:::
+:::
+
+::: {#exr-assemblierungsmatrix}
+## Assemblierungsmatrix
+
+```{python}
+#| include: false
+EA = 60
+x1 = np.array([0.0, 3.0])
+x2 = np.array([4.0, 0.0])
+```
+
+### Element- und Assemblierungsmatrix
+
+::: {.lm-solution}
+```{python}
+K3 = truss_ke(EA, x1, x2)
+
+A3 = np.zeros((4, 6))
+A3[0, 4] = 1
+A3[1, 5] = 1
+A3[2, 2] = 1
+A3[3, 3] = 1
+
+print(K3)
+print(A3)
+```
+:::
+
+### Globale Steifigkeitsmatrix
+
+::: {.lm-solution}
+```{python}
+K3_hat = A3.T @ K3 @ A3
+print(K3_hat)
+```
+:::
+
+### Indexvektor
+
+::: {.lm-solution}
+```{python}
+I3 = [4, 5, 2, 3]
+K3_hat = np.zeros((6, 6))
+K3_hat[np.ix_(I3, I3)] += K3
+print(K3_hat)
+```
+:::
+:::
+
+::: {#exr-verschiebungen}
+## Verschiebungen
+
+::: {.lm-solution}
+```{python}
+s = simple_example()
+s.u_hat = solve(s)
+print(s.u_hat)
+```
+
+Code für `solve` im Anhang.
+:::
+:::
+
+::: {#exr-normalkraefte}
+## Normalkräfte
+
+::: {.lm-solution}
+```{python}
+s = simple_example()
+s.u_hat = solve(s)
+s.N = member_forces(s)
+print(s.N)
+```
+
+Code für `member_forces` im Anhang.
+:::
+:::
+
+## Anhang
+
+### `src/truss.py`
+
+```{.python .number-lines}
+import numpy as np
+import matplotlib.pyplot as plt
+
+
+# -----------------------------------------------------------------------------
+# Stabendkräfte und Elementsteifigkeitsmatrix eines Fachwerkstabs
+# -----------------------------------------------------------------------------
+#
+def truss_p(EA, x1, x2, u1, u2):
+    """Vektor der Stabendkräfte nach der geometrisch exakten Formulierung"""
+    l0 = np.linalg.norm(x2 - x1)
+    l = np.linalg.norm(x2 + u2 - (x1 + u1))
+    d = (x2 + u2 - (x1 + u1)) / l
+    t = np.concatenate((-d, d))
+    return EA * (l - l0) / l0 * t
+
+
+def truss_ke(EA, x1, x2):
+    """Elementsteifigkeitsmatrix"""
+    l0 = np.linalg.norm(x2 - x1)
+    d0 = (x2 - x1) / l0
+    t0 = np.concatenate((-d0, d0))
+    return EA / l0 * np.outer(t0, t0)
+
+
+def truss_n(EA, x1, x2, u1, u2):
+    """Normalkraft nach der Formulierung für kleine Verformungen"""
+    l0 = np.linalg.norm(x2 - x1)
+    d0 = (x2 - x1) / l0
+    return EA / l0 * np.dot(u2 - u1, d0)
+
+
+def truss_p_lin(EA, x1, x2, u1, u2):
+    """Vektor der Stabendkräfte nach der Formulierung für kleine Verformungen"""
+    K = truss_ke(EA, x1, x2)
+    u = np.concatenate((u1, u2))
+    return K @ u
+
+
+# -----------------------------------------------------------------------------
+# Darstellung von Stabtragwerken
+# -----------------------------------------------------------------------------
+#
+def draw_system(s):
+    """Knoten, Stäbe, Kräfte und Auflager zeichnen"""
+    # Stäbe
+    for e in range(s.elements.shape[1]):
+        n = s.elements[:, e]
+        plt.plot(s.nodes[0, n], s.nodes[1, n], color="black")
+
+    # Knoten
+    plt.scatter(s.nodes[0, :], s.nodes[1, :], color="black", zorder=2, s=15)
+
+    # Kräfte
+    plt.quiver(
+        s.nodes[0, :],
+        s.nodes[1, :],
+        s.forces[0, :],
+        s.forces[1, :],
+        color="red",
+        angles="xy",
+        width=0.004,
+    )
+
+    # Auflager, Dreiecke in Richtung der gesperrten Verschiebung
+    sx = s.supports[0, :]
+    plt.scatter(s.nodes[0, sx], s.nodes[1, sx], marker=5, s=150, color="tab:blue")
+    sy = s.supports[1, :]
+    plt.scatter(s.nodes[0, sy], s.nodes[1, sy], marker=6, s=150, color="tab:blue")
+
+    plt.axis("equal")
+    plt.show()
+
+
+# -----------------------------------------------------------------------------
+# Berechnung
+# -----------------------------------------------------------------------------
+#
+def solve(s):
+    """Verschiebungen, je Spalte der Verschiebungsvektor eines Knotens"""
+    Nn = s.nodes.shape[1]
+    Ne = s.elements.shape[1]
+    N = 2 * Nn
+
+    # Globale Steifigkeitsmatrix
+    K = np.zeros((N, N))
+    for e in range(Ne):
+        n1, n2 = s.elements[:, e]
+        Ke = truss_ke(s.EA, s.nodes[:, n1], s.nodes[:, n2])
+        I = [2 * n1, 2 * n1 + 1, 2 * n2, 2 * n2 + 1]
+        K[np.ix_(I, I)] += Ke
+
+    # Lastvektor, spaltenweise aus der Matrix der Kräfte
+    F = np.reshape(s.forces, N, order="F").astype(float)
+
+    # Auflager: Zeile gleich null, eins auf der Diagonalen
+    fixed = np.reshape(s.supports, N, order="F")
+    F[fixed] = 0
+    K[fixed, :] = 0
+    K[fixed, fixed] = 1
+
+    u = np.linalg.solve(K, F)
+    return np.reshape(u, (2, Nn), order="F")
+
+
+def member_forces(s):
+    """Normalkräfte aller Stäbe aus den Verschiebungen s.u_hat"""
+    Ne = s.elements.shape[1]
+    N = np.zeros(Ne)
+    for e in range(Ne):
+        n1, n2 = s.elements[:, e]
+        N[e] = truss_n(
+            s.EA, s.nodes[:, n1], s.nodes[:, n2], s.u_hat[:, n1], s.u_hat[:, n2]
+        )
+    return N
+```

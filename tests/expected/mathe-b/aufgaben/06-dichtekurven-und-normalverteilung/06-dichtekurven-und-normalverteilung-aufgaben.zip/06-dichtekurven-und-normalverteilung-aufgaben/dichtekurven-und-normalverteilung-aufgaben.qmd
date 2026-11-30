@@ -1,0 +1,46 @@
+---
+title: Aufgabenblatt 6
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/dichtekurven-und-normalverteilung-aufgaben.Rdata")
+```
+
+## Normalverteilung
+
+```{r}
+
+```
+
+## Histogramm und Normalverteilung
+
+```{r}
+
+```
+
+## Histogramm und Dichtekurve
+
+```{r}
+
+```
+
+## Darstellungsformen: Dichtekurven, Violinenplots und Boxplots
+
+```{r}
+
+```
+
+## Fahrzeugtypen
+
+```{r}
+
+```
+
+## Stichprobengröße
+
+```{r}
+
+```

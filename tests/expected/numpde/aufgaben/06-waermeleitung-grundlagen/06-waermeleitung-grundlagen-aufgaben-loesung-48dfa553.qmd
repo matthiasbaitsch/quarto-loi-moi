@@ -1,0 +1,14 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 6
+subtitle: 'Wärmeleitung: Grundlagen'
+---
+
+::: {#exr-elementfunktionen-dreieck}
+## Lineare Elementfunktionen auf dem Dreieck
+:::
+
+::: {#exr-element-waermeleitfaehigkeitsmatrix}
+## Element-Wärmeleitfähigkeitsmatrix und Quellvektor
+:::

@@ -1,0 +1,281 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 7
+subtitle: Untersuchung von zwei Merkmalen
+---
+
+::: {#exr-histogramm-fuer-zwei-merkmale}
+## Histogramm für zwei Merkmale
+
+::: {.lm-solution}
+![](_bilder/l-zm-01-histogramm-fuer-zwei-merkmale.png)
+:::
+:::
+
+::: {#exr-korrelationskoeffizient}
+## Korrelationskoeffizient
+
+::: {.lm-solution}
+Skizze
+
+![](_bilder/l-zm-02-korrelationskoeffizient.jpeg)
+
+Summe blau = $\frac{9}{2} + \frac{1}{2} + 8 = 13$
+
+Summe grün = $1 + 9 + 16 = 26$
+
+Summe gelb = $\frac{9}{4} + \frac{1}{4} + 4 = \frac{13}{2}$
+
+Korrelationskoeffizient r = $\frac{13}{\sqrt{26 * \frac{13}{2}}} = \frac{13}{\sqrt{13 * 13}} = \frac{13}{13}  = 1$
+:::
+:::
+
+::: {#exr-rechnen-mit-summen}
+## Rechnen mit Summen
+
+::: {.lm-solution}
+![](_bilder/l-zm-03-rechnen-mit-summen.png)
+:::
+:::
+
+::: {#exr-ausgleichsgerade}
+## Ausgleichsgerade
+
+::: {.lm-solution}
+![](_bilder/l-zm-04-ausgleichsgerade.png)
+:::
+:::
+
+::: {#exr-wertebereich-korrelationskoeffizient}
+## Wertebereich des Korrelationskoeffizienten
+
+::: {.lm-solution}
+1. Einsetzen von $\hat\alpha = \bar{y} - \hat\beta \bar{x}$ ergibt
+   $$
+     \varepsilon_i
+     = y_i - \bar{y} + \hat\beta \bar{x} - \hat\beta x_i
+     = (y_i - \bar{y}) - \hat\beta (x_i - \bar{x}) .
+   $$
+
+1. Mit der binomischen Formel und $\hat\beta = S_{xy} / S_{xx}$ gilt
+   $$
+     \begin{aligned}
+       \sum_{i=1}^n \varepsilon_i^2
+       & = \sum_{i=1}^n (y_i - \bar{y})^2
+           - 2 \hat\beta \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})
+           + \hat\beta^2 \sum_{i=1}^n (x_i - \bar{x})^2 \\
+       & = S_{yy} - 2 \frac{S_{xy}}{S_{xx}} S_{xy} + \frac{S_{xy}^2}{S_{xx}^2} S_{xx}
+         = S_{yy} - \frac{S_{xy}^2}{S_{xx}} \\
+       & = S_{yy} \left( 1 - \frac{S_{xy}^2}{S_{xx} \, S_{yy}} \right)
+         = (1 - r^2) \, S_{yy} .
+     \end{aligned}
+   $$
+
+1. Die linke Seite ist eine Summe von Quadraten, also nicht negativ. Wegen $S_{yy} > 0$ folgt $1 - r^2 \geq 0$, das heißt $r^2 \leq 1$ und damit $-1 \leq r \leq 1$.
+
+1. $r = \pm 1$ gilt genau dann, wenn $\sum \varepsilon_i^2 = 0$ ist, also alle Residuen null sind. Dann liegen alle Punkte $(x_i, y_i)$ auf der Ausgleichsgeraden. Da $r$ und $\hat\beta$ beide das Vorzeichen von $S_{xy}$ haben, ist $r = 1$, wenn die Gerade eine positive Steigung hat, und $r = -1$ bei negativer Steigung.
+:::
+:::
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/zwei-merkmale-aufgaben-1.Rdata")
+load("daten/zwei-merkmale-aufgaben-2.Rdata")
+library(datasauRus)
+```
+
+::: {#exr-streuplots-histogramme-dichtefunktion-in-r}
+## Streuplots sowie zweidimensionale Histogramme und Dichtefunktionen in R
+
+### Streuplot
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_point(
+    mapping = aes(x = Datum, y = Geschwindigkeit, color = VZ, shape = Fahrzeug),
+    alpha = 0.25
+  )
+```
+
+- Fahrzeugtyp nicht wirklich ablesbar
+- Warnmeldung: Merkmal `Fahrzeug` hat bei drei Beobachtungen keinen Wert (`NA` - Not Available), klären wir später!
+:::
+
+### Zweidimensionales Histogramm
+
+::: {.lm-solution}
+Mit Rechtecken
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_bin2d(
+    mapping = aes(x = Uhrzeit, y = Geschwindigkeit),
+    binwidth = c(0.5, 3)
+  )
+```
+
+Mit Sechsecken
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_hex(
+    mapping = aes(x = Uhrzeit, y = Geschwindigkeit),
+    binwidth = c(0.5, 3)
+  )
+```
+:::
+
+### Dichtefunktionsplot
+
+::: {.lm-solution}
+Mit Niveaulinien (über den Streuplot gelegt)
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_point(mapping = aes(x = Uhrzeit, y = Geschwindigkeit), alpha = 0.25) +
+  geom_density_2d(
+    mapping = aes(x = Uhrzeit, y = Geschwindigkeit),
+    color = "gray"
+  )
+```
+
+Mit gefüllten Flächen
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_density_2d_filled(mapping = aes(x = Uhrzeit, y = Geschwindigkeit))
+```
+:::
+:::
+
+::: {#exr-datasaurus-dozen-in-r}
+## Datasaurus Dozen in R
+
+### Streuplots
+
+::: {.lm-solution}
+```{r}
+#| fig-asp: 1
+ggplot(data = datasaurus_dozen, mapping = aes(x = x, y = y)) +
+  geom_point(size = 0.8) +
+  facet_wrap(~dataset, ncol = 4)
+```
+:::
+
+### Ausgleichsgeraden
+
+::: {.lm-solution}
+```{r}
+#| fig-asp: 1
+ggplot(data = datasaurus_dozen, mapping = aes(x = x, y = y)) +
+  geom_point(size = 0.8) +
+  geom_smooth(formula = y ~ x, method = "lm", se = FALSE) +
+  facet_wrap(~dataset, ncol = 4)
+```
+
+Obwohl die Datensätze völlig unterschiedlich aussehen, sind die Ausgleichsgeraden praktisch gleich.
+:::
+
+### Kenngrößen
+
+::: {.lm-solution}
+```{r}
+summarise(
+  datasaurus_dozen,
+  x_mittel = mean(x), y_mittel = mean(y),
+  x_sd = sd(x), y_sd = sd(y),
+  r = cor(x, y),
+  .by = dataset
+)
+```
+
+Mittelwerte und Standardabweichungen stimmen bei allen Datensätzen bis auf die zweite Nachkommastelle überein, der Korrelationskoeffizient liegt überall bei $r \approx -0.06$. Wie beim Anscombe-Quartett gilt: Kenngrößen allein reichen nicht aus, die Daten müssen immer auch grafisch dargestellt werden.
+:::
+:::
+
+::: {#exr-korrelationskoeffizient-und-ausgleichsgerade-in-r}
+## Korrelationskoeffizient und Ausgleichsgerade in R
+
+### Linienplot
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_wea_min) +
+  geom_line(mapping = aes(x = datum, y = v_wind))
+```
+:::
+
+### Streuplots
+
+::: {.lm-solution}
+Windgeschwindigkeit und Drehzahl
+
+```{r}
+ggplot(data = d_wea_min, mapping = aes(x = v_wind, y = drehzahl)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x, method = "lm")
+```
+
+```{r}
+cor(d_wea_min$v_wind, d_wea_min$drehzahl)
+```
+
+Windgeschwindigkeit und Leistung
+
+```{r}
+ggplot(data = d_wea_min, mapping = aes(x = v_wind, y = leistung)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x, method = "lm")
+```
+
+```{r}
+cor(d_wea_min$v_wind, d_wea_min$leistung)
+```
+
+Drehzahl und Leistung
+
+```{r}
+ggplot(data = d_wea_min, mapping = aes(x = drehzahl, y = leistung)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x, method = "lm")
+```
+
+```{r}
+cor(d_wea_min$drehzahl, d_wea_min$leistung)
+```
+
+Windgeschwindigkeit und Beschleunigung
+
+```{r}
+ggplot(data = d_wea_min, mapping = aes(x = v_wind, y = B6_y)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x, method = "lm")
+```
+
+```{r}
+cor(d_wea_min$v_wind, d_wea_min$B6_y)
+```
+
+Windgeschwindigkeit und Verformung
+
+```{r}
+ggplot(data = d_wea_min, mapping = aes(x = v_wind, y = w5)) +
+  geom_point() +
+  geom_smooth(formula = y ~ x, method = "lm")
+```
+
+```{r}
+cor(d_wea_min$v_wind, d_wea_min$w5)
+```
+:::
+
+### Andere Darstellungsformen
+
+::: {.lm-solution}
+Selber ausprobieren
+:::
+:::

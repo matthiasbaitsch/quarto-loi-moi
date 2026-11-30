@@ -1,0 +1,392 @@
+---
+filters:
+  - loimoi
+title: Aufgabenblatt 5
+subtitle: Kenngrößen und Beschreibung von Verteilungen
+---
+
+## Teil 1: Mathematische Grundlagen
+
+::: {#exr-mittelwert}
+## Mittelwert
+
+Bestimmen Sie zu den Werten $x_1, x_2, \dots, x_n$ die Zahl $a$, so dass
+
+1.  die Funktion $d(a) = \sum_{i=1}^n (x_i - a)^2$ ein Minimum annimmt.
+
+1.  das dargestellte statische System im Gleichgewicht ist (am besten gleich für $n$ Werte aufschreiben).
+
+<br/>
+
+![](_bilder/mittelwert-stange-ue.svg){fig-align="center" width=60%}
+
+<br/>
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-01-mittelwert.png)
+:::
+:::
+
+::: {#exr-summe-der-absoluten-abweichungen}
+## Summe der absoluten Abweichungen
+
+Skizzieren Sie für die Werte $x_1 = 1, x_2 = 2, x_3 = 3$ den Verlauf des Graphen der Funktion 
+
+$$
+  d(x) = \sum_{i=1}^3|x_i - x|.
+$$ 
+
+Bestimmen Sie hierfür zunächst für die vier Bereiche 
+
+$$
+  x < 1, \quad 1 \leq x < 2, \quad 2 \leq x < 3 \quad \text{und} \quad x \geq 3
+$$ 
+
+die Funktionsgleichung von $d$.
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-02-summe-der-absoluten-abweichungen.png)
+:::
+:::
+
+::: {#exr-median}
+## Median
+
+Geben Sie eine Vorschrift zur Bestimmung der $x$-Koordinate des blauen Punktes an. Tipp: Es hilft, die roten Punkte durchzunummerieren.
+
+::: {layout-ncol=3}
+
+![](_bilder/median-funktion-1.svg){}
+
+![](_bilder/median-funktion-2.svg){}
+
+![](_bilder/median-funktion-3.svg){}
+
+![](_bilder/median-funktion-4.svg){}
+
+![](_bilder/median-funktion-5.svg){}
+
+![](_bilder/median-funktion-6.svg){}
+
+![](_bilder/median-funktion-7.svg){}
+
+![](_bilder/median-funktion-8.svg){}
+
+![](_bilder/median-funktion-9.svg){}
+
+:::
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-03-median.png)
+:::
+:::
+
+::: {#exr-lagemasse-berechnen}
+## Lagemaße berechnen
+
+Das Bundesamt für politische Bildung hat die unten dargestellte Tabelle über die Anzahl von Kindern in deutschen Haushalten erstellt (eine aktuellere Version finden Sie [hier](https://www.bpb.de/kurz-knapp/zahlen-und-fakten/soziale-situation-in-deutschland/61597/familienhaushalte-nach-zahl-der-kinder/)). Geben Sie das arithmetische Mittel, den Median und den Modus für die Anzahl der Kinder je Haushalt an. Welche vereinfachende Annahme müssen Sie hierzu treffen?
+
+![](_bilder/familien.png){fig-align="center" width=60%}
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-04-lagemasse-berechnen.png)
+:::
+:::
+
+::: {#exr-mittlere-dichte}
+## Mittlere Dichte
+
+Ein Körper besteht aus drei verschiedenen Materialien:
+
+| Material | Dichte in kg/m³ | Masse in kg |
+|----------|-----------------|-------------|
+| 1        | 1200            | 3600        |
+| 2        | 2400            | 4800        |
+| 3        | 500             | 2000        |
+
+Aufgaben:
+
+1.  Geben Sie die mittlere Dichte $\rho_\mathrm{m}$ des Körpers an.
+
+1.  Leiten Sie daraus eine Formel für die mittlere Dichte eines Körpers ab, der aus $n$ Anteilen von je einem Kilogramm Gewicht mit den Dichten $\rho_1, \rho_2, \dots, \rho_n$ besteht.
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-05-mittlere-dichte.png)
+:::
+:::
+
+::: {#exr-quantile}
+## Quantile
+
+1.  Stellen Sie 20 unterschiedliche Zahlen auf dem Zahlenstrahl dar, die Werte spielen dabei keine Rolle.
+
+1.  Zeichnen Sie die in der Tabelle unten angegebenen Zahlen auf dem Zahlenstrahl ein.
+
+1.  Ermitteln Sie die Position der Zahlen $x_{0.05}, x_{0.33}$ und $x_{0.75}$ mithilfe der empirischen Verteilungsfunktion $F$ zu Ihren Werten (Graph skizzieren).
+
+| Zahl | Eigenschaft 1 | Eigenschaft 2 |
+|----------------|----------------------------|----------------------------|
+| $x_{0.05}$ | Mind. 5% der Zahlen $\leq x_{0.05}$ | Mind. 95% der Zahlen $\geq x_{0.05}$ |
+| $x_{0.33}$ | Mind. 33% der Zahlen $\leq x_{0.33}$ | Mind. 67% der Zahlen $\geq x_{0.33}$ |
+| $x_{0.75}$ | Mind. 75% der Zahlen $\leq x_{0.75}$ | Mind. 25% der Zahlen $\geq x_{0.75}$ |
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-06-quantile.png)
+:::
+:::
+
+::: {#exr-lorenzkurve}
+## Lorenzkurve
+
+In den drei Städten A, B und C teilen sich Bauleistungen auf jeweils fünf Firmen wie folgt auf (in 100000 Euro):
+
+::: {.lm-sheet}
+```{r}
+#| echo: false
+#| message: false
+#| warning: false
+library(tidyverse)
+library(gt)
+d <- tibble(
+  Stadt = c("A", "B", "C"),
+  `1` = c(6, 4, 2),
+  `2` = c(5, 7, 1),
+  `3` = c(4, 4, 3),
+  `4` = c(3, 4, 2),
+  `5` = c(2, 1, 12)
+)
+gt(d) |>
+  cols_align("center") |>
+  tab_spanner(label = "Baufirma", columns = -Stadt)
+```
+:::
+
+Aufgaben:
+
+1.  Wie ist die Kurve zu Stadt A entstanden? Ergänzen Sie nach demselben Prinzip die Diagramme für die Städte B und C.
+
+1.  In welcher Stadt ist der Markt am stärksten bei einer Firma konzentriert?
+
+1.  Wie können Sie das an den Kurven ablesen?
+
+::: {layout-ncol="3"}
+![](_bilder/lorenzkurve.svg)
+
+![](_bilder/lorenzkurve-e.svg)
+
+![](_bilder/lorenzkurve-e.svg)
+:::
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-07-lorenzkurve.png)
+:::
+:::
+
+::: {#exr-gini-koeffizient}
+## Gini-Koeffizient
+
+Gegeben sei folgende Einkommensverteilung, bei der in jeder Einkommensklasse das Gesamteinkommen 80.000 € beträgt.
+
+|  Einkommensklasse   | Anzahl der Personen |
+|:-------------------:|:-------------------:|
+|   0 € bis 1.000 €   |         100         |
+| 1.000 € bis 2.000 € |         50          |
+| 2.000 € bis 3.000 € |         30          |
+|  3.000 € und mehr   |         20          |
+
+Aufgaben:
+
+1.  Bestimmen Sie die Lorenzkurve und den Gini-Koeffizient.
+
+2.  Berechnen Sie den arithmetischen Mittelwert und die Standardabweichung.
+
+3.  Wie groß ist der Anteil der 25% reichsten Einkommensbezieher am Gesamteinkommen?
+
+::: {.lm-solution}
+![](_bilder/l-kenngroessen-08-gini-koeffizient-1.png)
+
+![](_bilder/l-kenngroessen-08-gini-koeffizient-2.png)
+:::
+:::
+
+{{< pagebreak >}}
+
+## Teil 2: Umsetzung in R
+
+In den folgenden Aufgaben verwenden Sie nochmals die Ergebnisse einer Mobilitätsbefragung, die Prof. Iris Mühlenbruch mit Studierenden an der Hochschule Bochum durchgeführt hat.
+
+Laden Sie [05-kenngroessen-und-beschreibung-von-verteilungen-aufgaben.zip](05-kenngroessen-und-beschreibung-von-verteilungen-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `kenngroessen-und-beschreibung-von-verteilungen-aufgaben.qmd`. Führen Sie die Datei aus und erzeugen Sie mit `Render` das HTML-Dokument.
+
+```{r}
+#| label: setup
+#| include: false
+library(ineq)
+library(tidyverse)
+load("daten/kenngroessen-aufgaben.Rdata")
+lc_to_tibble <- function(lc) { tibble(u = lc$p, v = lc$L) }
+```
+
+::: {#exr-lage-und-streumasse}
+## Lage- und Streumaße
+
+Bestimmen Sie die gängigen Lage- und Streumaße für die Fahrzeiten.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+```{r}
+mean(d_bo_vm$Zeit)
+median(d_bo_vm$Zeit)
+max(d_bo_vm$Zeit) - min(d_bo_vm$Zeit)
+var(d_bo_vm$Zeit)
+sd(d_bo_vm$Zeit)
+```
+:::
+:::
+
+
+::: {#exr-histogramm}
+## Histogramm
+
+Plotten Sie ein Histogramm der Fahrzeiten und stellen Sie die Werte $\overline{x} - \tilde{s}$, $\overline{x}$ sowie $\overline{x} + \tilde{s}$ mit farbigen vertikalen Linien dar.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+```{r}
+m <- mean(d_bo_vm$Zeit)
+s <- sd(d_bo_vm$Zeit)
+ggplot(data = d_bo_vm) +
+  geom_histogram(mapping = aes(x = Zeit), boundary = 0, binwidth = 15) +
+  geom_vline(xintercept = c(m - s, m, m + s), color = c("red", "blue", "red"))
+```
+:::
+:::
+
+
+::: {#exr-verteilungsfunktion}
+## Verteilungsfunktion
+
+Stellen Sie die empirische Verteilungsfunktion der Fahrzeiten zusammen mit horizontalen sowie vertikalen Linien für die Quartile und den Median dar.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+```{r}
+p <- c(0.25, 0.5, 0.75)
+q <- quantile(d_bo_vm$Zeit, probs = p, type = 2)
+ggplot(data = d_bo_vm) +
+  geom_hline(yintercept = p, color = "orange") +
+  geom_vline(xintercept = q, color = "red") +
+  geom_step(mapping = aes(x = Zeit), stat = "ecdf")
+```
+:::
+:::
+
+
+::: {#exr-boxplot}
+## Boxplot
+
+Erstellen Sie jeweils einen Boxplot für
+
+1. alle Fahrzeiten,
+1. Fahrzeiten getrennt nach Fachbereichen sowie
+1. Fahrzeiten getrennt nach Verkehrsmitteln.
+
+Verwenden Sie im dritten Plot das Argument `varwidth = TRUE`.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+### Boxplot aller Fahrzeiten
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(mapping = aes(y = Zeit))
+```
+
+### Fahrzeiten und Fachbereiche
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(mapping = aes(x = Fachbereich, y = Zeit))
+```
+
+### Fahrzeiten und Verkehrsmittel
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(mapping = aes(x = Verkehrsmittel, y = Zeit), varwidth = TRUE)
+```
+
+### Fahrzeiten, Fachbereiche und Geschlecht
+
+```{r}
+ggplot(data = d_bo_vm) +
+  geom_boxplot(
+    mapping = aes(x = Fachbereich, y = Zeit, fill = Geschlecht),
+    varwidth = TRUE
+  )
+```
+:::
+:::
+
+
+::: {#exr-lorenzkurve}
+## Lorenzkurve
+
+Stellen Sie die Lorenzkurve zu den Fahrzeiten dar und bestimmen Sie den zugehörigen Gini-Koeffizienten. Spielt es hier eine große Rolle ob man $G$ oder $G^*$ betrachtet?
+
+Tipp: Die Funktion `lc_to_tibble()`, die das Ergebnis von `Lc` in einen Dataframe konvertiert, wird zu Beginn von `kenngroessen-und-beschreibung-von-verteilungen-aufgaben.qmd` definiert und kann somit verwendet werden (so wie in den Folien zur Vorlesung).
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+### Lorenzkurve der Fahrzeiten
+
+```{r}
+d_lc <- lc_to_tibble(Lc(d_bo_vm$Zeit))
+ggplot(data = d_lc) +
+  geom_ribbon(
+    mapping = aes(x = u, ymin = v, ymax = u),
+    color = "black",
+    fill = "light blue"
+  )
+```
+
+### Gini-Koeffizient
+
+```{r}
+n <- nrow(d_bo_vm)
+Gini(d_bo_vm$Zeit)
+Gini(d_bo_vm$Zeit, corr = TRUE)
+```
+
+Für $n =$ `{r} n` Beobachtungen ist dabei der Vorfaktor für den Lorenz-Münzer-Koeffizienten mit $n / (n-1) =$ `{r} signif(n/(n-1), 4)` nahe bei 1. Der Unterschied ist vernachlässigbar.
+
+### Anmerkungen
+
+- Die beiden Zahlen im Satz oben berechnet R beim Rendern direkt im Text. Im Quelltext steht an diesen Stellen `` `{{r}} n` `` und `` `{{r}} signif(n/(n-1), 4)` ``: R-Code zwischen zwei Backticks (`` ` ``), nach dem ersten Backtick `{r}`. Das Ergebnis wird in den Text eingesetzt.
+- Mathematische Formeln werden zwischen Dollarzeichen gesetzt und verwenden die Schreibweise von LaTeX.
+:::
+:::

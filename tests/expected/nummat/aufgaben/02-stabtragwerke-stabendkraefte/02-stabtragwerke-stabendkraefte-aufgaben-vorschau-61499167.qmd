@@ -1,0 +1,341 @@
+---
+filters:
+  - loimoi
+title: Aufgabenblatt 2
+subtitle: 'Stabtragwerke: Stabendkräfte'
+---
+
+## Teil 1: Mathematische Grundlagen
+
+::: {#exr-grundidee}
+## Grundidee der direkten Steifigkeitsmethode
+
+Installieren Sie den kostenlosen [Wolfram Player](https://www.wolfram.com/player/) und laden Sie die [Demo zur direkten Steifigkeitsmethode](displacement-game.zip) herunter. Bestimmen Sie für das System mit zwei Stäben durch Verschieben des freien Knotens den Verschiebungsvektor $\mathbf{u}$, für den der Knoten im Gleichgewicht steht.
+
+Zusätzlich: Probieren Sie das auch für die beiden anderen Systeme.
+
+![](bilder/displacement-game-app.png){width="50%"}
+
+::: {.lm-solution}
+![](bilder/stabendkraefte-loesung-1.png){width="60%"}
+:::
+:::
+
+::: {#exr-alternative-herleitung}
+## Alternative Herleitung der Elementsteifigkeitsmatrix (freiwillig)
+
+In vielen Büchern zur Methode der finiten Elemente, zum Beispiel [@link2014, S. 4, Gl. (2.4b)], finden Sie für den Fachwerkstab die Elementsteifigkeitsmatrix
+$$
+  \mathbf{K} = \mathbf{T}\mtran \mathbf{k} \mathbf{T}
+  \quad \text{mit} \quad
+  \mathbf{k} = \frac{EA}{l_0}\mmat{\phantom{-}1 & -1 \\ -1 & \phantom{-}1}
+  \quad \text{und} \quad
+  \mathbf{T}
+  =
+  \mmat{
+    \cos\alpha_0 & \sin\alpha_0 & 0 & 0 \\
+    0 & 0 & \cos\alpha_0 & \sin\alpha_0
+  },
+$$
+wobei $\mathbf{k}$ eine "lokale" Elementsteifigkeitsmatrix ist und $\mathbf{T}$ die Transformationsmatrix zwischen lokalen und globalen Koordinaten.
+
+Zeigen Sie, dass diese Formulierung äquivalent zur Elementsteifigkeitsmatrix aus dem Skript ist.
+
+::: {.lm-solution}
+![](bilder/stabendkraefte-loesung-6.png){width="60%"}
+:::
+:::
+
+{{< pagebreak >}}
+
+## Teil 2: Umsetzung in Python
+
+Laden Sie das [Notebook](02-stabtragwerke-stabendkraefte-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+```{python}
+#| label: setup
+#| include: false
+import numpy as np
+%load_ext autoreload
+%autoreload 2
+
+from src.truss import *
+```
+
+::: {#exr-stabendkraefte}
+## Stabendkräfte nach geometrisch exakter und vereinfachter Formulierung
+
+Wir betrachten den dargestellten Fachwerkstab aus Baustahl ($E = \SI{210000}{\newton\per\milli\metre\squared}$) mit einem quadratischen Hohlprofil (Außenmaß 51 mm, Wandstärke 1 mm) und die beiden Verschiebungszustände
+$$
+  \mathbf{u}_1 = \mmat{0.1 \\ 0.05}, \quad
+  \mathbf{u}_2 = \mmat{0.14 \\ 0.09}
+  \qquad \text{und} \qquad
+  \mathbf{v}_1 = \mmat{-1 \\ \phantom{-}0}, \quad
+  \mathbf{v}_2 = \mmat{\phantom{-}1 \\ -4}.
+$$
+System und Verschiebungen sind in Metern angegeben, der Querschnitt in Millimetern.
+
+![](bilder/fachwerkstab.svg){width="60%"}
+
+Rechnen Sie im Notebook, Python dient dabei als Taschenrechner für Matrizen und Vektoren. Knoten und Verschiebungen sind dort bereits eingegeben.
+
+```{python}
+x1 = np.array([1.0, 0.0])
+x2 = np.array([4.0, 4.0])
+
+u1 = np.array([0.1, 0.05])
+u2 = np.array([0.14, 0.09])
+v1 = np.array([-1.0, 0.0])
+v2 = np.array([1.0, -4.0])
+```
+
+### Geometrisch exakte Formulierung
+
+Bestimmen Sie die Normalkraft $N$ und den Vektor der Stabendkräfte $\mathbf{P}$ für die Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$ sowie $\mathbf{v}_1, \mathbf{v}_2$ nach der geometrisch exakten Formulierung.
+
+::: {.lm-scaffold}
+```{python}
+# TODO
+```
+:::
+
+::: {.lm-solution}
+Dehnsteifigkeit in kN und Länge des unverformten Stabs in m
+
+```{python}
+A = 51**2 - 49**2
+EA = 210000 * A * 1e-3
+l0 = np.linalg.norm(x2 - x1)
+print("EA =", EA)
+print("l0 =", l0)
+```
+
+Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$
+
+```{python}
+l = np.linalg.norm(x2 + u2 - (x1 + u1))
+N = EA * (l - l0) / l0
+d = (x2 + u2 - (x1 + u1)) / l
+print("N =", N)
+print("P =", N * np.concatenate((-d, d)))
+```
+
+Verschiebungen $\mathbf{v}_1, \mathbf{v}_2$
+
+```{python}
+l = np.linalg.norm(x2 + v2 - (x1 + v1))
+N = EA * (l - l0) / l0
+d = (x2 + v2 - (x1 + v1)) / l
+print("N =", N)
+print("P =", N * np.concatenate((-d, d)))
+```
+
+Der Stab hat nach der Verschiebung $\mathbf{v}_1, \mathbf{v}_2$ wieder die Länge $l = l_0 = 5$ m, er wird nur gedreht. Deshalb ist $N = 0$.
+:::
+
+### Elementsteifigkeitsmatrix
+
+Stellen Sie die Elementsteifigkeitsmatrix $\mathbf{K}$ auf.
+
+::: {.lm-scaffold}
+```{python}
+# TODO
+```
+:::
+
+::: {.lm-solution}
+```{python}
+t0 = np.concatenate((x1 - x2, x2 - x1)) / l0
+K = EA / l0 * np.outer(t0, t0)
+print(K)
+```
+:::
+
+### Formulierung für kleine Verformungen
+
+Bestimmen Sie $N$ und $\mathbf{P}$ wie bei der geometrisch exakten Formulierung, jedoch mit der Formulierung für kleine Verformungen. Interpretieren Sie die Ergebnisse.
+
+::: {.lm-scaffold}
+```{python}
+# TODO
+```
+:::
+
+::: {.lm-solution}
+Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$
+
+```{python}
+u = np.concatenate((u1, u2))
+print("N =", EA / l0 * np.dot(t0, u))
+print("P =", K @ u)
+```
+
+Verschiebungen $\mathbf{v}_1, \mathbf{v}_2$
+
+```{python}
+v = np.concatenate((v1, v2))
+print("N =", EA / l0 * np.dot(t0, v))
+print("P =", K @ v)
+```
+
+Für die Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$ unterscheiden sich die Ergebnisse kaum ($N = 470.5$ kN exakt, $N = 470.4$ kN linearisiert): Die Verschiebungen sind klein gegenüber der Stablänge. Die Verschiebungen $\mathbf{v}_1, \mathbf{v}_2$ drehen den Stab dagegen, ohne seine Länge zu ändern. Exakt ist deshalb $N = 0$, die Formulierung für kleine Verformungen liefert aber $N = -16800$ kN, weil sie nur die Projektion der Verschiebungen auf die unverformte Stabachse berücksichtigt. Für so große Verschiebungen ist die Vereinfachung nicht zulässig.
+:::
+
+::: {.callout-tip title="Tipps für Python"}
+- Den Betrag eines Vektors berechnen Sie mit `np.linalg.norm`.
+- Zwei Vektoren hängen Sie mit `np.concatenate((a, b))` aneinander.
+- Das Produkt $\mathbf{a}\mathbf{b}\mtran$ zweier Spaltenvektoren berechnen Sie mit `np.outer(a, b)`, das Skalarprodukt mit `np.dot(a, b)`, Matrix mal Vektor mit `K @ u`.
+:::
+:::
+
+
+::: {#exr-programmierung}
+## Programmierung der Stabendkräfte
+
+Implementieren Sie die folgenden Funktionen. Vergleichen Sie die Ergebnisse für die Verschiebungen $\mathbf{u}$ und $\mathbf{v}$ mit Ihrer Rechnung aus der vorigen Aufgabe. Die Daten des Fachwerkstabs sind im Notebook bereits eingegeben (Kräfte in kN, Längen in m).
+
+Wenn Sie fertig sind, verschieben Sie die Funktionen in die Datei `src/truss.py`.
+
+```{python}
+EA = 42000
+x1 = np.array([1.0, 0.0])
+x2 = np.array([4.0, 4.0])
+u1 = np.array([0.1, 0.05])
+u2 = np.array([0.14, 0.09])
+v1 = np.array([-1.0, 0.0])
+v2 = np.array([1.0, -4.0])
+```
+
+### Stabendkräfte nach der geometrisch exakten Formulierung
+
+```{.python}
+truss_p(EA, x1, x2, u1, u2)
+```
+
+::: {.lm-scaffold}
+```{python}
+def truss_p(EA, x1, x2, u1, u2):
+    # TODO
+    return 99
+```
+:::
+
+```{python}
+print("Verschiebung u:", truss_p(EA, x1, x2, u1, u2))
+print("Verschiebung v:", truss_p(EA, x1, x2, v1, v2))
+```
+
+::: {.lm-solution}
+Code für `truss_p` im Anhang.
+:::
+
+### Elementsteifigkeitsmatrix
+
+```{.python}
+truss_ke(EA, x1, x2)
+```
+
+::: {.lm-scaffold}
+```{python}
+# TODO
+```
+:::
+
+::: {.lm-solution}
+```{python}
+print("K =\n", truss_ke(EA, x1, x2))
+```
+
+Code für `truss_ke` im Anhang.
+:::
+
+### Normalkraft nach der Formulierung für kleine Verformungen
+
+```{.python}
+truss_n(EA, x1, x2, u1, u2)
+```
+
+::: {.lm-scaffold}
+```{python}
+# TODO
+```
+:::
+
+::: {.lm-solution}
+```{python}
+print("Verschiebung u:", truss_n(EA, x1, x2, u1, u2))
+print("Verschiebung v:", truss_n(EA, x1, x2, v1, v2))
+```
+
+Code für `truss_n` im Anhang.
+:::
+
+### Stabendkräfte nach der Formulierung für kleine Verformungen
+
+```{.python}
+truss_p_lin(EA, x1, x2, u1, u2)
+```
+
+::: {.lm-scaffold}
+```{python}
+# TODO
+```
+:::
+
+::: {.lm-solution}
+```{python}
+print("Verschiebung u:", truss_p_lin(EA, x1, x2, u1, u2))
+print("Verschiebung v:", truss_p_lin(EA, x1, x2, v1, v2))
+```
+
+Code für `truss_p_lin` im Anhang.
+:::
+
+::: {.callout-tip title="Tipps"}
+- Alle Funktionen lassen sich mit ein paar Zeilen Code umsetzen.
+- Sie brauchen keine trigonometrischen Funktionen!
+:::
+:::
+
+## Anhang
+
+### `src/truss.py`
+
+```{.python .number-lines}
+import numpy as np
+
+
+# -----------------------------------------------------------------------------
+# Stabendkräfte und Elementsteifigkeitsmatrix eines Fachwerkstabs
+# -----------------------------------------------------------------------------
+#
+def truss_p(EA, x1, x2, u1, u2):
+    """Vektor der Stabendkräfte nach der geometrisch exakten Formulierung"""
+    l0 = np.linalg.norm(x2 - x1)
+    l = np.linalg.norm(x2 + u2 - (x1 + u1))
+    d = (x2 + u2 - (x1 + u1)) / l
+    t = np.concatenate((-d, d))
+    return EA * (l - l0) / l0 * t
+
+
+def truss_ke(EA, x1, x2):
+    """Elementsteifigkeitsmatrix"""
+    l0 = np.linalg.norm(x2 - x1)
+    d0 = (x2 - x1) / l0
+    t0 = np.concatenate((-d0, d0))
+    return EA / l0 * np.outer(t0, t0)
+
+
+def truss_n(EA, x1, x2, u1, u2):
+    """Normalkraft nach der Formulierung für kleine Verformungen"""
+    l0 = np.linalg.norm(x2 - x1)
+    d0 = (x2 - x1) / l0
+    return EA / l0 * np.dot(u2 - u1, d0)
+
+
+def truss_p_lin(EA, x1, x2, u1, u2):
+    """Vektor der Stabendkräfte nach der Formulierung für kleine Verformungen"""
+    K = truss_ke(EA, x1, x2)
+    u = np.concatenate((u1, u2))
+    return K @ u
+```

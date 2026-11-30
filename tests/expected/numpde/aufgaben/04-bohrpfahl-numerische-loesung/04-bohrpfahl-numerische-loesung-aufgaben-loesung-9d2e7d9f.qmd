@@ -1,0 +1,323 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 4
+subtitle: 'Bohrpfahl: Numerische Lösung'
+---
+
+```{julia}
+#| label: setup
+#| include: false
+using CairoMakie
+using LinearAlgebra
+using MMJMesh.Plots
+using MMJMesh.Mathematics
+```
+
+::: {#exr-bohrpfahl}
+## Bohrpfahl
+
+```{julia}
+#| include: false
+# Basiswerte
+E = 35e9
+d = 0.8
+l = 20
+F = 2e6
+ρ = 2500
+g = 9.81
+S = 120e6
+c = 1.75e7
+
+# Abgeleitete Werte
+C = c * π * d
+A = π * d^2 / 4
+EA = E * A
+n = ρ * g * A;
+```
+
+```{julia}
+#| include: false
+x = parameter(0 .. l)
+λ = sqrt(C / EA)
+D = EA * λ * sinh(λ * l) + S * cosh(λ * l)
+u = n/C*(1 - S*cosh(λ*x)/D) + F/(EA*λ*D)*(EA*λ*cosh(λ*(l - x)) + S*sinh(λ*(l - x)))
+N = EA * u'
+
+fig = Figure()
+fplot!(Axis(fig[1, 1], title="Verschiebung u"), u, zero(x))
+fplot!(Axis(fig[2, 1], title="Normalkraft N"), N, zero(x))
+fig
+```
+
+```{julia}
+#| include: false
+a(u, δu) = integrate(EA * u' * δu' + C * u * δu, 0 .. l) + S * u(l) * δu(l)
+b(δu) = integrate(n * δu, 0 .. l) + F * δu(0)
+```
+
+### Näherungslösung
+
+::: {.lm-solution}
+Berechnen
+
+```{julia}
+Ne = 4
+phis = hatfunctions(range(0 .. l, Ne + 1))
+K = [a(phi_j, phi_i) for phi_i = phis, phi_j = phis]
+r = [b(phi_i) for phi_i = phis]
+uHat = K \ r
+uh = uHat ⋅ phis
+fplot(uh, u)
+```
+
+Normalkraft
+
+```{julia}
+Nh = EA * uh'
+fplot(Nh, N)
+```
+
+Fehler
+
+```{julia}
+fplot(0 * x, u - uh)
+```
+:::
+
+### Steifigkeitsmatrix
+
+::: {.lm-solution}
+```{julia}
+fplot(phis...)
+```
+
+```{julia}
+display(K)
+```
+
+- $\mathbf{K}$ ist symmetrisch, weil die Bilinearform symmetrisch ist: $K_{ij} = a(\varphi_j, \varphi_i) = a(\varphi_i, \varphi_j) = K_{ji}$.
+
+- Die Basisfunktionen $\varphi_i$ und $\varphi_j$ sind nur dann gleichzeitig von null verschieden, wenn $|i - j| \leq 1$ gilt. Für alle anderen Paare ist der Integrand der Bilinearform überall null, damit auch $K_{ij}$. Von null verschieden sind nur die Hauptdiagonale und die beiden Nebendiagonalen. Bei $N_e = 1000$ Elementen gibt es $N = 1001$ Basisfunktionen, von null verschieden sind dann $1001 + 2 \cdot 1000 = 3001$ der $1001^2 \approx 10^6$ Einträge.
+
+- Nur die letzte Basisfunktion ist bei $x = l$ von null verschieden, die Feder steckt deshalb nur in $K_{NN}$. Entsprechend ist nur die erste Basisfunktion bei $x = 0$ von null verschieden, die Kraft $F$ steckt nur in $r_1$.
+:::
+
+### Galerkin-Orthogonalität
+
+::: {.lm-solution}
+```{julia}
+[a(u - uh, phi_i) for phi_i = phis]
+```
+
+Testfunktion, die keine Linearkombination der Basisfunktionen ist
+
+```{julia}
+δu = sin(x)
+a(u - uh, δu)
+```
+
+Die Werte $a(u - u_h, \varphi_i)$ sind für alle Basisfunktionen null (bis auf Rundungsfehler), $a(u - u_h, \sin x)$ dagegen nicht. Warum ist das so?
+
+Die exakte Lösung erfüllt die schwache Form für alle Testfunktionen, die Näherungslösung ist so bestimmt, dass sie sie für die Basisfunktionen erfüllt:
+
+$$
+    a(u, \varphi_i) = b(\varphi_i), \qquad a(u_h, \varphi_i) = b(\varphi_i), \qquad i = 1, \dots, N.
+$$
+
+Zieht man beide Gleichungen voneinander ab, folgt wegen der Linearität von $a$ im ersten Argument $a(u - u_h, \varphi_i) = 0$ und damit $a(u - u_h, v_h) = 0$ für jede Linearkombination $v_h$ der Basisfunktionen: Der Fehler ist bezüglich $a$ orthogonal zu allen Funktionen, mit denen approximiert wird (Galerkin-Orthogonalität). Für $\sin x$ gilt das nicht, weil $u_h$ die schwache Form dafür nicht erfüllt.
+:::
+
+### Funktion
+
+::: {.lm-solution}
+```{julia}
+function pile_fem(Ne)
+    phis = hatfunctions(range(0 .. l, Ne + 1))
+    K = [a(phi_j, phi_i) for phi_i = phis, phi_j = phis]
+    r = [b(phi_i) for phi_i = phis]
+    uHat = K \ r
+    uh = uHat ⋅ phis
+    return uh
+end
+
+uh = pile_fem(4)
+fplot(uh, u)
+```
+:::
+
+### Fehler und Normalkraft
+
+::: {.lm-solution}
+Näherungslösungen einmal berechnen
+
+```{julia}
+Nes = 2 .^ (1:6)
+uhs = pile_fem.(Nes);
+```
+
+Fehlerfunktion
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1])
+for uh = uhs
+    fplot!(u - uh)
+end
+fig
+```
+
+Normalkraft
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1])
+fplot!(N)
+for uh = uhs
+    Nh = EA * uh'
+    fplot!(Nh, connect_jumps=true)
+end
+fig
+```
+
+Die Näherungslösung $u_h$ ist abschnittsweise linear, die Normalkraft $N_h = EA \cdot u_h'$ deshalb elementweise konstant. Sie springt an den Knoten und nähert $N$ treppenförmig an. Mit mehr Elementen werden die Stufen kleiner.
+:::
+
+### Konvergenz
+
+::: {.lm-solution}
+Fehler in der Energienorm berechnen
+
+```{julia}
+energynorm(v) = sqrt(a(v, v))
+
+hs = l ./ Nes
+es = [100 * energynorm(u - uh) / energynorm(u) for uh = uhs]
+```
+
+Fehler plotten
+
+```{julia}
+scatterlines(hs, es)
+```
+
+Fehler in loglog-Skala plotten
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1], xscale=log2, yscale=log10, title="Fehler in Prozent")
+scatterlines!(hs, es)
+fig
+```
+
+Steigung im loglog-Plot
+
+```{julia}
+log2.(es[1:(end-1)] ./ es[2:end])
+```
+
+Der Fehler in der Energienorm halbiert sich mit der Elementgröße, die Verhältnisse aufeinanderfolgender Fehler sind also etwa 2 und die Steigung $\log_2(e_k / e_{k+1})$ etwa 1. Die Näherung konvergiert mit der Ordnung 1.
+:::
+:::
+
+::: {#exr-balken-auf-zwei-federn}
+## Balken auf zwei Federn
+
+### Näherungslösung
+
+::: {.lm-solution}
+Schwache Form
+
+```{julia}
+# Systemparameter in N und m
+EI = 2.1e11 * 8.356e-5
+l = 8
+q = 50e3
+k = 1e7
+
+a(w, δw) = EI * integrate(w'' * δw'', 0 .. l) + k * (w(0) * δw(0) + w(l) * δw(l))
+b(δw) = q * integrate(δw, 0 .. l)
+```
+
+Berechnen
+
+```{julia}
+Ne = 8
+phis = hermitefunctions(range(0 .. l, Ne + 1))
+K = [a(phi_j, phi_i) for phi_i = phis, phi_j = phis]
+r = [b(phi_i) for phi_i = phis]
+wHat = K \ r
+wh = wHat ⋅ phis
+Mh = -EI * wh''
+Vh = Mh'
+```
+
+Lösung plotten
+
+```{julia}
+fig = Figure()
+fplot!(Axis(fig[1, 1], title="Durchbiegung"), wh, zero(wh))
+fplot!(Axis(fig[2, 1], title="Biegemoment und Querkraft"), Mh, Vh, zero(wh))
+fig
+```
+:::
+
+### Differentialgleichung
+
+::: {.lm-solution}
+```{julia}
+fplot(EI * wh'''' - q)
+```
+
+Die Näherungslösung $w_h$ ist abschnittsweise kubisch, ihre vierte Ableitung ist null. Die Differentialgleichung $EI \cdot w'''' = q$ ist daher nicht einmal näherungsweise erfüllt.
+:::
+
+### Randbedingungen
+
+::: {.lm-solution}
+```{julia}
+println("Vh(0) = ", Vh(0), ", soll ", q * l / 2)
+println("Vh(l) = ", Vh(l), ", soll ", -q * l / 2)
+println("Mh(0) = ", Mh(0), ", soll 0")
+println("Mh(l) = ", Mh(l), ", soll 0")
+println("Mh(l/2) = ", Mh(l / 2), ", Einfeldträger ", q * l^2 / 8)
+```
+
+Die Randbedingungen für Querkraft und Biegemoment an den Enden gelten nur näherungsweise: Die Finite-Elemente-Methode erfüllt die schwache Form nur für die Basisfunktionen, nicht für alle Testfunktionen. Mit mehr Elementen werden die Abweichungen kleiner.
+:::
+
+### Zusätzlicher Knoten
+
+::: {.lm-solution}
+Basisfunktionen
+
+```{julia}
+Ne = 2
+phis = hermitefunctions(range(0 .. l, Ne + 1), midnode=true)
+fplot(phis...)
+```
+
+Näherungslösung und Prüfung
+
+```{julia}
+K = [a(phi_j, phi_i) for phi_i = phis, phi_j = phis]
+r = [b(phi_i) for phi_i = phis]
+wHat = K \ r
+wh = wHat ⋅ phis
+Mh = -EI * wh''
+Vh = Mh'
+
+println("Vh(0) = ", Vh(0), ", soll ", q * l / 2)
+println("Vh(l) = ", Vh(l), ", soll ", -q * l / 2)
+println("Mh(0) = ", Mh(0), ", soll 0")
+println("Mh(l) = ", Mh(l), ", soll 0")
+println("Mh(l/2) = ", Mh(l / 2), ", Einfeldträger ", q * l^2 / 8)
+
+fplot(EI * wh'''' - q)
+ylims!(-1e-5, 1e-5)
+current_figure()
+```
+
+Differentialgleichung und Randbedingungen sind jetzt bis auf Rundungsfehler erfüllt. Bei konstanter Last ist die exakte Lösung ein Polynom vierten Grades, sie lässt sich mit den Basisfunktionen also exakt darstellen. Die Finite-Elemente-Methode findet sie dann auch.
+:::
+:::

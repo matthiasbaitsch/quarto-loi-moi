@@ -1,0 +1,104 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 6
+subtitle: 'Anfangswertprobleme: Einführung'
+---
+
+::: {#exr-rueckhaltebecken}
+## Füllhöhe eines Regenrückhaltebeckens
+
+### Kein Zufluss
+
+::: {.lm-solution}
+Es gilt $h'(t) = -\beta\sqrt{h(t)}/A < 0$, solange noch Wasser im Becken ist. Die Füllhöhe sinkt deshalb monoton, am schnellsten zu Beginn mit $h'(0) = -\beta\sqrt{h_0}/A$, und mit abnehmender Füllhöhe immer langsamer, weil der Druck am Auslass nachlässt.
+:::
+
+### Konstanter Zufluss
+
+::: {.lm-solution}
+Zu Beginn ist $h = 0$, das Becken füllt sich mit der größten Steigung $h'(0) = Q_0 / A$. Mit steigender Füllhöhe wächst der Abfluss $\beta\sqrt{h}$, die Steigung $h'(t)$ nimmt also ab. Die Füllhöhe ändert sich nicht mehr, wenn Zu- und Abfluss gleich sind:
+$$
+  Q_0 = \beta \sqrt{h_\infty}
+  \iff
+  h_\infty = \left(\frac{Q_0}{\beta}\right)^2.
+$$
+Die Füllhöhe steigt deshalb monoton und immer langsamer an und nähert sich $h_\infty$, ohne den Wert zu erreichen oder zu überschreiten.
+:::
+
+### Rechteckzufluss
+
+::: {.lm-solution}
+Bis zum Zeitpunkt $T$ verläuft $h(t)$ wie beim konstanten Zufluss, die Füllhöhe $h(T)$ liegt unter $h_\infty$. Danach fließt nichts mehr zu, und das Becken leert sich wie im Fall ohne Zufluss mit der Anfangshöhe $h(T)$: zunächst schnell und mit abnehmender Füllhöhe immer langsamer. Die Füllhöhe und damit auch der Abfluss $Q_\mathrm{ab}(t) = \beta\sqrt{h(t)}$ sind zum Zeitpunkt $T$ am größten.
+
+Der Abfluss steigt also zunächst steil und dann immer langsamer von null an, bleibt unter $Q_0$ und klingt nach dem Ende des Regens allmählich ab. Das Becken kappt die Abflussspitze und verteilt dieselbe Wassermenge auf einen längeren Zeitraum, so dass die Kanalisation nicht überlastet wird.
+:::
+:::
+
+::: {#exr-auskuehlen-gebaeude}
+## Auskühlen eines Einfamilienhauses
+
+### Lösung der Differentialgleichung
+
+::: {.lm-solution}
+Es gilt $\theta(0) = \theta_\mathrm{U} + \theta_0 - \theta_\mathrm{U} = \theta_0$ und
+$$
+  \theta'(t) = -\frac{1}{\tau} \, (\theta_0 - \theta_\mathrm{U}) \, e^{-t/\tau} = -\frac{1}{\tau} \, \bigl(\theta(t) - \theta_\mathrm{U}\bigr).
+$$
+Aus $\theta(t^*) = \theta^*$ folgt $e^{-t^*/\tau} = (\theta^* - \theta_\mathrm{U}) / (\theta_0 - \theta_\mathrm{U})$, also
+$$
+  t^* = \tau \, \ln \frac{\theta_0 - \theta_\mathrm{U}}{\theta^* - \theta_\mathrm{U}}.
+$$
+:::
+
+### Zeitkonstanten
+
+::: {.lm-solution}
+Die wirksame Wärmekapazität ist für beide Häuser $C_\mathrm{wirk} = \SI{90}{\watt\hour\per\metre\squared\per\kelvin} \cdot \SI{150}{\metre\squared} = \SI{13500}{\watt\hour\per\kelvin}$.
+
+Altbau: Die Transmission ergibt $186 \cdot 1.4 + 30 \cdot 2.8 + 80 \cdot 0.9 + 80 \cdot 1.0 = \SI{496.4}{\watt\per\kelvin}$, die Lüftung $H_\mathrm{V} = 0.34 \cdot 0.7 \cdot 375\,\si{\watt\per\kelvin} = \SI{89.3}{\watt\per\kelvin}$. Damit ist $H = \SI{585.7}{\watt\per\kelvin}$ und $\tau = 13500 / 585.7\,\si{\hour} = \SI{23.0}{\hour}$.
+
+Neubau: Die Transmission ergibt $186 \cdot 0.15 + 30 \cdot 0.8 + 80 \cdot 0.12 + 80 \cdot 0.15 = \SI{73.5}{\watt\per\kelvin}$, die Lüftung $H_\mathrm{V} = 0.34 \cdot 0.15 \cdot 375\,\si{\watt\per\kelvin} = \SI{19.1}{\watt\per\kelvin}$. Damit ist $H = \SI{92.6}{\watt\per\kelvin}$ und $\tau = 13500 / 92.6\,\si{\hour} = \SI{145.8}{\hour}$, also gut sechs Tage.
+:::
+
+### Auskühlzeit
+
+::: {.lm-solution}
+Mit $\ln \frac{20 - (-5)}{15 - (-5)} = \ln 1.25 = 0.223$ ergibt sich
+
+- im Altbau $t^* = 0.223 \cdot \SI{23.0}{\hour} = \SI{5.1}{\hour}$,
+- im Neubau $t^* = 0.223 \cdot \SI{145.8}{\hour} = \SI{32.5}{\hour}$,
+- im Neubau in Holzbauweise mit $C_\mathrm{wirk} = \SI{7500}{\watt\hour\per\kelvin}$, $\tau = \SI{81.0}{\hour}$ und $t^* = \SI{18.1}{\hour}$.
+
+Der Altbau ist also schon am selben Abend kalt, der Neubau erst nach knapp anderthalb Tagen. Der Unterschied kommt allein vom Wärmeschutz der Hülle, bei gleichem Wärmeschutz kühlt die leichte Bauweise wegen der kleineren Speicherfähigkeit schneller aus. In Wirklichkeit dauert es länger, weil das Modell Wärmeeinträge durch Personen, Geräte und Sonne vernachlässigt.
+:::
+:::
+
+::: {#exr-klassifikation}
+## Klassifikation von Differentialgleichungen
+
+### Räuber-Beute-Modell
+
+::: {.lm-solution}
+In beiden Gleichungen kommt das Produkt $\text{🐇}(t) \, \text{🦊}(t)$ der beiden gesuchten Funktionen vor. Gesuchte Funktionen, die miteinander multipliziert werden, machen eine Differentialgleichung nichtlinear.
+
+Das Produkt beschreibt die Begegnungen zwischen Räubern und Beute. Die Zahl der Begegnungen pro Zeit ist sowohl zur Zahl der Hasen als auch zur Zahl der Füchse proportional: Gibt es doppelt so viele Hasen und doppelt so viele Füchse, kommt es viermal so oft zu einer Begegnung. Bei jeder Begegnung können Hasen gefressen werden, deshalb verringert der Term $-b \, \text{🐇}(t) \, \text{🦊}(t)$ die Beutepopulation, und die Füchse finden Nahrung, deshalb vergrößert der Term $d \, \text{🐇}(t) \, \text{🦊}(t)$ die Räuberpopulation. Die übrigen Terme sind linear: Ohne Füchse vermehren sich die Hasen mit der Rate $a$, ohne Hasen sterben die Füchse mit der Rate $c$ aus.
+:::
+
+### Einordnung
+
+::: {.lm-solution}
+| Gleichung          | gewöhnlich/partiell | Ordnung | linear/nichtlinear | konstante Koeffizienten | einzeln/System |
+|:-------------------|:--------------------|:-------:|:-------------------|:-----------------------|:---------------|
+| Auskühlen          | gewöhnlich          | 1       | linear             | ja                     | einzeln        |
+| Rückhaltebecken    | gewöhnlich          | 1       | nichtlinear        | –                      | einzeln        |
+| Einmassenschwinger | gewöhnlich          | 2       | linear             | ja                     | einzeln        |
+| Einmassenschwinger ($u$, $v$) | gewöhnlich | 1    | linear             | ja                     | System         |
+| Räuber-Beute       | gewöhnlich          | 1       | nichtlinear        | –                      | System         |
+| Biegelinie         | gewöhnlich          | 4       | linear             | nein                   | einzeln        |
+| Wärmeleitung       | partiell            | 2       | linear             | ja                     | einzeln        |
+| Wetter und Klima   | gewöhnlich          | 1       | nichtlinear        | –                      | System         |
+
+Beim Rückhaltebecken steht die gesuchte Funktion unter der Wurzel, deshalb ist die Gleichung nichtlinear. Dass der Zufluss $Q_\mathrm{zu}(t)$ von der Zeit abhängt, ändert daran nichts, er hängt nicht von $h$ ab. Der Einmassenschwinger zeigt, dass die Einordnung von der Formulierung abhängt: Dasselbe Problem ist einmal eine einzelne Gleichung zweiter Ordnung und einmal ein System von zwei Gleichungen erster Ordnung. Bei der Biegelinie ist die Gleichung linear, aber die Biegesteifigkeit $EI(x)$ hängt von $x$ ab, die Koeffizienten sind deshalb nicht konstant. Bei der Wärmeleitung kommt die erste Ableitung nach $t$ und die zweite Ableitung nach $x$ vor, die Ordnung ist deshalb zwei. Bei Wetter und Klima sind die Gleichungen gewöhnlich, weil das Gitter aus den eigentlich partiellen physikalischen Gleichungen Differentialgleichungen in der Zeit macht.
+:::
+:::

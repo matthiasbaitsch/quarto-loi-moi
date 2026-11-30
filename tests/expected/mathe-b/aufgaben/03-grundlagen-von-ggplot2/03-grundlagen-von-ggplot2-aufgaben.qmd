@@ -1,0 +1,166 @@
+---
+title: Aufgabenblatt 3
+subtitle: Grundlagen von ggplot2
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+d_pinguine <- penguins
+library(readxl)
+d_bruecken <- read_excel("daten/Brueckenstatistik-excel.xlsx") |> filter(baujahr >= 1900, baujahr <= 2026)
+```
+
+::: {#exr-erster-plot}
+## Ein erster Plot Schritt für Schritt
+
+Laden Sie das Projekt [03-grundlagen-von-ggplot2-aufgaben.zip](03-grundlagen-von-ggplot2-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei `grundlagen-von-ggplot2-aufgaben.code-workspace`, um Positron zu starten, und öffnen Sie das Dokument `grundlagen-von-ggplot2-aufgaben.qmd`.
+
+Sie verwenden den Datensatz `penguins`, der in R enthalten ist. Er beschreibt 344 Pinguine dreier Arten, die zwischen 2007 und 2009 auf drei Inseln in der Antarktis beobachtet wurden. Für diese Aufgabe brauchen Sie die Spalten
+
+| Spalte        | Bedeutung              |
+|---------------|------------------------|
+| `species`     | Art                    |
+| `island`      | Insel                  |
+| `flipper_len` | Flossenlänge in mm     |
+| `body_mass`   | Körpermasse in g       |
+
+Vorgehensweise: Tippen Sie den Code in Ihrer eigenen qmd-Datei ab und ergänzen Sie ihn Schritt für Schritt. Führen Sie den Code nach jeder Änderung aus. Shortcuts:
+
+- Strg+Shift+Enter (Mac: Cmd+Shift+Enter) führt die ganze Codezelle aus, in der der Cursor steht. Der Cursor bleibt dabei an seiner Stelle, Sie können also gleich weiter ändern.
+- Strg+Enter (Mac: Cmd+Enter) führt nur die aktuelle Anweisung aus und setzt den Cursor auf die nächste.
+
+::: {.callout-note}
+## Abtippen statt kopieren
+
+Tipenn Sie den Code ab, anstatt ihn zu kopieren. Sie brauchen zwar ein bisschen länger, aber Sie
+
+- lesen den Code genauer,
+- gewöhnen sich an die Schreibweise,
+- machen kleine Fehler, aus denen Sie etwas lernen können.
+
+Also, tippen statt kopieren!
+:::
+
+### Schritt 1: Daten anschauen
+
+```{.r}
+d_pinguine <- penguins
+```
+
+Statistische Datensätze werden in R als *Dataframe* gespeichert. Ein Dataframe ist eine Tabelle, in der jede Spalte einen Namen hat und Werte desselben Typs enthält, z. B. Zahlen oder Text. Die Anweisung oben legt eine Kopie des Datensatzes unter dem Namen `d_pinguine` an. Nach dem Ausführen erscheint `d_pinguine` rechts im Fenster *Variables*. Doppelklicken Sie den Eintrag, um sich die Tabelle anzusehen.
+
+Der Dataframe ist so organisiert, wie es im Skript im Kapitel "Statistische Daten" unter "Organisation von Datensätzen" beschrieben ist: Jede Zeile ist eine Beobachtung, jede Spalte ein Merkmal, und jede Zelle enthält eine Ausprägung.
+
+- Was ist hier die statistische Einheit?
+
+- Bestimmen Sie für `species`, `island`, `flipper_len` und `body_mass` wie auf Aufgabenblatt 02, ob das Merkmal diskret oder stetig ist, welches Skalenniveau zugrunde liegt und ob es qualitativ oder quantitativ ist.
+
+- In manchen Zellen steht `NA`. Was könnte das bedeuten?
+
+### Schritt 2: Leere Zeichenfläche
+
+```{.r}
+ggplot(data = d_pinguine)
+```
+
+Was sehen Sie? Warum ist noch nichts zu sehen?
+
+### Schritt 3: Punkte
+
+```{.r}
+ggplot(data = d_pinguine) +
+  geom_point(mapping = aes(x = flipper_len, y = body_mass))
+```
+
+Was ist auf den Achsen dargestellt? Was bedeutet ein einzelner Punkt? R meldet, dass zwei Zeilen entfernt wurden. Woran könnte das liegen?
+
+### Schritt 4: Farbe
+
+```{.r}
+ggplot(data = d_pinguine) +
+  geom_point(mapping = aes(x = flipper_len, y = body_mass, color = species))
+```
+
+Was hat sich geändert? Woher kommt die Legende?
+
+### Schritt 5: Form
+
+```{.r}
+ggplot(data = d_pinguine) +
+  geom_point(mapping = aes(x = flipper_len, y = body_mass, color = species, shape = island))
+```
+
+Lässt sich erkennen, auf welcher Insel welche Art lebt?
+
+### Schritt 6: Größe und Transparenz für alle Punkte
+
+```{.r}
+ggplot(data = d_pinguine) +
+  geom_point(
+    mapping = aes(x = flipper_len, y = body_mass, color = species, shape = island),
+    size = 3,
+    alpha = 0.5
+  )
+```
+
+`size` und `alpha` stehen hier außerhalb von `aes(...)`. Was ist der Unterschied zu `color = species`?
+
+### Schritt 7: Beschriftung
+
+```{.r}
+ggplot(data = d_pinguine) +
+  geom_point(
+    mapping = aes(x = flipper_len, y = body_mass, color = species, shape = island),
+    size = 3,
+    alpha = 0.5
+  ) +
+  labs(
+    x = "Flossenlänge in mm",
+    y = "Körpermasse in g",
+    color = "Art",
+    shape = "Insel",
+    title = "Pinguine in der Antarktis"
+  )
+```
+
+Erzeugen Sie zum Schluss mit `Render` das HTML-Dokument und schauen Sie sich das Ergebnis an.
+:::
+
+::: {#exr-plots-selbst-erstellen}
+## Plots mit ggplot2 selbst erstellen
+
+Arbeiten Sie im selben Projekt weiter und legen Sie für jeden Teil einen eigenen Abschnitt im Dokument an.
+
+### Ein kleiner Datensatz
+
+Legen Sie mit `tibble(...)` einen eigenen Dataframe mit vier Zeilen und den Spalten `a`, `b` und `d` (Zahlen) sowie `c` (Text mit zwei verschiedenen Werten) an, so wie in den Folien. Stellen Sie ihn mit `geom_point` dar: `a` und `b` als Koordinaten, `c` als Farbe und `d` als Größe der Punkte. Überlegen Sie vorher, wie der Plot aussehen wird, und prüfen Sie Ihre Vermutung.
+
+### Zustand der Brücken an Bundesfernstraßen
+
+Brücken an Autobahnen und Bundesstraßen werden regelmäßig geprüft. Jedes Bauwerk erhält dabei eine Zustandsnote zwischen 1.0 (sehr guter Zustand) und 4.0 (ungenügender Zustand). Die Excel-Tabelle `daten/Brueckenstatistik-excel.xlsx` enthält diese Zustandsnoten zusammen mit weiteren Angaben für gut 50 000 Brücken bzw. Teilbauwerke.
+
+Quelle der Daten: Bundesanstalt für Straßen- und Verkehrswesen (CC-BY 4.0) <https://www.bast.de/fokusbruecken>, Stand: März 2026
+
+Die wichtigsten Spalten:
+
+| Spalte             | Bedeutung                                                |
+|--------------------|----------------------------------------------------------|
+| `bwnr`             | Nummer des Bauwerks                                      |
+| `tbwnr`            | Nummer des Teilbauwerks, z. B. bei getrennten Überbauten |
+| `bauwerksart_text` | Art des Bauwerks, z. B. Plattenbrücke                    |
+| `baujahr`          | Baujahr                                                  |
+| `laenge`, `breite` | Länge und Breite in Metern                               |
+| `flaeche`          | Fläche in Quadratmetern                                  |
+| `baustoffklasse`   | Baustoff, z. B. Spannbeton                               |
+| `zustandsnote`     | Zustandsnote von 1.0 bis 4.0                             |
+
+1. In der Vorlage liest `read_excel(...)` die Excel-Tabelle in den Dataframe `d_bruecken` ein. Dabei werden nur Brücken mit einem Baujahr von 1900 bis 2026 behalten, denn einige wenige Einträge sind unplausibel (z. B. Baujahr 1000 oder 3019). Doppelklicken Sie `d_bruecken` im Fenster *Variables*. Was ist die statistische Einheit? Welchen Typ haben die Merkmale `baujahr`, `baustoffklasse` und `zustandsnote`?
+1. Stellen Sie die Zustandsnote über dem Baujahr als Punkte dar. Was fällt auf?
+1. Die Punkte überdecken sich stark, weil es viele Brücken mit demselben Baujahr und derselben Note gibt. Verwenden Sie deshalb `geom_jitter` statt `geom_point`: Es verschiebt jeden Punkt ein kleines Stück zufällig. Machen Sie die Punkte außerdem mit `alpha = 0.05` durchscheinend, damit man sieht, wo viele Punkte liegen. Was erkennen Sie? Wann wurden besonders viele Brücken gebaut? Wie hängen Baujahr und Zustandsnote zusammen?
+1. Färben Sie die Punkte nach der Baustoffklasse ein und beschriften Sie Achsen und Legende auf Deutsch. Was lässt sich erkennen?
+1. Statt die Baustoffe durch Farben zu unterscheiden, können Sie für jeden Baustoff einen eigenen kleinen Plot zeichnen lassen. Lassen Sie dazu `color = baustoffklasse` weg und hängen Sie `+ facet_wrap(~baustoffklasse)` an. Bei welchen Baustoffen und Baujahren sieht man viele Brücken mit einer Note von 3.0 oder schlechter? Antworten Sie in ein bis zwei Sätzen.
+
+Einiges in dieser Aufgabe, z. B. das Filtern beim Einlesen, `geom_jitter` und `facet_wrap`, haben Sie hier nur nach Anleitung verwendet. Diese Dinge werden später genauer erklärt.
+:::

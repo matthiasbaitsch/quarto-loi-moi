@@ -1,0 +1,42 @@
+---
+title: Aufgabenblatt 5
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(ineq)
+library(tidyverse)
+load("daten/kenngroessen-aufgaben.Rdata")
+lc_to_tibble <- function(lc) { tibble(u = lc$p, v = lc$L) }
+```
+
+## Lage- und Streumaße
+
+```{r}
+
+```
+
+## Histogramm
+
+```{r}
+
+```
+
+## Verteilungsfunktion
+
+```{r}
+
+```
+
+## Boxplot
+
+```{r}
+
+```
+
+## Lorenzkurve
+
+```{r}
+
+```

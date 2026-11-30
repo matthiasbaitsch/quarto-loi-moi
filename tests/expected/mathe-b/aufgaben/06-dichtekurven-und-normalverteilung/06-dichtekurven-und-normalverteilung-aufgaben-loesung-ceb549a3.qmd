@@ -1,0 +1,425 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 6
+subtitle: Dichtekurven und Normalverteilung
+---
+
+::: {#exr-eigenschaften-von-dichtekurven}
+## Eigenschaften von Dichtekurven
+
+::: {.lm-solution}
+![](_bilder/l-dun-01-eigenschaften-von-dichtekurven.png)
+:::
+:::
+
+::: {#exr-prozentregel}
+## 68-95-99.7-Regel
+
+::: {.lm-solution}
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+### Teil 1
+
+Die Werte sind $\mu \pm \sigma = 44, 56$, $\mu \pm 2\sigma = 38, 62$ und $\mu \pm 3\sigma = 32, 68$.
+
+```{r}
+#| echo: false
+#| fig-asp: 0.4
+ggplot() +
+  geom_function(fun = \(x) dnorm(x, 50, 6), xlim = c(26, 74), linewidth = 1) +
+  geom_vline(xintercept = 50 + 6 * (-3:3), linetype = "dashed", color = "gray50") +
+  scale_x_continuous(breaks = 50 + 6 * (-3:3)) +
+  labs(x = "Geschwindigkeit in km/h", y = NULL)
+```
+
+### Teil 2
+
+Das Intervall $[44, 56]$ ist $[\mu - \sigma, \mu + \sigma]$, also 68 %.
+
+### Teil 3
+
+Außerhalb von $[\mu - 2\sigma, \mu + 2\sigma]$ liegen 5 %, wegen der Symmetrie die Hälfte davon rechts: 2.5 %.
+
+### Teil 4
+
+Von 38 bis 50 liegt die Hälfte von 95 %, von 50 bis 56 die Hälfte von 68 %: $47.5\,\% + 34\,\% = 81.5\,\%$.
+
+### Teil 5
+
+Außerhalb von $[\mu - 3\sigma, \mu + 3\sigma]$ liegen 0.3 %, davon die Hälfte links: 0.15 %.
+
+### Teil 6
+
+Schneller als $\mu + \sigma$ fahren $(100\,\% - 68\,\%)/2 = 16\,\%$, also etwa $0.16 \cdot 2000 = 320$ Fahrzeuge.
+:::
+:::
+
+::: {#exr-nq-plot-von-hand}
+## Normal-Quantil-Plot von Hand
+
+::: {.lm-solution}
+```{r}
+#| include: false
+library(tidyverse)
+```
+
+### Teil 1
+
+Geordnet: $14, 18, 20, 23, 35$. Mit $n = 5$ ist $p_i = 0.1, 0.3, 0.5, 0.7, 0.9$.
+
+Warum $(i - 0.5)/n$ und nicht $i/n$? Für $i = n$ wäre $i/n = 1$, das 1-Quantil der Standardnormalverteilung liegt aber im Unendlichen. Deshalb werden alle Anteile um $0.5/n$ nach unten verschoben (Stetigkeitskorrektur, siehe Skript, Abschnitt Normal-Quantil-Plots).
+
+### Teil 2
+
+Die Punkte sind $(-1.28, 14)$, $(-0.52, 18)$, $(0, 20)$, $(0.52, 23)$ und $(1.28, 35)$.
+
+### Teil 3
+
+Die Gerade $x = \bar x + \tilde s \cdot z$ (siehe Skript, Abschnitt Normal-Quantil-Plots) hat den Achsenabschnitt $\bar x = 22$ und die Steigung $\tilde s \approx 7.13$.
+
+```{r}
+#| echo: false
+#| fig-asp: 0.6
+d <-tibble(z = c(-1.28, -0.52, 0, 0.52, 1.28), x = c(14, 18, 20, 23, 35))
+ggplot(data = d, mapping = aes(x = z, y = x)) +
+  geom_abline(intercept = 22, slope = 7.13) +
+  geom_point(color = "red", size = 3) +
+  labs(x = "z", y = "Fahrzeit in Minuten")
+```
+:::
+:::
+
+::: {#exr-kerndichteschaetzer-ist-dichtekurve}
+## Kerndichteschätzer
+
+::: {.lm-solution}
+1. Da $K$ eine Dichtekurve ist, gilt $K(u) \geq 0$ für alle $u$. Damit ist jeder Summand nicht negativ, und wegen $n > 0$ und $h > 0$ auch der Faktor $1/(nh)$. Also ist $\hat f(x) \geq 0$.
+
+1. Mit $u = (x - x_i)/h$ ist $du = dx/h$, also $dx = h\, du$. Läuft $x$ von $-\infty$ bis $\infty$, so auch $u$ (wegen $h > 0$). Damit
+   $$
+     \int_{-\infty}^{\infty} K \left(\frac{x - x_i}{h}\right) dx
+     = h \int_{-\infty}^{\infty} K(u)\, du
+     = h \cdot 1
+     = h .
+   $$
+
+1. Das Integral einer Summe ist die Summe der Integrale:
+   $$
+     \int_{-\infty}^{\infty} \hat f(x)\, dx
+     = \frac{1}{nh} \sum_{i=1}^n \int_{-\infty}^{\infty} K \left(\frac{x - x_i}{h}\right) dx
+     = \frac{1}{nh} \sum_{i=1}^n h
+     = \frac{1}{nh} \cdot n h
+     = 1 .
+   $$
+:::
+:::
+
+::: {#exr-kerndichteschaetzer-von-hand}
+## Kerndichteschätzer von Hand
+
+::: {.lm-solution}
+```{r}
+#| include: false
+library(tidyverse)
+x_i <- c(1, 2, 4)
+k <- \(u) pmax(1 - abs(u), 0)
+
+p_kde_von_hand <- function(h) {
+  x <- seq(-1.5, 6.5, by = 0.01)
+  d_k <- map(x_i, \(xi) tibble(x = x, y = k((x - xi) / h) / (3 * h), i = xi)) |> list_rbind()
+  d_f <- d_k |> summarise(y = sum(y), .by = x)
+  ggplot() +
+    geom_line(data = d_k, mapping = aes(x = x, y = y, group = i), linetype = "dashed", color = "gray40") +
+    geom_line(data = d_f, mapping = aes(x = x, y = y), color = "red", linewidth = 1) +
+    geom_point(data = tibble(x = x_i, y = 0), mapping = aes(x = x, y = y), size = 3) +
+    scale_x_continuous(breaks = -1:6) +
+    labs(title = paste0("h = ", h), x = "x", y = NULL)
+}
+```
+
+### Teil 1
+
+Der Graph von $K$ ist ein Dreieck mit der Grundseite von $-1$ bis $1$ und der Höhe 1. Es gilt $K(u) \geq 0$ und die Fläche ist $\frac{1}{2} \cdot 2 \cdot 1 = 1$.
+
+### Teil 2
+
+Für $h = 1$ sind die Graphen von $\hat f_1$, $\hat f_2$ und $\hat f_3$ Dreiecke der Höhe $\frac{1}{3}$ um 1, 2 und 4 mit der halben Breite 1. Zwischen 1 und 2 fällt $\hat f_1$ so schnell, wie $\hat f_2$ steigt, deshalb ist $\hat f$ dort konstant $\frac{1}{3}$:
+
+| $x$ | 0 | 1 | 2 | 3 | 4 | 5 |
+|-----|---|---|---|---|---|---|
+| $\hat f(x)$ | 0 | $\frac{1}{3}$ | $\frac{1}{3}$ | 0 | $\frac{1}{3}$ | 0 |
+
+```{r}
+#| echo: false
+#| fig-asp: 0.4
+p_kde_von_hand(1)
+```
+
+### Teil 3
+
+Für $h = 2$ sind die Graphen von $\hat f_1$, $\hat f_2$ und $\hat f_3$ Dreiecke der Höhe $\frac{1}{6}$ mit der halben Breite 2:
+
+| $x$ | −1 | 0 | 1 | 2 | 3 | 4 | 6 |
+|-----|----|---|---|---|---|---|---|
+| $\hat f(x)$ | 0 | $\frac{1}{12}$ | $\frac{1}{4}$ | $\frac{1}{4}$ | $\frac{1}{6}$ | $\frac{1}{6}$ | 0 |
+
+```{r}
+#| echo: false
+#| fig-asp: 0.4
+p_kde_von_hand(2)
+```
+
+### Teil 4
+
+Mit $h = 1$ ist $\hat f$ bimodal, der Wert 4 bildet einen eigenen Buckel. Mit $h = 2$ ist $\hat f$ glatter und unimodal, dafür breiter und niedriger. In beiden Fällen ist die Fläche unter $\hat f$ gleich 1.
+:::
+:::
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/dichtekurven-und-normalverteilung-aufgaben.Rdata")
+```
+
+::: {#exr-normalverteilung-in-r}
+## Normalverteilung
+
+::: {.lm-solution}
+### Nur die Kurven
+
+```{r}
+f1 <- function(x) dnorm(x, mean = 0, sd = 4)
+f2 <- function(x) dnorm(x, mean = 0, sd = 2)
+f3 <- function(x) dnorm(x, mean = 0, sd = 1)
+f4 <- function(x) dnorm(x, mean = 0, sd = 0.5)
+
+ggplot() +
+  geom_function(fun = f1) +
+  geom_function(fun = f2) +
+  geom_function(fun = f3) +
+  geom_function(fun = f4) +
+  lims(x = c(-5, 5))
+```
+
+### Mit `geom_ribbon`
+
+```{r}
+ggplot() +
+  geom_ribbon(mapping = aes(x = after_stat(x), ymin = 0, ymax = after_stat(y)), stat = "function", fun = f1, color = "black", fill = "orange",  alpha = 0.5) +
+  geom_ribbon(mapping = aes(x = after_stat(x), ymin = 0, ymax = after_stat(y)), stat = "function", fun = f2, color = "black", fill = "red",     alpha = 0.5) +
+  geom_ribbon(mapping = aes(x = after_stat(x), ymin = 0, ymax = after_stat(y)), stat = "function", fun = f3, color = "black", fill = "hotpink", alpha = 0.5) +
+  geom_ribbon(mapping = aes(x = after_stat(x), ymin = 0, ymax = after_stat(y)), stat = "function", fun = f4, color = "black", fill = "magenta", alpha = 0.5) +
+  lims(x = c(-5, 5))
+```
+
+### Elegantere Lösung mit Funktion (können Sie noch nicht)
+
+```{r}
+make_ribbon <- function(f, c) geom_ribbon(
+  mapping = aes(x = after_stat(x), ymin = 0, ymax = after_stat(y)),
+  stat = "function", fun = f, color = "black", fill = c,  alpha = 0.5
+)
+
+ggplot() +
+  make_ribbon(f1, "orange") + make_ribbon(f2, "red") + make_ribbon(f3, "hotpink") + make_ribbon(f4, "magenta") +
+  lims(x = c(-5, 5))
+```
+:::
+:::
+
+::: {#exr-histogramm-und-normalverteilung}
+## Histogramm und Normalverteilung
+
+::: {.lm-solution}
+### Histogramm und Normalverteilung
+
+```{r}
+mu <- mean(d_unistrasse$Geschwindigkeit)
+sigma <- sd(d_unistrasse$Geschwindigkeit)
+f <- function(x) dnorm(x, mean = mu, sd = sigma)
+
+ggplot(data = d_unistrasse) +
+  geom_histogram(mapping = aes(x = Geschwindigkeit, y = after_stat(density)), binwidth = 2.5, boundary = 0) +
+  geom_vline(xintercept = c(mu - sigma, mu, mu + sigma), color = c("magenta", "blue", "magenta")) +
+  geom_function(fun = f, linewidth = 1, color = "red")
+```
+
+### NQ-Plot
+
+```{r}
+ggplot(data = d_unistrasse, mapping = aes(sample = Geschwindigkeit)) +
+  geom_qq_line() +
+  geom_qq(color = "red")
+```
+
+→ Punkte weit von Gerade entfernt, Merkmal nicht normalverteilt
+:::
+:::
+
+::: {#exr-histogramm-und-dichtekurve}
+## Histogramm und Dichtekurve
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_unistrasse, mapping = aes(x = Geschwindigkeit)) +
+  geom_histogram(
+    mapping = aes(y = after_stat(density)),
+    binwidth = 2.5,
+    boundary = 0.0
+  ) +
+  geom_density(color = "red", fill = "orange", alpha = 0.25, bw = 1)
+```
+
+- Die Breite des Kerns legen Sie mit "bw" fest. Probieren Sie verschiedene Werte aus.
+:::
+:::
+
+::: {#exr-darstellungsformen}
+## Darstellungsformen: Dichtekurven, Violinenplots und Boxplots
+
+::: {.lm-solution}
+### Wochentag
+
+Dichtekurven übereinander
+
+```{r}
+library(ggridges)
+ggplot(data = d_unistrasse) +
+  geom_density_ridges(
+    mapping = aes(x = Geschwindigkeit, y = Tag),
+    bandwidth = 1
+  )
+```
+
+Violinenplot
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_violin(mapping = aes(x = Tag, y = Geschwindigkeit))
+```
+
+Boxplot
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_boxplot(mapping = aes(x = Tag, y = Geschwindigkeit))
+```
+
+### Verkehrszeiten
+
+Übereinander
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_density_ridges(mapping = aes(x = Geschwindigkeit, y = VZ), bandwidth = 1)
+```
+
+Violinenplot
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_violin(mapping = aes(x = VZ, y = Geschwindigkeit))
+```
+
+Boxplot
+
+```{r}
+ggplot(data = d_unistrasse) +
+  geom_boxplot(mapping = aes(x = VZ, y = Geschwindigkeit))
+```
+:::
+:::
+
+::: {#exr-fahrzeugtypen}
+## Fahrzeugtypen
+
+::: {.lm-solution}
+### Histogramme mit Dichtekurven
+
+```{r}
+d_fahrzeuge <- d_unistrasse |> filter(!is.na(Fahrzeug))
+
+ggplot(data = d_fahrzeuge, mapping = aes(x = Geschwindigkeit)) +
+  geom_histogram(mapping = aes(y = after_stat(density)), binwidth = 2.5, boundary = 0) +
+  geom_density(color = "red", bw = 2) +
+  facet_wrap(~Fahrzeug)
+```
+
+### NQ-Plots
+
+```{r}
+ggplot(data = d_fahrzeuge, mapping = aes(sample = Geschwindigkeit)) +
+  geom_qq_line() +
+  geom_qq(color = "red") +
+  facet_wrap(~Fahrzeug)
+```
+
+- PKW, Transporter, LKW und Lastzüge verhalten sich sehr ähnlich: Der Gipfel liegt jeweils bei etwa 52 km/h. Im NQ-Plot liegen die Punkte in der Mitte auf der Geraden, an beiden Enden weichen sie ab: Es gibt mehr sehr langsame und sehr schnelle Fahrzeuge als bei einer Normalverteilung.
+
+- Zweiräder sind deutlich langsamer (Gipfel bei etwa 30 km/h) und die Verteilung ist breiter. Neben dem Hauptgipfel gibt es einen kleinen zweiten Gipfel bei etwa 50 km/h. Vermutlich sind unter den Zweirädern sowohl Fahrräder als auch Motorräder. Die Verteilung ist deshalb nicht normalverteilt, was auch der NQ-Plot zeigt.
+:::
+:::
+
+::: {#exr-stichprobengroesse}
+## Stichprobengröße
+
+::: {.lm-solution}
+```{r}
+set.seed(4711)
+f <- function(x) dnorm(x, mean = 50, sd = 6)
+
+d20 <- tibble(x = rnorm(20, mean = 50, sd = 6))
+d100 <- tibble(x = rnorm(100, mean = 50, sd = 6))
+d1000 <- tibble(x = rnorm(1000, mean = 50, sd = 6))
+```
+
+### Histogramme
+
+```{r}
+ggplot(data = d20, mapping = aes(x = x)) +
+  geom_histogram(mapping = aes(y = after_stat(density)), binwidth = 2.5) +
+  geom_density(color = "red") +
+  geom_function(fun = f, color = "blue") +
+  coord_cartesian(xlim = c(25, 75))
+
+ggplot(data = d100, mapping = aes(x = x)) +
+  geom_histogram(mapping = aes(y = after_stat(density)), binwidth = 2.5) +
+  geom_density(color = "red") +
+  geom_function(fun = f, color = "blue") +
+  coord_cartesian(xlim = c(25, 75))
+
+ggplot(data = d1000, mapping = aes(x = x)) +
+  geom_histogram(mapping = aes(y = after_stat(density)), binwidth = 2.5) +
+  geom_density(color = "red") +
+  geom_function(fun = f, color = "blue") +
+  coord_cartesian(xlim = c(25, 75))
+```
+
+### NQ-Plots
+
+```{r}
+ggplot(data = d20, mapping = aes(sample = x)) +
+  geom_qq_line() +
+  geom_qq(color = "red")
+
+ggplot(data = d100, mapping = aes(sample = x)) +
+  geom_qq_line() +
+  geom_qq(color = "red")
+
+ggplot(data = d1000, mapping = aes(sample = x)) +
+  geom_qq_line() +
+  geom_qq(color = "red")
+```
+
+- Bei $n = 20$ sehen Histogramm und Dichtekurve bei jedem Durchlauf anders aus und haben mit der Glockenkurve oft wenig Ähnlichkeit. Auch im NQ-Plot weichen die Punkte deutlich von der Geraden ab, vor allem an den Enden.
+
+- Mit wachsendem $n$ nähern sich Histogramm und Dichtekurve der Normalverteilung an und die Punkte im NQ-Plot liegen immer näher an der Geraden.
+
+- Bei wenigen Werten sind Abweichungen im NQ-Plot also auch dann zu erwarten, wenn das Merkmal normalverteilt ist. Nur deutliche und systematische Abweichungen sprechen gegen eine Normalverteilung.
+:::
+:::

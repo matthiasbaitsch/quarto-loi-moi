@@ -1,0 +1,219 @@
+---
+title: Aufgabenblatt 4
+subtitle: Untersuchung einzelner Merkmale
+---
+
+## Teil 1: Mathematische Grundlagen
+
+::: {#exr-seitenradar}
+## Messung mit dem Seitenradar
+
+Dargestellt ist ein Ausschnitt einer Geschwindigkeitsmessung mit dem Seitenradar an der Universitätsstraße in Bochum.
+
+::: {.lm-sheet}
+```{r}
+#| echo: false
+#| message: false
+library(tidyverse)
+library(gt)
+tibble(
+  Datum = c(
+    "13.12.2017 09:15:25", "13.12.2017 09:15:30", "13.12.2017 09:15:31", "13.12.2017 09:15:33",
+    "13.12.2017 09:15:34", "13.12.2017 09:15:38", "13.12.2017 09:15:40", "13.12.2017 09:15:52",
+    "13.12.2017 09:15:55", "13.12.2017 09:16:38", "13.12.2017 09:16:44", "13.12.2017 09:16:47",
+    "13.12.2017 09:16:50", "13.12.2017 09:16:55", "13.122017 09:16:57", "13.12.2017 09:17:00",
+    "13.12.2017 09:17:01", "13.12.2017 09:17:03", "13.12.2017 09:17:04", "13.12.2017 09:17:05",
+    "13.12.2017 09:17:07", "13.12.2017 09:17:08", "13.12.2017 09:17:09", "13.12.2017 09:17:13",
+    "13.12.2017 09:17:17", "13.12.2017 09:17:19", "13.12.2017 09:17:21", "13.12.2017 09:17:24",
+    "13.12.2017 09:17:25", "13.12.2017 09:17:27"
+  ),
+  Geschwindigkeit = c(
+    47, 48, 38, 40, 40, 36, 34, 57, 34, 57, 56, 53, 48, 63, 51, 51, 49, 49, 52,
+    48, 45, 48, 55, 49, 49, 52, 50, 60, 47, 48
+  ),
+  Abstand = c(
+    1.54, 4.33, 0.19, 1.47, 0.86, 2.19, 0.82, 11.29, 2.63, 43.71, 4.8, 2.89, 2.04, 5.34, 0.44,
+    2.99, 0.37, 1.13, 0.25, 1.45, 0.51, 0.2, 0.59, 3.34, 3.18, 2.22, 1.97, 1.73, 0.55, 1.55
+  ),
+  "Länge (Radar)" = c(
+    478, 383, 399, 437, 417, 1088, 349, 800, 93, 431, 632, 413, 640, 440, 810,
+    427, 499, 413, 433, 468, 1013, 456, 388, 396, 400, 692, 336, 421, 96, 405
+  ),
+  "Länge (cm)" = c(
+    541, 433, 451, 494, 472, 1231, 395, 905, 105, 488, 715, 467, 768, 498,
+    917, 483, 565, 467, 490, 530, 1146, 516, 439, 448, 453, 764, 380, 476, 116, 458
+  ),
+  Fahrzeug = c(
+    "Transporter", "PKW", "PKW", "Transporter", "PKW", "Lastzug", "PKW", "Lastzug",
+    "Zweirad", "Transporter", "LKW", "PKW", "LKW", "Transporter", "Lastzug", "Transporter",
+    "Transporter", "PKW", "Transporter", "Transporter", "Lastzug", "Transporter", "PKW",
+    "PKW", "PKW", "LKW", "PKW", "PKW", "Zweirad", "PKW"
+  )
+) |>
+  gt() |>
+  cols_align("left", columns = Datum) |>
+  cols_align("center", columns = 2:5) |>
+  cols_align("right", columns = Fahrzeug) |>
+  tab_style(cell_text(weight = "bold"), cells_column_labels()) |>
+  tab_options(table.font.size = px(11))
+```
+:::
+
+Bearbeiten Sie folgende Punkte:
+
+1. Welche Fahrzeuge fahren wie oft am Messgerät vorbei? Wie groß sind die Anteile bezogen auf die gesamte Anzahl von Fahrzeugen?
+
+1. Stellen Sie die absolute Häufigkeitsverteilung in einem Säulen- und einem Kreisdiagramm dar (Skizze)
+
+1. Wie würde das Stabdiagramm für die absolute Häufigkeitsverteilung des Abstandes prinzipiell aussehen (Skizze)? Macht diese Darstellung hier Sinn?
+
+1. Erstellen Sie ein Histogramm für die Geschwindigkeit mit geeigneten Klassen (Skizze)
+:::
+
+::: {#exr-hauefigkeitsverteilung}
+## Häufigkeitsverteilung
+
+Wir betrachten den Datensatz
+
+$$
+  0.5, 1.75, 0.5, 2.5, 0.5, 1.75, 2, 1.5.
+$$
+
+Aufgaben: 
+
+1. Skizzieren Sie das Stabdiagramm der absoluten Häufigkeitsverteilung.
+
+1. Wie lautet die Zuordnungsvorschrift der Funktion $H : \mathbb{R} \to \mathbb{N}$, die zu jeder Zahl $x$ angibt, wie viele der Werte aus dem Datensatz kleiner oder gleich $x$ sind. Skizzieren Sie den Graphen von $H$.
+:::
+
+::: {#exr-verteilungsfunktion}
+## Empirische Verteilungsfunktion
+
+Bestimmen Sie für die Geschwindigkeitsmessung mit dem Seitenradar (Aufgabe oben) mithilfe der empirischen Verteilungsfunktion, welche Geschwindigkeit von 80% der Verkehrsteilnehmer eingehalten wird. Erstellen Sie hierfür
+
+1. ein Stamm-Blatt-Diagramm (https://de.wikipedia.org/wiki/Stamm-Blatt-Diagramm),
+1. eine tabellarische Übersicht über die absoluten und relativen kumulierten Häufigkeiten und
+1. die empirische Verteilungsfunktion.
+:::
+
+{{< pagebreak >}}
+
+::: {#exr-histogramme-und-verteilungsfunktionen}
+## Histogramme und Verteilungsfunktionen
+
+Welche empirische Verteilungsfunktion (A-D) gehört zu welchem Histogramm (1-4)?
+
+::: {.lm-sheet}
+```{r}
+#| echo: false
+#| message: false
+library(patchwork)
+library(tidyverse)
+n0 <- 100
+set.seed(106)
+
+t1 <- c("2" = "C", "1" = "D", "3" = "B", "4" = "A")
+
+plot_hist <- function(d, n) {
+  ggplot(data = d) +
+    geom_histogram(mapping = aes(x = X), bins = 40) +
+    scale_x_continuous(breaks = NULL) +
+    scale_y_continuous(breaks = NULL) +
+    labs(title = n, x = NULL, y = NULL)
+}
+
+plot_ecdf <- function(d, n) {
+  ggplot(data = d) +
+    geom_step(mapping = aes(x = X), stat = "ecdf") +
+    scale_x_continuous(breaks = NULL) +
+    scale_y_continuous(breaks = NULL) +
+    labs(title = t1[n], x = NULL, y = NULL)
+}
+
+d1 <- tibble(X = rnorm(1.5 * n0))
+d2 <- tibble(X = c(rnorm(3.5 * n0), rnorm(1.5 * n0, 4)))
+d3 <- tibble(X = c(rnorm(3.5 * n0), rnorm(1.5 * n0, 4), rnorm(2.5 * n0, 10)))
+d4 <- tibble(X = (100 + runif(35 * n0, min = -0.1, max = 0.1)))
+
+(plot_hist(d1, "1") |
+  plot_hist(d2, "2") |
+  plot_hist(d3, "3") |
+  plot_hist(d4, "4")) /
+  (plot_ecdf(d4, "4") |
+    plot_ecdf(d3, "3") |
+    plot_ecdf(d2, "2") |
+    plot_ecdf(d1, "1"))
+```
+:::
+
+Begründen Sie Ihre Antwort!
+:::
+
+{{< pagebreak >}}
+
+## Teil 2: Umsetzung in R
+
+In den folgenden Aufgaben verwenden Sie die Ergebnisse einer Mobilitätsbefragung, die Prof. Iris Mühlenbruch mit Studierenden an der Hochschule Bochum durchgeführt hat.
+
+Laden Sie [04-untersuchung-einzelner-merkmale-aufgaben.zip](04-untersuchung-einzelner-merkmale-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `untersuchung-einzelner-merkmale-aufgaben.qmd`. Führen Sie die Datei aus und zeigen Sie in einem eigenen Abschnitt den Dataframe `d_bo_vm` an. Erzeugen Sie mit `Render` das HTML-Dokument und überprüfen Sie das Ergebnis.
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/einzelne-merkmale-aufgaben.Rdata")
+```
+
+::: {#exr-entfernungen}
+## Entfernungen zu umliegenden Städten
+
+Die Entfernungen von der Hochschule Bochum zu umliegenden Städten sind in der nachfolgenden Tabelle zusammengefasst.
+
+| Stadt         | Entfernung (km) |
+|---------------|-----------------|
+| Essen         | 17.8            |
+| Wattenscheid  | 10.2            |
+| Dortmund      | 15.4            |
+| Herne         | 10.7            |
+| Wuppertal     | 21.4            |
+| Gelsenkirchen | 14.1            |
+| Mülheim       | 27.2            |
+
+Erzeugen Sie mithilfe des Befehls `tibble` einen entsprechenden Dataframe und stellen Sie die Entfernungen in einem geeigneten Plot dar.
+:::
+
+::: {#exr-merkmale-der-befragten-personen}
+## Merkmale der befragten Personen
+
+Untersuchen Sie Merkmale der befragten Personen. Beantworten Sie hierzu die folgenden Fragen jeweils mit einem geeigneten Plot:
+
+1.  Wie viele der befragten Personen sind weiblich, wie viele männlich?
+
+1.  Unterscheiden sich die Anteile zwischen den Befragungen 2017 und 2019?
+
+1.  Wie teilen sich die befragten Personen auf die Fachbereiche auf? Erstellen Sie hierzu ein Ring- oder Kreisdiagramm.
+:::
+
+::: {#exr-wahl-der-verkehrsmittel}
+## Wahl der Verkehrsmittel
+
+Welche Verkehrsmittel werden für den Weg zur BO verwendet? Im Einzelnen:
+
+-   Welches Verkehrsmittel wird wie häufig genutzt?
+
+-   Welcher Fachbereich nutzt am stärksten den ÖPNV?
+:::
+
+::: {#exr-wegezeiten}
+## Wegezeiten
+
+Wie lange dauert der Weg zur Hochschule Bochum? Im Einzelnen:
+
+-   Wie sind die Wegezeiten verteilt?
+
+-   Gibt es einen Zusammenhang zwischen Verkehrsmittel und der benötigten Zeit?
+
+-   Welche Wegezeit wird von 75% der Befragten nicht überschritten?
+
+-   Wie unterscheidet sich dieser 75% Anteil nach den Verkehrsmitteln?
+:::

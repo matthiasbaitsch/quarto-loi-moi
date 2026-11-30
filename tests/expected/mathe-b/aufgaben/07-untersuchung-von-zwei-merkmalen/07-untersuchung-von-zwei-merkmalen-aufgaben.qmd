@@ -1,0 +1,187 @@
+---
+title: Aufgabenblatt 7
+subtitle: Untersuchung von zwei Merkmalen
+---
+
+## Teil 1: Mathematische Grundlagen
+
+::: {#exr-histogramm-fuer-zwei-merkmale}
+## Histogramm für zwei Merkmale
+
+Übertragen Sie die Idee des Histogramms für eine Variable auf die unten dargestellte Situation mit zwei Merkmalen.
+
+![](_bilder/histogramm-2d.svg){width=50% fig-align="center"}
+:::
+
+::: {#exr-korrelationskoeffizient}
+## Korrelationskoeffizient
+
+Bestimmen Sie für die Merkmale $X$ und $Y$ mit den Werten
+
+|     | 1   | 2   | 3   | 4   |
+|-----|-----|-----|-----|-----|
+| X   | 1.0 | 3.0 | 4.0 | 8.0 |
+| Y   | 2.0 | 3.0 | 3.5 | 5.5 |
+
+den Korrelationskoeffizienten $r$. Verwenden Sie hierzu eine Skizze.
+:::
+
+::: {#exr-rechnen-mit-summen}
+## Rechnen mit Summen
+
+Zeigen Sie, dass die Beziehungen
+
+$$
+  \sum_{i=1}^n (x_i - \overline{x})(y_i - \overline{y}) = \sum_{i=1}^n x_i y_i - n \, \overline{x} \, \overline{y}
+  \quad \text{und} \quad
+  \displaystyle \sum_{i=1}^n (x_i - \overline{x})^2 = \sum_{i=1}^n x_i^2 - \, n \, \overline{x}^2
+$$ 
+
+gelten.
+:::
+
+::: {#exr-ausgleichsgerade}
+## Ausgleichsgerade
+
+Bestimmen Sie zu den gegebenen Daten die Ausgleichsgerade und skizzieren Sie diese!
+
+|     | 1   | 2   | 3   |
+|-----|-----|-----|-----|
+| X   | 1.0 | 2.0 | 3.0 |
+| Y   | 1.0 | 5.0 | 3.0 |
+:::
+
+::: {#exr-wertebereich-korrelationskoeffizient}
+## Wertebereich des Korrelationskoeffizienten
+
+Für die Werte $(x_i, y_i), i = 1, \dots, n$ seien
+$$
+  S_{xx} = \sum_{i=1}^n (x_i - \bar{x})^2, \quad
+  S_{yy} = \sum_{i=1}^n (y_i - \bar{y})^2
+  \quad \text{und} \quad
+  S_{xy} = \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) .
+$$
+Damit ist der Korrelationskoeffizient
+$$
+  r = \frac{S_{xy}}{\sqrt{S_{xx} \cdot S_{yy}}}
+$$
+und die Ausgleichsgerade $\hat y = \hat\alpha + \hat\beta x$ hat die Steigung und den Achsenabschnitt
+$$
+  \hat\beta = \frac{S_{xy}}{S_{xx}}
+  \quad \text{und} \quad
+  \hat\alpha = \bar{y} - \hat\beta \bar{x} .
+$$
+Zeigen Sie mit Hilfe der Ausgleichsgeraden, dass $-1 \leq r \leq 1$ gilt. Gehen Sie dazu wie folgt vor.
+
+1. Zeigen Sie, dass für die Residuen $\varepsilon_i = y_i - \hat y_i$ mit $\hat y_i = \hat\alpha + \hat\beta x_i$ gilt:
+   $$
+     \varepsilon_i = (y_i - \bar{y}) - \hat\beta (x_i - \bar{x}) .
+   $$
+
+1. Zeigen Sie, dass für die Summe der Abstandsquadrate gilt:
+   $$
+     \sum_{i=1}^n \varepsilon_i^2 = (1 - r^2) \, S_{yy} .
+   $$
+
+1. Folgern Sie daraus $-1 \leq r \leq 1$.
+
+1. Wann gilt $r = 1$, wann $r = -1$? Was bedeutet das für die Lage der Punkte $(x_i, y_i)$?
+:::
+
+{{< pagebreak >}}
+
+## Teil 2: Umsetzung in R
+
+Laden Sie [07-untersuchung-von-zwei-merkmalen-aufgaben.zip](07-untersuchung-von-zwei-merkmalen-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `untersuchung-von-zwei-merkmalen-aufgaben.qmd`. Führen Sie die Datei aus und erzeugen Sie mit `Render` das HTML-Dokument.
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+load("daten/zwei-merkmale-aufgaben-1.Rdata")
+load("daten/zwei-merkmale-aufgaben-2.Rdata")
+library(datasauRus)
+```
+
+::: {#exr-streuplots-histogramme-dichtefunktion-in-r}
+## Streuplots sowie zweidimensionale Histogramme und Dichtefunktionen in R
+
+Sie verwenden wieder den Datensatz zu einer Geschwindigkeitsmessung an der Universitätsstraße Bochum im Jahr 2017 von Prof. Iris Mühlenbruch (daten/zwei-merkmale-aufgaben-1.Rdata). Die Spalte VZ kennzeichnet dabei die Verkehrszeit (siehe <https://de.wikipedia.org/wiki/Verkehrszeiten>).
+
+### Streuplot
+
+Stellen Sie die Beobachtungen der Geschwindigkeitsmessung in einem Streuplot dar. Verwenden Sie dabei Transparenz um übereinander liegende Punkte zu veranschaulichen. Wie können Sie sowohl den Fahrzeugtyp als auch die Verkehrszeit in dem Plot berücksichtigen? Macht diese Darstellung Sinn?
+
+### Zweidimensionales Histogramm
+
+Erstellen Sie ein zweidimensionales Histogramm der Geschwindigkeiten über die Urzeit jeweils mit rechteckigen und mit sechseckigen Klassen (installieren Sie hierzu das Paket `hexbin`). Experimentieren Sie dabei mit verschiedenen Klassenbreiten. Welche Darstellung gefällt ihnen besser?
+
+### Dichtefunktionsplot
+
+Erstellen Sie einen Plot der approximierten Dichtefunktion (Konturlinien) zusammen mit den Messpunkten. Plotten Sie die Dichtefunktion darüber hinaus als ausgefüllte Fläche.
+:::
+
+::: {#exr-datasaurus-dozen-in-r}
+## Datasaurus Dozen in R
+
+Das Paket `datasauRus` enthält den Datensatz `datasaurus_dozen` mit 13 Datensätzen aus jeweils 142 Wertepaaren $(x_i, y_i)$. Das Merkmal `dataset` gibt an, zu welchem Datensatz ein Wertepaar gehört.
+
+Quelle: Matejka, J., & Fitzmaurice, G. (2017). Same Stats, Different Graphs: Generating Datasets with Varied Appearance and Identical Statistics through Simulated Annealing. In *Proceedings of the 2017 CHI Conference on Human Factors in Computing Systems* (S. 1290–1294). ACM. <https://doi.org/10.1145/3025453.3025912>
+
+Installieren Sie das Paket mit `install.packages("datasauRus")` und laden Sie es mit `library(datasauRus)`.
+
+### Streuplots
+
+Stellen Sie die 13 Datensätze in Streuplots dar, für jeden Datensatz in einem eigenen Plot. Dazu ergänzen Sie den Plot um `facet_wrap(~dataset)`: ggplot teilt die Daten dann nach den Werten des Merkmals `dataset` auf und zeichnet für jeden Wert einen eigenen kleinen Plot. Mit dem Argument `ncol` können Sie die Anzahl der Spalten festlegen.
+
+### Ausgleichsgeraden
+
+Ergänzen Sie in den Streuplots jeweils die Ausgleichsgerade. Was fällt Ihnen auf?
+
+### Kenngrößen
+
+Berechnen Sie für jeden der 13 Datensätze die Mittelwerte $\bar{x}$ und $\bar{y}$, die Standardabweichungen $\tilde{s}_x$ und $\tilde{s}_y$ sowie den Korrelationskoeffizienten $r$. Dazu verwenden Sie die Funktion `summarise()`. Sie berechnet aus den Werten eines Dataframes Kenngrößen, die Sie selbst benennen. Mit dem Argument `.by` geschieht dies getrennt für jeden Wert eines Merkmals, zum Beispiel ergibt
+
+```{.r}
+summarise(datasaurus_dozen, x_mittel = mean(x), y_mittel = mean(y), .by = dataset)
+```
+
+eine Tabelle mit den Mittelwerten $\bar{x}$ und $\bar{y}$ für jeden der 13 Datensätze. Was folgt aus den Ergebnissen für die Untersuchung von zwei Merkmalen?
+:::
+
+::: {#exr-korrelationskoeffizient-und-ausgleichsgerade-in-r}
+## Korrelationskoeffizient und Ausgleichsgerade in R
+
+Sie untersuchen Messdaten von einer Windkraftanlage in Dortmund (Forschungsprojekt an der Ruhr-Universität Bochum). Die Daten wurden freundlicherweise von Prof. Rüdiger Höffer zur Verfügung gestellt.
+
+![](_bilder/wea-1.svg){width=60% fig-align="center"}
+
+![](_bilder/wea-2.svg){width=60% fig-align="center"}
+
+Anmerkungen:
+
+- Daten werden mit einer Frequenz von 100 Hz aufgezeichnet
+- Datenvolumen rund 140 GB pro Jahr
+
+### Linienplot
+
+Plotten Sie die Windgeschwindigkeit über die Zeit in einem Linienplot (`geom_line()`). Welche der Merkmale `datum` oder `zeit` ist Ihrer Meinung nach besser geeignet?
+
+Zusatzfrage: Die Windgeschwindigkeit ist in Meter pro Sekunde angegeben. War es in dem Messzeitraum sehr windig?
+
+### Streuplots
+
+Stellen Sie folgende Zusammenhänge in Streuplots dar:
+
+- Windgeschwindigkeit (`v_wind`) und Drehzahl (`drehzahl`).
+- Windgeschwindigkeit (`v_wind`) und Leistung (`leistung`).
+- Drehzahl (`drehzahl`) und Leistung (`leistung`).
+- Windgeschwindigkeit (`v_wind`) und Beschleunigung (`B6_y`).
+- Windgeschwindigkeit (`v_wind`) und Verformung (`w5`).
+
+Berechnen Sie dabei jeweils den Korrelationskoeffizienten $r$ und plotten Sie die Regressionsgerade.
+
+### Andere Darstellungsformen
+
+Experimentieren Sie mit anderen Darstellungsformen (2D-Histogramm, Dichten) für den Zusammenhang zwischen Windgeschwindigkeit und Verformung.
+:::

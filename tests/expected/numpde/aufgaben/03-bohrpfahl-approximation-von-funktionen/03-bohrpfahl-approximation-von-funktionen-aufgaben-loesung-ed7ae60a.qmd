@@ -1,0 +1,185 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 3
+subtitle: 'Bohrpfahl: Approximation von Funktionen'
+---
+
+::: {#exr-quadratische-basisfunktionen}
+## Abschnittsweise quadratische Basisfunktionen
+
+::: {.lm-solution}
+![](bilder/quadratische-basisfunktionen-loesung-1.png){width="60%" fig-align="center"}
+
+![](bilder/quadratische-basisfunktionen-loesung-2.png){width="60%" fig-align="center"}
+:::
+:::
+
+::: {#exr-hermite-basisfunktionen}
+## Basisfunktionen mit stetigen Ableitungen
+
+::: {.lm-solution}
+**Zu Punkt 1**
+
+Der Balken würde brechen.
+
+**Zu Punkt 2 und 3**
+
+![](bilder/hermite-basisfunktionen-loesung.png){width="60%" fig-align="center"}
+
+**Zu Punkt 4**
+
+Koeffizienten mit ungeradem Index entsprechen einer Verschiebung, Koeffizienten mit einem geraden Index einer Verdrehung.
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using CairoMakie
+using LinearAlgebra
+using MMJMesh.Plots
+using MMJMesh.Mathematics
+```
+
+::: {#exr-approximation-hutfunktionen}
+## Approximation mit Hutfunktionen
+
+```{julia}
+#| include: false
+x = parameter(0 .. 4π)
+u = cos(x)
+v = 1 - x / 4π
+f = u * v
+
+fplot(u, v, f)
+```
+
+### Funktionswerte
+
+::: {.lm-solution}
+```{julia}
+x = [1, 3, 7]
+y = f.(x)
+p = fplot(f)
+scatter!(x, y, color = :tomato)
+p
+```
+:::
+
+### Approximation
+
+::: {.lm-solution}
+Funktion
+
+```{julia}
+nodes = range(0, 4π, 6)
+phis = hatfunctions(nodes)
+uHat = f.(nodes)
+fa = uHat ⋅ phis
+fplot(fa, f)
+```
+
+Fehler
+
+```{julia}
+e = f - fa
+fplot(e)
+```
+:::
+
+### Norm
+
+::: {.lm-solution}
+```{julia}
+norm2(u) = sqrt(integrate(u * u, domain(u)))
+
+norm2(e)
+```
+:::
+
+### Konvergenz
+
+::: {.lm-solution}
+Funktion, um den Approximationsfehler zu berechnen
+
+```{julia}
+function approximation_error(Ne)
+	nodes = range(0, 4π, Ne + 1)
+	phis = hatfunctions(nodes)
+	fa = f.(nodes) ⋅ phis
+	return norm2(f - fa)
+end
+
+approximation_error(4)
+```
+
+Approximationsfehler für $4, 8, \dots, 2^{10}$ Elemente
+
+```{julia}
+Nes = 2 .^ (2:10)
+hs = 4π ./ Nes
+es = approximation_error.(Nes)
+```
+
+Fehler über Anzahl der Elemente
+
+```{julia}
+scatterlines(Nes, es)
+```
+
+Fehler über Elementgröße
+
+```{julia}
+scatterlines(hs, es)
+```
+
+Mit loglog-Skala
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1], xscale = log2, yscale = log10)
+scatterlines!(Nes, es)
+fig
+```
+
+```{julia}
+fig = Figure()
+Axis(fig[1, 1], xscale = log2, yscale = log10)
+scatterlines!(hs, es)
+fig
+```
+:::
+:::
+
+::: {#exr-doppelt-logarithmisch}
+## Doppelt-logarithmische Darstellung
+
+### Auf dem Papier lösen
+
+::: {.lm-solution}
+**Zu Punkt 1**
+
+![](bilder/doppelt-logarithmisch-loesung.png){width="60%" fig-align="center"}
+
+**Zu Punkt 2**
+
+Für kleine $h$ ist die Steigung 2, der Fehler verhält sich also wie $C \cdot h^2$. Halbiert man $h$, wird der Fehler etwa um den Faktor $2^2 = 4$ kleiner. Bei sehr groben Netzen (wenige Elemente) gilt das noch nicht.
+:::
+
+### Mit Julia lösen
+
+::: {.lm-solution}
+Verhältnis aufeinanderfolgender Fehler (Halbierung von $h$)
+
+```{julia}
+es[1:(end-1)] ./ es[2:end]
+```
+
+Steigung im loglog-Plot
+
+```{julia}
+log2.(es[1:(end-1)] ./ es[2:end])
+```
+:::
+:::

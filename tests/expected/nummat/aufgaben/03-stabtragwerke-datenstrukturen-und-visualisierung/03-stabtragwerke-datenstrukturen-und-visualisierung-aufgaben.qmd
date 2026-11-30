@@ -1,0 +1,69 @@
+---
+title: Aufgabenblatt 3
+subtitle: 'Stabtragwerke: Datenstrukturen und Visualisierung'
+---
+
+Laden Sie das [Notebook](03-stabtragwerke-datenstrukturen-und-visualisierung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+```{python}
+#| label: setup
+#| include: false
+%load_ext autoreload
+%autoreload 2
+
+import numpy as np
+from src.structures import *
+import matplotlib.pyplot as plt
+from src.truss import *
+```
+
+::: {#exr-stabtragwerk-erzeugen}
+## Stabtragwerk erzeugen
+
+Wir halten zunächst fest, welche Informationen zur Beschreibung eines Stabtragwerks notwendig sind. Hierzu betrachten wir das dargestellte einfache System.
+
+![](bilder/fachwerk-beispiel.svg){width="40%"}
+
+Um dieses System zu beschreiben, benötigen wir:
+
+- Koordinaten der Knoten.
+- Die Knotennummern der einzelnen Stäbe.
+- Auflagerbedingungen in horizontaler und vertikaler Richtung.
+- Auf die Knoten einwirkende Kräfte.
+- Dehnsteifigkeit $EA$.
+
+Zunächst verwenden wir für alle Stäbe eine einheitliche Dehnsteifigkeit, später lässt sich das einfach erweitern. Beachten Sie, dass Python ab 0 zählt: Der Knoten 1 aus der Abbildung hat in Python den Index 0.
+
+Im Notebook ist die Funktion `simple_example()` vorgegeben, die das dargestellte System erzeugt. Darin wird eine Variable `s` verwendet, in der die verschiedenen Eigenschaften des Systems ($EA$, Knoten, Stäbe etc.) abgelegt werden. Der Zugriff auf die Eigenschaften erfolgt mit dem Punkt-Operator, zum Beispiel greift man mit `s.nodes` auf die Knoten des Systems zu.
+
+1. Vollziehen Sie nach, wie in `simple_example()` Knoten, Stäbe, Kräfte und Auflager beschrieben werden.
+
+1. Verschieben Sie die Funktion in die Datei `src/structures.py` und importieren Sie sie von dort. Weitere Tragwerke legen Sie später ebenfalls als Funktion in dieser Datei ab.
+:::
+
+::: {#exr-darstellung}
+## Graphische Darstellung
+
+Zeichnen Sie das Stabtragwerk, zum Beispiel so:
+
+![](bilder/fachwerk-darstellung.svg){width="40%"}
+
+Es bietet sich an, den Code zunächst einfach in das Notebook zu schreiben und am Schluss in eine Funktion `draw_system(s)` in `src/truss.py` zu verschieben. Gehen Sie schrittweise vor: Zeichnen Sie zuerst nur die Knoten. Wenn das funktioniert, ergänzen Sie die Stäbe, danach die Kräfte und zuletzt die Auflager. Führen Sie die Zelle nach jedem Schritt aus und prüfen Sie das Bild.
+
+::: {.callout-tip title="Tipps für Python"}
+- Stäbe als Linien mit `plt.plot`, Knoten als Punkte mit `plt.scatter`.
+- Kräfte als Pfeile mit `plt.quiver`.
+- Auflager als Dreiecke mit `plt.scatter` und `marker=5` (horizontal) bzw. `marker=6` (vertikal).
+- Mit `plt.axis("equal")` werden beide Achsen gleich skaliert.
+:::
+:::
+
+::: {#exr-anwendungsbeispiel}
+## Anwendungsbeispiel
+
+Erstellen Sie das Modell einer interessanten ebenen Fachwerkstruktur, für die Sie später Verformungen und Schnittgrößen berechnen möchten. Beachten Sie, dass es mit einer Programmiersprache möglich ist, regelmäßige Tragwerke mit nur wenigen Anweisungen zu erzeugen, selbst wenn diese viele Knoten und Stäbe besitzen. Hier ein paar Bilder zur Anregung:
+
+![](bilder/anregung-kran.png){width="30%"} ![](bilder/anregung-polonceau.png){width="60%"}
+
+![](bilder/anregung-fachwerk.jpg){width="60%"}
+:::

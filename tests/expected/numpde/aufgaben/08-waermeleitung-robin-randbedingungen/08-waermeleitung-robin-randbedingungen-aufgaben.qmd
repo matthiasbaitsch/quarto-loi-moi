@@ -1,0 +1,42 @@
+---
+title: Aufgabenblatt 8
+subtitle: 'Wärmeleitung: Robin-Randbedingungen'
+---
+
+::: {#exr-programmierung}
+## Programmierung
+
+Implementieren Sie die Funktionen `robin_ke(h)` und `robin_re(h, ts)` zur Berücksichtigung von Robin-Randbedingungen. Dabei ist `h` der Wärmeübergangskoeffizient $h = 1/R$ (mit dem Wärmeübergangswiderstand $R$) und `ts` die vorgegebene Temperatur $\theta^*$. Kontrollieren Sie Ihre Funktionen mithilfe des auf Moodle bereitgestellten Tests.
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+import CairoMakie: update_theme!, lines
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+using MMJMesh.Geometries
+using MMJMesh.Mathematics
+using LinearAlgebra
+include("src/fem.jl")
+include("src/heat.jl")
+update_theme!(colormap=:acton)
+```
+
+::: {#exr-testbeispiel}
+## Testbeispiel
+
+Überprüfen Sie ihr Programm für unterschiedliche Materialparameter und Robin-Randbedingungen anhand des Rechenbeispiels
+
+![](bilder/beispiel-fischer-2008.png){width="70%" fig-align="center"}
+
+aus Fischer et al. (2008): Lehrbuch der Bauphysik.
+:::
+
+::: {#exr-praxisbeispiel}
+## Praxisbeispiel
+
+Berechnen Sie die Temperaturverteilung für eine praxisnahe Wärmebrücke.
+:::

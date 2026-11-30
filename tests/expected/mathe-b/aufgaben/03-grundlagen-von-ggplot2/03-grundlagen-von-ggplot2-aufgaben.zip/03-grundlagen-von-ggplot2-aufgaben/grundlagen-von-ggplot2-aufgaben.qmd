@@ -1,0 +1,46 @@
+---
+title: Aufgabenblatt 3
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+d_pinguine <- penguins
+library(readxl)
+d_bruecken <- read_excel("daten/Brueckenstatistik-excel.xlsx") |> filter(baujahr >= 1900, baujahr <= 2026)
+```
+
+## Ein erster Plot Schritt für Schritt
+
+### Schritt 1: Daten anschauen
+
+### Schritt 2: Leere Zeichenfläche
+
+### Schritt 3: Punkte
+
+### Schritt 4: Farbe
+
+### Schritt 5: Form
+
+### Schritt 6: Größe und Transparenz für alle Punkte
+
+### Schritt 7: Beschriftung
+
+```{r}
+
+```
+
+## Plots mit ggplot2 selbst erstellen
+
+### Ein kleiner Datensatz
+
+```{r}
+
+```
+
+### Zustand der Brücken an Bundesfernstraßen
+
+```{r}
+
+```

@@ -1,0 +1,52 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 2
+subtitle: Statistische Daten
+---
+
+::: {#exr-organisation-von-daten}
+## Organisation von Daten
+
+::: {.lm-solution}
+Excel-Tabelle
+
+[beispiel-rohdaten-loesung.xlsx](01-daten/beispiel-rohdaten-loesung.xlsx)
+
+Bewertung der Lösungen
+
+![](_bilder/l-sd-10.jpg)
+:::
+:::
+
+::: {#exr-eigenschaften-von-merkmalen}
+## Eigenschaften von Merkmalen
+
+::: {.lm-solution}
+### 1. Grundgesamtheit und statistische Einheiten
+
+- Grundgesamtheit: Haushalte aller Beschäftigten / Alle Beschäftigten (Interpretierspielraum)
+- Statistische Einheiten: Einzelne Haushalte
+
+### 2. Merkmale
+
+![](_bilder/l-sd-20.2.jpg)
+- Die Haushaltsgröße könnte auch als Verhältnisskala interpretiert werden. Es gibt zwar keinen natürlichen Nullpunkt (zumindest praktisch nicht), jedoch lassen sich Quotienten bilden. Ein Haushalt mit einer Haushaltsgröße von 4 Personen hat doppelt so viele Personen wie ein Haushalt mit einer Haushaltsgröße von 2 Personen.
+:::
+:::
+
+::: {#exr-temperaturaufzeichnung}
+## Temperaturaufzeichnung
+
+::: {.lm-solution}
+![](_bilder/l-sd-30.jpg)
+:::
+:::
+
+::: {#exr-datenquellen-im-internet}
+## Datenquellen im Internet
+
+::: {.lm-solution}
+Keine Lösung.
+:::
+:::
