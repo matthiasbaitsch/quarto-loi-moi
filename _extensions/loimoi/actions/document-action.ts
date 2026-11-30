@@ -22,8 +22,8 @@ export abstract class DocumentAction extends Action {
 
   // `source` with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle
   // set
-  protected document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet): QmdDocument {
-    const pipeline = new Pipeline({ srcFiles: kit.files("src/*", { absolute: true }), appendix: sheet.appendix });
+  protected document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet, links = {}): QmdDocument {
+    const pipeline = new Pipeline({ srcFiles: kit.files("src/*", { absolute: true }), appendix: sheet.appendix, links });
     pipeline.addStep(new ReplacePlaceholders(sheet));
     pipeline.addStep(new MergeSetupCells());
     for (const step of this.process) pipeline.addStep(step);

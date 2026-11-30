@@ -1,5 +1,6 @@
 // The compartments for one product, from one or more building blocks
 
+import { join } from "jsr:@std/path@1";
 import { BuildingBlock } from "./building-block.ts";
 import { Folder, NameOptions, PathOptions } from "./folder.ts";
 import { QmdDocument } from "./qmd-document.ts";
@@ -7,7 +8,7 @@ import { QmdDocument } from "./qmd-document.ts";
 export class SourceKit {
   readonly blocks: BuildingBlock[]; // the building block of each compartment
   readonly compartments: Folder[]; // in the order given
-  private qmd?: QmdDocument; // read on first use
+  private readonly documents: Record<string, QmdDocument> = {}; // by folder, read on first use
 
   constructor(blocks: BuildingBlock[], compartments: Folder[]) {
     this.blocks = blocks;
@@ -30,13 +31,15 @@ export class SourceKit {
     return this.compartments.length === 0;
   }
 
-  // The `.qmd` files of all compartments as one document, read and validated once for all actions
-  document(): QmdDocument {
-    if (this.qmd === undefined) {
-      this.qmd = QmdDocument.read(...this.files("*.qmd", { absolute: true }));
-      this.qmd.validate();
+  // The `.qmd` files of all compartments, or of their folder `folder`, as one document, read and validated once for
+  // all actions
+  document(folder = "."): QmdDocument {
+    if (!(folder in this.documents)) {
+      const document = QmdDocument.read(...this.files(join(folder, "*.qmd"), { absolute: true }));
+      document.validate();
+      this.documents[folder] = document;
     }
-    return this.qmd;
+    return this.documents[folder];
   }
 
   files(pattern: string, options: PathOptions = {}): string[] {

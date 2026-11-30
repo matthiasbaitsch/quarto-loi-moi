@@ -2,6 +2,8 @@
 title: 'Convergence: Sequences'
 ---
 
+[Notebook](01-convergence-sequences-slides.zip)
+
 ## Sequences
 
 A sequence is a function $a: \mathbb{N} \to \mathbb{R}$, written $(a_n)_{n \in \mathbb{N}}$.

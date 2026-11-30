@@ -1,5 +1,10 @@
+parameters:
+  links: {} # label → file, with placeholders
+
 procedure:
   - action: quarto-file
     name: "${base-name}"
     title: "${full-title}"
+    process: [insert-links-page]
+    links: "${links}"
     teacher-link-pages-label: "${slides-label}"

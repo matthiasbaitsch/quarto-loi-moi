@@ -15,5 +15,10 @@ export abstract class Action {
   // The file this action writes, relative to the folder
   abstract file(sheet: ProductSheet): string;
 
+  // Whether the action runs for the product of `kit`
+  runs(_kit: SourceKit): boolean {
+    return true;
+  }
+
   abstract run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void;
 }

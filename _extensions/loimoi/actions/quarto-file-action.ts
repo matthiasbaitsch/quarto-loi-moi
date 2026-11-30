@@ -8,10 +8,12 @@ import { ProductSheet } from "../product-sheet-maker.ts";
 import { DocumentAction } from "./document-action.ts";
 
 export class QuartoFileAction extends DocumentAction {
+  readonly links: Record<string, string>; // label → file for `insert-links-page`, with placeholders
   readonly teacherLinkPagesLabel?: string; // label on the teacher link pages, with placeholders
 
   constructor(settings: Yaml) {
     super(settings);
+    this.links = (settings.links ?? {}) as Record<string, string>;
     this.teacherLinkPagesLabel = settings["teacher-link-pages-label"] as string | undefined;
   }
 
@@ -20,7 +22,11 @@ export class QuartoFileAction extends DocumentAction {
   }
 
   run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {
-    const doc = this.document(kit.document(), kit, sheet);
+    const links = Object.entries(this.links).map(([label, file]) => [
+      replacePlaceholders(label, sheet),
+      replacePlaceholders(file, sheet),
+    ]);
+    const doc = this.document(kit.document(), kit, sheet, Object.fromEntries(links));
     const name = replacePlaceholders(this.name, sheet);
     const file = folder.path(`${name}.qmd`);
     ensureDirSync(dirname(file));

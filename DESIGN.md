@@ -59,7 +59,7 @@ classDiagram
     blockTitle() string?
     groupTitle() string?
     isEmpty() bool
-    document() QmdDocument
+    document(folder: string) QmdDocument
     files(pattern, options) string[]
     folders(pattern, options) string[]
   }
@@ -67,7 +67,7 @@ classDiagram
 
 Remarks:
 
-- `SourceKit`: the compartments for one product; `blockName()`, `blockTitle()`, `groupTitle()` are those of the first building block, the collection uses them as defaults for the product sheet; `document()` reads the `.qmd` files of all compartments together and validates them once, for all actions of the product
+- `SourceKit`: the compartments for one product; `blockName()`, `blockTitle()`, `groupTitle()` are those of the first building block, the collection uses them as defaults for the product sheet; `document(folder)` reads the `.qmd` files of all compartments (or of their folder `folder`, e.g. `_notebook`) together and validates them once per folder, for all actions of the product
 - `rootFolder`: absolute path to the source material folder; `Folder` needs it to read from disk and to return paths relative to it
 - `name(options)`: derived from file system path, leading numbers stripped, options `full`, `sep`
 - `files(pattern, options)`, `folders(pattern, options)`: paths relative to `rootFolder`, option `absolute`
@@ -156,6 +156,8 @@ classDiagram
   ProcessingStep <|-- ExerciseScaffold
   ProcessingStep <|-- ExerciseSolution
   ProcessingStep <|-- AttachSrc
+  ProcessingStep <|-- NotebookVersion
+  ProcessingStep <|-- InsertLinksPage
   ProcessingStep <|-- ShowMarkers
   ProcessingStep <|-- ReplaceCode
   ReplaceCode "1" --> "*" CodeReplacement
@@ -177,6 +179,12 @@ classDiagram
     heading: string
     files: string[]
   }
+  class NotebookVersion {
+    marker: string
+  }
+  class InsertLinksPage {
+    links: Record
+  }
   class ReplaceCode {
     replacements: CodeReplacement[]
   }
@@ -193,7 +201,9 @@ Remarks:
 
 - `ReplacePlaceholders`: fills in the values of the product sheet (`values`), also in the header
 - `AttachSrc` puts the files of `src/` into an appendix of the document, as code blocks (not executed)
-- `Pipeline`: steps added by their name are created with what they need from its context (`StepContext`: the files of `src/`, the heading of the appendix)
+- `NotebookVersion`: the steps `notebook-scaffold` and `notebook-solution`, the marker rule alone: the content of the divs with `marker` (`lm-scaffold` or `lm-solution`) without the div, the divs with another marker removed, everything else kept
+- `InsertLinksPage` gets the `links` of the `QuartoFileAction`, placeholders filled in; a link whose file still has `${` is left out
+- `Pipeline`: steps added by their name are created with what they need from its context (`StepContext`: the files of `src/`, the heading of the appendix, the links)
 - `ReplaceCode` (`replace-code` in `process`) reads the built-in `code-replacements.yml` in its constructor, not replaceable
 
 ## Process
@@ -357,6 +367,7 @@ classDiagram
     name: string
     provides: string?
     file(sheet: ProductSheet) string
+    runs(kit: SourceKit) bool
     run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder)
   }
   class DocumentAction {
@@ -364,10 +375,14 @@ classDiagram
     title: string?
     subtitle: string?
     process: string[]
-    document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet) QmdDocument
+    document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet, links: Record) QmdDocument
   }
   class QuartoFileAction {
+    links: Record
     teacherLinkPagesLabel: string?
+  }
+  class NotebookAction {
+    from: string
   }
   class ArchiveAction {
     add: Record[]
@@ -385,12 +400,12 @@ classDiagram
 
 Remarks:
 
-- `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set; the source is `kit.document()`
+- `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
 - `QuartoFileAction` copies the folders of the compartments next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.` and `…_files` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
-- `NotebookAction` writes only the zipped notebook, no folders
+- `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without `.qmd` files in `from` (`true` for every other action)
 - `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder an earlier action filled
-- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), adds the values from `provides` to the product sheet (`file()` of the action), runs the actions in order in that folder
+- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), takes the actions that run for the kit (`runs`), adds their values from `provides` to the product sheet (`file()` of the action), runs them in order in that folder
 
 ### Teacher link pages
 

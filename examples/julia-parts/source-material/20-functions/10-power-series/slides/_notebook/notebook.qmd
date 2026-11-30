@@ -1,0 +1,16 @@
+## Partial sums of the exponential series
+
+The partial sums approach $e^x$.
+
+::: {.lm-solution}
+```{julia}
+partial_sum(x, n) = sum(x^k / factorial(k) for k in 0:n)
+[partial_sum(1.0, n) for n in 0:6]
+```
+:::
+
+For comparison:
+
+```{julia}
+exp(1.0)
+```

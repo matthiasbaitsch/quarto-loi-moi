@@ -1,0 +1,30 @@
+## Sequences in Julia
+
+A sequence is a function of `n`; its first terms as a vector.
+
+::: {.lm-solution}
+```{julia}
+a(n) = 1 / n
+[a(n) for n in 1:5]
+```
+:::
+
+## Fibonacci numbers
+
+The Fibonacci numbers, defined recursively.
+
+::: {.lm-scaffold}
+```{julia}
+fibonacci(n) = 0 # TODO
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+fibonacci(n) = n <= 2 ? 1 : fibonacci(n - 1) + fibonacci(n - 2)
+```
+:::
+
+```{julia}
+[fibonacci(n) for n in 1:10]
+```

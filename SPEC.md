@@ -153,7 +153,7 @@ Remarks:
 - Building blocks identified by their path in the source material, with numbers (e.g. `10-convergence/10-sequences`)
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
 - Compartment names in English or German, e.g. `exercises/` or `aufgaben/`
-- Folders and files starting with `_` or `.` ignored, also Quarto's `…_files` folders; read only where a recipe names them (e.g. `/_templates/…`)
+- Folders and files starting with `_` or `.` ignored, also Quarto's `…_files` folders; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
 - Folders of a compartment (e.g. `images/`, `data/`) copied into the folder of the product (a zipped notebook contains only the notebook); error if two compartments of the product have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
 
 ## Learning material
@@ -396,14 +396,43 @@ procedure:
 The predefined recipe `slides.yml`, one slide set per product; format and subtitle from the collection's Quarto configuration (e.g. `_metadata.yml`):
 
 ```yml
+parameters:
+  links: {}                                      # label → file, with placeholders
+
 procedure:
   - action: quarto-file
     name: "${base-name}"
     title: "${full-title}"
+    process: [insert-links-page]
+    links: "${links}"
     teacher-link-pages-label: "${slides-label}"
 ```
 
-E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`.
+E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`. The `links` stand right after the header, on page 2 of the slides; a link whose file still has a placeholder (no such file for this product) is left out.
+
+`slides-with-notebook.yml`, a notebook for the slides, filled in in class, from the `.qmd` files in the folder `_notebook/` of the compartment (e.g. `slides/_notebook/notebook.qmd`): the scaffold and the final state, e.g. `01-convergence-sequences-slides.zip` and `01-convergence-sequences-slides-solution-2094a057.zip`; nothing for a building block without `_notebook/`:
+
+```yml
+include: slides
+
+parameters:
+  links:
+    "${notebook-label}": "${work-files}"
+
+procedure:
+  - action: notebook                             # filled in in class
+    from: _notebook
+    name: "${base-name}-${slides}"
+    title: "${full-title}"
+    process: [notebook-scaffold, replace-code]
+    provides: work-files
+
+  - action: notebook                             # final state
+    from: _notebook
+    name: "${base-name}-${slides}-${solution}-${hash}"
+    title: "${full-title}"
+    process: [notebook-solution, replace-code]
+```
 
 ## Usage
 
@@ -435,9 +464,14 @@ Keys of every action:
 
 | Key | Meaning | Default |
 |---|---|---|
+| `links` | label → file of the links for `insert-links-page`, with placeholders | none |
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
-`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text).
+`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text); skipped for a product without `.qmd` files in `from`, its `provides` not set.
+
+| Key | Meaning | Default |
+|---|---|---|
+| `from` | folder of the compartments to read from (e.g. `_notebook`) | the compartments |
 
 `archive`: copies the files of `add` into the folder `name`, which an earlier action wrote, zips it and deletes the folder.
 
@@ -458,16 +492,23 @@ Processing steps (`process`):
 | `exercise-sheet` | keeps what belongs on the exercise sheet |
 | `exercise-scaffold` | keeps what belongs into the work files |
 | `exercise-solution` | keeps what belongs into the solution |
+| `notebook-scaffold`, `notebook-solution` | keep what belongs into the scaffold or the final state of a notebook |
+| `insert-links-page` | inserts the `links` of the action right after the header, one paragraph `[label](file)` each; a link whose file still has a placeholder left out, nothing inserted without links |
 | `attach-src` | adds the files of `src/` as code blocks (not executed, with line numbers) in an appendix, headed e.g. `src/truss.py`; not the files with `lm-no-attach` in the first line (e.g. `# lm-no-attach`), such as copies of code from an earlier sheet |
 | `show-markers` | marks in HTML what goes into the scaffold, the solution, or both (given code): a colored line on the left with a label |
 | `replace-code` | applies the replacements of the built-in `code-replacements.yml` for the language of the cell to the code of executable cells, e.g. for Julia `include("src/` becomes `# includet("src/` (Quarto renders with `include`, students use Revise) |
 
-What the three exercise steps keep:
+What the exercise and notebook steps keep:
 
-**Principle:** text is for the sheet, code is for the scaffold and the solution, headings in exercises are for all three. Markers override this: `.lm-sheet`, `.lm-scaffold`, `.lm-solution` put their content into exactly that document, wherever they are. Unmarked code is *given code*: students run it but don't write it. In the solution, given code runs but is not shown (`include: false`, unless the cell sets `include` itself).
+**Markers:** `.lm-sheet`, `.lm-scaffold`, `.lm-solution` put their content into exactly that document, wherever they are. Unmarked content follows a default:
 
-- The setup cell (`#| label: setup`) goes into all three. It stands at the top level, never inside a div. Setup cells are merged into one, each line once, so they may only contain single-line statements in one language.
-- In the scaffold, an exercise with nothing left but headings is dropped; the divs of exercises and of `.lm-scaffold` are left out, only their content stays.
+- **Exercises:** text is for the sheet, code is for the scaffold and the solution, headings in exercises are for all three. Unmarked code is *given code*: students run it but don't write it. In the solution, given code runs but is not shown (`include: false`, unless the cell sets `include` itself).
+- **Notebooks:** there is no sheet; text and code are for both, the scaffold and the final state.
+
+Further:
+
+- The setup cell (`#| label: setup`) goes into all documents. It stands at the top level, never inside a div. Setup cells are merged into one, each line once, so they may only contain single-line statements in one language.
+- In the scaffold, an exercise with nothing left but headings is dropped; the divs of exercises and of `.lm-scaffold` are left out, only their content stays; in a notebook, the divs of all markers are left out.
 - Errors: a setup cell inside a div, a setup cell with a statement over several lines (checked once per product on the `.qmd` files read together, as mistakes seen in practice; other misuse is not checked).
 
 Code in `src/` growing from sheet to sheet: each building block has the code as of its point in the course (e.g. `src/truss.py`), the students extend their own copy from sheet to sheet.

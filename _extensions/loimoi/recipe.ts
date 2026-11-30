@@ -28,15 +28,17 @@ export class Recipe {
     return new Recipe(definition.procedure.map((settings) => createAction(fillParameters(settings, values) as Yaml)));
   }
 
-  // In the folder of the product on the shelf; the values from `provides` are known before the first action runs
+  // In the folder of the product on the shelf, only the actions that run for its kit; the values from `provides` are
+  // known before the first action runs
   run(job: Job, shelfFolder: string): void {
     const folder = new ProductFolder(join(shelfFolder, job.sheet["folder-name"]));
     Deno.mkdirSync(folder.folder);
+    const actions = this.procedure.filter((action) => action.runs(job.kit));
     const values = { ...job.sheet };
-    for (const action of this.procedure) {
+    for (const action of actions) {
       if (action.provides !== undefined) values[action.provides] = action.file(values);
     }
-    for (const action of this.procedure) action.run(job.kit, values, folder);
+    for (const action of actions) action.run(job.kit, values, folder);
   }
 }
 
