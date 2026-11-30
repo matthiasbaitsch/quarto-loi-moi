@@ -8,7 +8,7 @@
 - [ ] Mathe B: move from `examples/mathe-b` into the real `lernpfad/aufgaben`; commit loi-moi and the `loimoi` branches of the submodules.
 - [ ] Recipes as one list `actions` (entries `quarto-file:` or `archive:`), run in the order of the recipe, as in SPEC: `Recipe.read`, predefined recipes, recipes of the examples and courses. With it, simplify `Recipe.read` (one list instead of `entries` per kind).
 - [ ] Courses to the new names and settings files (code and examples done): `building-blocks` → `source-material`, `ingredient-folder` → `compartment`, `output` → `shelf`; `loimoi.yml` → `learning-material/_loimoi.yml` (`site`, `source-material`) and `_collection.yml` per collection; `about.yml` → `_about.yml` in the `bausteine`; `lang` in each collection's `_quarto.yml`, not in a shared metadata file. Also the course examples in `examples/` (untracked): they still have `product-naming` and `file-name`.
-- [ ] `link-format` (`html` or `pdf`, the file type the link pages link to) doesn't make sense as a setting; rethink, also with download links in slides in mind.
+- [ ] `link-format` (setting of course or collection, `html` or `pdf`: which rendered file the teacher link pages link to, e.g. `pdf` for numMat's `folien`, rendered with Typst) repeats what the collection's Quarto configuration already says: derive it from the format there (HTML formats → `html`, Typst or PDF → `pdf`), as `lang` and `output-dir` are, and drop the setting. Keep in mind: download links in the slides ("slides as PDF" as in Mathe B) also need to know which files exist after rendering.
 
 ## Later
 
