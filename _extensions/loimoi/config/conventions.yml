@@ -8,6 +8,8 @@ collection-languages:
   aufgaben: de
   slides: en
   folien: de
+  notes: en
+  skript: de
 
 # Collection folder → compartment
 compartments:
@@ -15,3 +17,5 @@ compartments:
   aufgaben: aufgaben
   slides: slides
   folien: folien
+  notes: notes
+  skript: skript

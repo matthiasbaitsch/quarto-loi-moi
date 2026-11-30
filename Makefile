@@ -1,10 +1,10 @@
 COURSES = examples/nummat examples/numpde examples/mathe-b
 EXAMPLES = examples/python-flat examples/julia-parts examples/r-topics $(COURSES)
 COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-parts/learning-material/exercises \
-	examples/julia-parts/learning-material/slides examples/r-topics/learning-material/exercises \
+	examples/julia-parts/learning-material/notes examples/julia-parts/learning-material/slides examples/r-topics/learning-material/exercises \
 	examples/r-topics/learning-material/theory-slides examples/r-topics/learning-material/programming-slides \
 	examples/nummat/lernpfad/aufgaben \
-	examples/nummat/lernpfad/folien examples/numpde/lernpfad/aufgaben examples/mathe-b/lernpfad/aufgaben
+	examples/nummat/lernpfad/folien examples/nummat/lernpfad/skript examples/numpde/lernpfad/aufgaben examples/mathe-b/lernpfad/aufgaben
 LEARNING_MATERIALS = examples/python-flat/learning-material examples/julia-parts/learning-material \
 	examples/r-topics/learning-material examples/mathe-b/lernpfad examples/nummat/lernpfad examples/numpde/lernpfad
 
@@ -33,6 +33,7 @@ render-python-flat: examples
 render-julia-parts: examples
 	-quarto call engine julia kill
 	quarto render examples/julia-parts/learning-material/exercises --execute-daemon 300
+	quarto render examples/julia-parts/learning-material/notes
 	quarto render examples/julia-parts/learning-material/slides --execute-daemon 300
 
 render-r-topics: examples
@@ -44,6 +45,7 @@ render-r-topics: examples
 render-nummat: examples
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/aufgaben --execute-daemon 300
 	quarto render examples/nummat/lernpfad/folien --execute-daemon 300
+	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/skript --execute-daemon 300
 
 # Project.toml, Manifest.toml and _setup.jl are symlinks to numPDE's
 render-numpde: examples

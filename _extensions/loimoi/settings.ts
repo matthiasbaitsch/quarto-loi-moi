@@ -9,6 +9,7 @@ export interface CourseSettings {
 
 export interface CollectionSettings {
   baseNamePattern: string;
+  book: boolean; // the Quarto project is a book, each product a chapter
   compartmentName: string;
   firstNumber: number;
   folderNamePattern: string;

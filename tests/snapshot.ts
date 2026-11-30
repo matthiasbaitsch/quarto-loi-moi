@@ -21,11 +21,11 @@ interface Snapshot {
 // Example → its learning material and collections; the courses are git-ignored, with their source material outside
 // the repository
 export const snapshots: Record<string, Snapshot> = {
-  "julia-parts": { learningMaterial: "learning-material", collections: ["exercises", "slides"] },
+  "julia-parts": { learningMaterial: "learning-material", collections: ["exercises", "notes", "slides"] },
   "python-flat": { learningMaterial: "learning-material", collections: ["aufgaben"] },
   "r-topics": { learningMaterial: "learning-material", collections: ["exercises", "theory-slides", "programming-slides"] },
   "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
-  "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien"] },
+  "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "skript"] },
   "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
 };
 

@@ -1,0 +1,3 @@
+# Series {#sec-series}
+
+A series is the sequence of the partial sums of a sequence, see @sec-sequences.

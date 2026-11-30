@@ -1,5 +1,6 @@
 import { existsSync } from "jsr:@std/fs@1";
 import { join } from "jsr:@std/path@1";
+import { Book } from "./book.ts";
 import { Collection } from "./collection.ts";
 import { SettingsResolver } from "./settings-resolver.ts";
 
@@ -12,9 +13,11 @@ export class LearningMaterial {
     this.resolver = new SettingsResolver(folder);
   }
 
+  // A book if the collection's Quarto project is one
   collection(name: string): Collection {
     const folder = join(this.folder, name);
-    return new Collection(folder, this.resolver.collectionSettings(folder));
+    const settings = this.resolver.collectionSettings(folder);
+    return settings.book ? new Book(folder, settings) : new Collection(folder, settings);
   }
 
   collections(): Collection[] {

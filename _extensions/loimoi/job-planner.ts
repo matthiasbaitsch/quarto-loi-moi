@@ -1,5 +1,5 @@
 import { join } from "jsr:@std/path@1";
-import { Collection } from "./collection.ts";
+import type { Collection } from "./collection.ts";
 import { ProductSheet, ProductSheetMaker } from "./product-sheet-maker.ts";
 import { SourceKit } from "./source-kit.ts";
 import { SourceMaterial } from "./source-material.ts";

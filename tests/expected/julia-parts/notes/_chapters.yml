@@ -1,0 +1,11 @@
+book:
+  chapters:
+    - index.qmd
+    - part: Convergence
+      chapters:
+        - c/01-convergence-sequences/01-convergence-sequences.qmd
+        - c/02-convergence-series/02-convergence-series.qmd
+    - part: Functions
+      chapters:
+        - c/03-functions-power-series/03-functions-power-series.qmd
+    - references.qmd

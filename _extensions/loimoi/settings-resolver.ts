@@ -33,12 +33,14 @@ export class SettingsResolver {
     const compartmentName = configuration.getString("compartment", Conventions.compartmentName(name));
     const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
     const quarto = quartoConfig(folder);
-    const outputPath = (((quarto.project ?? {}) as Yaml)["output-dir"] ?? ".") as string;
+    const project = (quarto.project ?? {}) as Yaml;
+    const outputPath = (project["output-dir"] ?? ".") as string;
     const lang = configuration.getString("lang", (quarto.lang as string | undefined) ?? Conventions.lang(name) ?? "en");
     const course = this.courseSettings();
 
     return {
       baseNamePattern: configuration.getString("base-name"),
+      book: project.type === "book",
       compartmentName,
       firstNumber: configuration.getNumber("first-number"),
       folderNamePattern: configuration.getString("folder-name"),

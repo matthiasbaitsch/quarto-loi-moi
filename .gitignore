@@ -13,6 +13,9 @@ examples/nummat/
 examples/numpde/
 examples/mathe-b/
 
+# For now: numMat's book has the MATLAB originals in bilder/orig/, about to go (TODO)
+tests/expected/nummat/skript/
+
 # Quarto output
 .quarto/
 __output/

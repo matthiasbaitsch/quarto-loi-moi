@@ -210,10 +210,8 @@ Remarks:
 
 The `pre-render` script, as in the Overview:
 
-1. `learningMaterial = new LearningMaterial(learningMaterialFolder)`, `collection = learningMaterial.collection(name)`: the settings of the course and the collection resolved
-1. `recipe = collection.settings.recipe`
-1. `collection.prepareShelf()`: an empty shelf
-1. for each job of `new JobPlanner(collection).jobs()`: `recipe.run(job, collection.settings.shelfFolder)`, in the folder of the product on the shelf
+1. `learningMaterial = new LearningMaterial(learningMaterialFolder)`, `collection = learningMaterial.collection(name)`: the settings of the course and the collection resolved, a `Book` if the collection's Quarto project is a book
+1. `collection.make()`: `jobs = new JobPlanner(collection).jobs()`, an empty shelf, for each job `recipe.run(job, shelfFolder)` in the folder of the product on the shelf; a `Book` then writes its chapters
 
 The link pages are written by a program of their own, `write-teacher-link-pages.ts`: `new TeacherLinkPages(new LearningMaterial(folder)).write()`.
 
@@ -265,6 +263,7 @@ classDiagram
   class CollectionSettings {
     <<interface>>
     baseNamePattern: string
+    book: boolean
     compartmentName: string
     firstNumber: number
     folderNamePattern: string
@@ -288,20 +287,20 @@ classDiagram
   class Collection {
     folder: string
     settings: CollectionSettings
-    prepareShelf()
+    make()
   }
 ```
 
 Remarks:
 
-- `SettingsResolver`: the only class that knows the sources: `_collection.yml`, `learning-material/_loimoi.yml`, the conventions, the resolved Quarto configuration (`lang`, `output-dir`), the Git remote (`site`), the defaults; the configuration files through `Configuration`. It also has the recipe (`Recipe.read`) and the words in the collection's language read, and provides the `Recipe` and `words`. These files are built in, in `_extensions/loimoi/config/`; own ones in the first `_loimoi/` upward from the collection folder replace them (`configFile` in `utilities.ts`). For each setting the first value in the order of the tables in SPEC: `getString(key, otherwise)` with the default from another source as `otherwise`. `courseSettings()`: resolved when first needed, then kept; `collectionSettings(folder)` uses them for the course's values. Called with a folder that isn't a collection is a programming error, not checked. Values are not checked (a TODO: validate the project at the beginning of the pre-render); only the keys (by `Configuration`) and the source material folder.
+- `SettingsResolver`: the only class that knows the sources: `_collection.yml`, `learning-material/_loimoi.yml`, the conventions, the resolved Quarto configuration (`lang`, `output-dir`, the project type for `book`), the Git remote (`site`), the defaults; the configuration files through `Configuration`. It also has the recipe (`Recipe.read`) and the words in the collection's language read, and provides the `Recipe` and `words`. These files are built in, in `_extensions/loimoi/config/`; own ones in the first `_loimoi/` upward from the collection folder replace them (`configFile` in `utilities.ts`). For each setting the first value in the order of the tables in SPEC: `getString(key, otherwise)` with the default from another source as `otherwise`. `courseSettings()`: resolved when first needed, then kept; `collectionSettings(folder)` uses them for the course's values. Called with a folder that isn't a collection is a programming error, not checked. Values are not checked (a TODO: validate the project at the beginning of the pre-render); only the keys (by `Configuration`) and the source material folder.
 - `Configuration`: each key allowed in a configuration file with its value from the file, otherwise its default; keys and defaults from the built-in `config/configuration.yml` (not replaceable), a key not allowed is an error. `read(folder)`: the collection's configuration if the folder has a `_collection.yml`, starting from the course's values for the common keys, otherwise the course's (`_loimoi.yml`). One getter per type, the type in the name instead of a cast at the call; `getString` is an error without a value. `productConfigurations()`: one configuration for each entry of `products`.
 - `ProductSettings`: a class, made from an entry's `Configuration`; `SettingsResolver.productSettings` makes them for all entries.
 - `Conventions`: what loi-moi infers from folder names, one static method per lookup; the built-in `conventions.yml` read once when the class is loaded, not replaceable.
 - `CollectionSettings`: everything that applies to the collection, the course's settings included (`shelfFolder` from the collection folder and `shelf`); every value final. `products`: missing if `_collection.yml` has none; each entry a `ProductSettings`.
 - `settings.ts`: the settings of course, collection and product.
-- `LearningMaterial`: one resolver for all its collections; `collections()`: the folders with a `_collection.yml`, in name order.
-- `Collection`: works with the values it gets, resolves nothing.
+- `LearningMaterial`: one resolver for all its collections; `collection(name)`: a `Book` if the collection's Quarto project is a book (`settings.book`), otherwise a `Collection`; `collections()`: the folders with a `_collection.yml`, in name order.
+- `Collection`: works with the values it gets, resolves nothing; `make()`: the jobs from the `JobPlanner`, an empty shelf, the recipe run for each job.
 
 ### Job planner and product sheet maker
 
@@ -374,6 +373,7 @@ classDiagram
     <<abstract>>
     title: string?
     subtitle: string?
+    heading: string?
     process: string[]
     document(source: QmdDocument, kit: SourceKit, sheet: ProductSheet, links: Record) QmdDocument
   }
@@ -400,12 +400,30 @@ classDiagram
 
 Remarks:
 
-- `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
+- `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set, `heading` as the first line; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
 - `QuartoFileAction` copies the folders of the compartments next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.` and `…_files` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
 - `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without `.qmd` files in `from` (`true` for every other action)
 - `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder an earlier action filled
 - `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), takes the actions that run for the kit (`runs`), adds their values from `provides` to the product sheet (`file()` of the action), runs them in order in that folder
+
+### Book
+
+```mermaid
+classDiagram
+  direction LR
+  Collection <|-- Book
+  class Book {
+    make()
+    chapters() Chapter[]
+  }
+```
+
+Remarks:
+
+- A collection whose Quarto project is a book; each product a chapter
+- `make()`: the collection's, then the chapters as `_chapters.yml` on the shelf, read by the collection's `_quarto.yml` through `metadata-files`; Quarto reads it after the pre-render
+- `chapters()`: Quarto's `book: chapters:`, paths relative to the collection folder: `index.qmd`, the files of the `QuartoFileAction`s of each product (`file()`), consecutive products with the same `group-title` in one part, then the other `.qmd` files of the collection folder in name order
 
 ### Teacher link pages
 
@@ -426,6 +444,7 @@ Remarks:
 - Written by `write-teacher-link-pages.ts`, not by the pre-render: a render makes only its own collection, an error in another collection does not stop it
 - Collections from `learningMaterial.collections()`, the products of each from `new JobPlanner(collection).jobs()`
 - Per product: the actions of the recipe with a `teacher-link-pages-label` (filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
+- A book: one link to `index.html` in the output folder, labelled with the word `notes-label`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
 ## Decisions

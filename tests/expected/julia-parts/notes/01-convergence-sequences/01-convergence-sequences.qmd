@@ -1,0 +1,9 @@
+# Sequences {#sec-sequences}
+
+A sequence $(a_n)$ converges to $a$ if for every $\varepsilon > 0$ almost all $a_n$ lie in the $\varepsilon$-neighbourhood of $a$.
+
+![The first terms of a sequence](images/sequence.svg)
+
+## Examples
+
+The sequence $a_n = 1/n$ converges to $0$.

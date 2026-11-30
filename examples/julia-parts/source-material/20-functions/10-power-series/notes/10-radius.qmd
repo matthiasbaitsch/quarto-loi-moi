@@ -1,0 +1,1 @@
+A power series converges inside its radius of convergence.

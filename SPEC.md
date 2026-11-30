@@ -120,6 +120,10 @@ Remarks:
 - **Exercise sheet:** several exercises, plus structuring text
 - **Exercise:** a task with a title and text, optionally with solution and scaffold
 
+### Course notes
+
+- **Course notes:** a Quarto book, the collection; each product a chapter, grouped in parts by group title
+
 ## Source material
 
 Examples for folder layout
@@ -228,7 +232,7 @@ metadata-files:
   - ../_common.yml
 ```
 
-loi-moi uses the collection's Quarto configuration as Quarto resolves it (with `metadata-files`): `lang` and `output-dir`.
+loi-moi uses the collection's Quarto configuration as Quarto resolves it (with `metadata-files`): `lang`, `output-dir` and the project type (`book`: course notes).
 
 ### Teacher link pages
 
@@ -236,6 +240,8 @@ A program of its own, `_extensions/loimoi/write-teacher-link-pages.ts`, run with
 
 - `links.html`: links to the local output, to check
 - `links-site.html`: links to the published site
+
+A row per product, for a book one link to its `index.html`.
 
 ### Recipes
 
@@ -434,6 +440,34 @@ procedure:
     process: [notebook-solution, replace-code]
 ```
 
+### Course notes
+
+The collection is a Quarto book; each product is a chapter, e.g. `c/01-convergence-sequences/01-convergence-sequences.qmd`. The predefined recipe `notes.yml`, the heading with an id for cross-references (e.g. `@sec-sequences`):
+
+```yml
+procedure:
+  - action: quarto-file
+    name: "${base-name}"
+    heading: "# ${product-title} {#sec-${block-folder}}"
+```
+
+loi-moi writes the chapters into `c/_chapters.yml`: `index.qmd`, the chapters with one part per group title, the other `.qmd` files of the collection folder in name order (e.g. `references.qmd`). The collection's `_quarto.yml` reads it, and lists `index.qmd` itself (Quarto requires it; it is not repeated):
+
+```yml
+project:
+  type: book
+  output-dir: ../../__output/notes
+  pre-render: _extensions/loimoi/pre-render.ts
+
+metadata-files:
+  - c/_chapters.yml
+
+book:
+  title: Calculus
+  chapters:
+    - index.qmd
+```
+
 ## Usage
 
 - `quarto render` in a collection folder makes and renders that collection.
@@ -458,6 +492,7 @@ Keys of every action:
 | Key | Meaning | Default |
 |---|---|---|
 | `title`, `subtitle` | title and subtitle in the header, with placeholders | from the parts |
+| `heading` | first line of the text, e.g. the heading of a chapter, with placeholders | none |
 | `process` | processing steps, in this order | none |
 
 `quarto-file`: writes a Quarto file; the folders of the compartments are copied next to it.
@@ -536,6 +571,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `link-format` | file type the link pages link to (`html`, `pdf`) | course, collection | `html` |
 | `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
+| project type | `book`: course notes, the chapter list written | Quarto's configuration | `default` |
 | `parameters` | values of the parameters of the recipe | collection | recipe |
 | `products` | the products, one entry each | collection | from building blocks |
 | `recipe` | recipe that makes the products | collection | required |

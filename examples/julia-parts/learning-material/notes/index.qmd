@@ -1,0 +1,3 @@
+# Preface {.unnumbered}
+
+Notes on sequences, series and functions.
