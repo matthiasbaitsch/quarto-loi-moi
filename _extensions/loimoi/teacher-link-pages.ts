@@ -78,7 +78,7 @@ ${sections.join("\n\n")}
 
   private links(collection: Collection): CollectionLinks {
     const settings = collection.settings;
-    const linked = settings.recipe.actions.filter((action): action is QuartoFileAction =>
+    const linked = settings.recipe.procedure.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.teacherLinkPagesLabel !== undefined
     );
     // The shelf as rendered by Quarto

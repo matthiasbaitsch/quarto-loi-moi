@@ -71,7 +71,7 @@ __output/exercises/c/
 └── …
 ```
 
-## The overall procedure
+## How loi-moi works
 
 How to make products in a collection from the source material
 
@@ -104,10 +104,10 @@ Remarks:
 - **Product** (`c/01-convergence-sequences/`): folder containing related `.qmd` files and supporting material
 - **Work files** (e.g. `…-exercises.zip`): supporting material students work with
 
-### Procedure
+### Making products
 
 - **Source kit**: the parts for one product, from the matching compartment of each of its building blocks; provides default values for name and titles
-- **Recipe** (`exercises.yml`): sequence of actions that make a product from its source kit
+- **Recipe** (`exercises.yml`): options and a procedure, the sequence of actions that make a product from its source kit
 - **Action**: performs one specific task
 - **Product sheet**: the values for one product (number, name, titles, …), from k, the source kit and the collection; used in recipes and parts as `${…}`
 - **Job**: a source kit and its product sheet: everything needed to make one product
@@ -256,20 +256,20 @@ options:
     values: [a, b, c]
     default: a
 
-actions:
-  - quarto-file:
-      name: "${base-name}-always"                  # for every value
-      process: [...]
+procedure:
+  - action: quarto-file
+    name: "${base-name}-always"                  # for every value
+    process: [...]
 
-  - quarto-file:
-      when: {variant: a}
-      name: "${base-name}-only-a"
-      process: [...]
+  - action: quarto-file
+    when: {variant: a}
+    name: "${base-name}-only-a"
+    process: [...]
 
-  - quarto-file:
-      when: {variant: b}
-      name: "${base-name}-only-b"
-      process: [...]
+  - action: quarto-file
+    when: {variant: b}
+    name: "${base-name}-only-b"
+    process: [...]
 ```
 
 Remarks:
@@ -350,50 +350,50 @@ options:
     values: [notebook, folder]
     default: notebook
 
-actions:
-  - quarto-file:
-      name: "${base-name}-${exercises}"
-      title: "${exercise-sheet} ${n}"
-      subtitle: "${full-title}"
-      process: [exercise-sheet]
-      teacher-link-pages-label: "${exercise-sheet}"
+procedure:
+  - action: quarto-file
+    name: "${base-name}-${exercises}"
+    title: "${exercise-sheet} ${n}"
+    subtitle: "${full-title}"
+    process: [exercise-sheet]
+    teacher-link-pages-label: "${exercise-sheet}"
 
-  - quarto-file:
-      name: "${base-name}-${exercises}-${solution}-${hash}"
-      title: "${solutions-to-exercise-sheet} ${n}"
-      subtitle: "${full-title}"
-      process: [exercise-solution, attach-src, show-markers]
-      teacher-link-pages-label: "${solution-label}"
+  - action: quarto-file
+    name: "${base-name}-${exercises}-${solution}-${hash}"
+    title: "${solutions-to-exercise-sheet} ${n}"
+    subtitle: "${full-title}"
+    process: [exercise-solution, attach-src, show-markers]
+    teacher-link-pages-label: "${solution-label}"
 
-  - quarto-file:                                 # what the teacher writes, scaffold and solution marked
-      name: "${base-name}-${exercises}-${preview}-${hash}"
-      title: "${exercise-sheet} ${n}"
-      subtitle: "${full-title}"
-      process: [attach-src, show-markers]
-      teacher-link-pages-label: "${preview-label}"
+  - action: quarto-file                          # what the teacher writes, scaffold and solution marked
+    name: "${base-name}-${exercises}-${preview}-${hash}"
+    title: "${exercise-sheet} ${n}"
+    subtitle: "${full-title}"
+    process: [attach-src, show-markers]
+    teacher-link-pages-label: "${preview-label}"
 
-  - quarto-file:                                 # single Jupyter notebook
-      when: {work-files: notebook}
-      name: "${base-name}-${exercises}"
-      title: "${exercise-sheet} ${n}"
-      process: [exercise-scaffold, replace-code]
-      format: ipynb
-      zip: true                                  # notebook deleted after zip
-      provides: work-files
+  - action: quarto-file                          # single Jupyter notebook
+    when: {work-files: notebook}
+    name: "${base-name}-${exercises}"
+    title: "${exercise-sheet} ${n}"
+    process: [exercise-scaffold, replace-code]
+    format: ipynb
+    zip: true                                    # notebook deleted after zip
+    provides: work-files
 
-  - quarto-file:                                 # folder, e.g. a project
-      when: {work-files: folder}
-      name: "${base-name}-${exercises}/${name}-${exercises}"
-      title: "${exercise-sheet} ${n}"
-      process: [exercise-scaffold, replace-code]
+  - action: quarto-file                          # folder, e.g. a project
+    when: {work-files: folder}
+    name: "${base-name}-${exercises}/${name}-${exercises}"
+    title: "${exercise-sheet} ${n}"
+    process: [exercise-scaffold, replace-code]
 
-  - archive:                                     # folder deleted after zip
-      when: {work-files: folder}
-      name: "${base-name}-${exercises}"
-      provides: work-files
-      add:
-        - /_templates/exercises/_quarto.yml
-        - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"
+  - action: archive                              # folder deleted after zip
+    when: {work-files: folder}
+    name: "${base-name}-${exercises}"
+    provides: work-files
+    add:
+      - /_templates/exercises/_quarto.yml
+      - /_templates/exercises/exercises.code-workspace: "${name}-${exercises}.code-workspace"
 ```
 
 ### Slides
@@ -401,11 +401,11 @@ actions:
 The predefined recipe `slides.yml`, one slide set per product; format and subtitle from the collection's Quarto configuration (e.g. `_metadata.yml`):
 
 ```yml
-actions:
-  - quarto-file:
-      name: "${base-name}"
-      title: "${full-title}"
-      teacher-link-pages-label: "${slides-label}"
+procedure:
+  - action: quarto-file
+    name: "${base-name}"
+    title: "${full-title}"
+    teacher-link-pages-label: "${slides-label}"
 ```
 
 E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`.
@@ -425,6 +425,7 @@ Keys of every action:
 
 | Key | Meaning | Default |
 |---|---|---|
+| `action` | which action: `quarto-file` or `archive` | required |
 | `name` | file written, relative to the product folder, without extension, with placeholders | required |
 | `when` | option values for which the action runs, e.g. `{work-files: folder}` | always |
 | `provides` | placeholder filled with the URL of the file, e.g. `work-files` | – |

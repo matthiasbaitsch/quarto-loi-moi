@@ -333,7 +333,7 @@ classDiagram
 
 Remarks:
 
-- `JobPlanner`: step 2 of the procedure in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each entry of `products`, without them one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`.
+- `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each entry of `products`, without them one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`.
 - `ProductSheetMaker`: the words in the collection's language and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the product's settings, otherwise from the kit), `full-title`, `title-slug`, `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`.
 - `ProductSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
 
@@ -347,7 +347,7 @@ classDiagram
   Action <|-- ArchiveAction
   Action ..> ProductFolder : writes into
   class Recipe {
-    actions: Action[]
+    procedure: Action[]
     read(name: string, folder: string, options: Record)$ Recipe
     run(job: Job, shelfFolder: string)
   }
