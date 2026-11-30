@@ -58,3 +58,26 @@ Result: `file-name` became `base-name` (the recipe adds its suffix), `nn-name` b
 ### Lesson
 
 For questions about configuration and naming, first describe the model: which things exist (product: number, titles, name, folder, files), where their values come from (building block, rule in `loimoi.yml`, product entry), what the user configures; then derive the implementation. Check the consequences (courses, layouts, stability of names) before recommending.
+
+## Wiring up the settings (2026-11-29)
+
+Result: `LearningMaterial`, `SettingsResolver` (`courseSettings()`, `collectionSettings(folder)`), `Configuration` (reads `_loimoi.yml` and `_collection.yml` against `config/configuration.yml`, a collection starts from its course, one getter per type), `Conventions` with static lookups, `ProductSheetMaker`, `replace-code` as an explicit step, value checks removed in favour of a later validation at the start (commit `468063f`). The code works the same, the snapshots are unchanged except the r-topics shelf; the resolver became readable only through the user's corrections.
+
+### What went wrong
+
+- **Too many words.** Long lists of issues where one point was needed, details raised as if important, questions the user could not follow ("what are you talking about").
+- **Too complicated first.** `layers` with a general `lookup`, `merge` with `takeFrom`, overloads with `!`, a JSON schema; the simple versions came from the user: fill a record from the defaults, then from the file; merge when reading a collection; the type in the method name instead of a cast.
+- **Acting before agreement.** Edits started while the user wanted to discuss, once leaving a half-edited file to roll back; extra changes bundled in that were not asked for.
+- **Checks spread through the code.** Custom error messages and checks in the resolver and the job planner (`link-format`, `blocks`, `_collection.yml`, the `try` in `jobs()`), instead of seeing that validating user input belongs in one place at the start and that later errors are programming errors.
+
+### What worked
+
+SPEC → DESIGN → code with the tests green after every step; the snapshot test showed each change of behaviour (the shelf of the r-topics slides). Naming the pattern (layered configuration) helped to settle the structure.
+
+### Lesson
+
+Start with the simplest version that follows the data (here: two configurations and defaults). One point per message, plain words, a short code example. Change nothing before agreement, and only what was agreed.
+
+### On AI and good software
+
+Asked how AI could replace people who care about good software: judging by this session, it does not. What made the code good came from the user: a feel for simplicity, names that state the intention, knowing what matters now and what does not, and pushing back until the structure was clear. Claude contributed speed with the mechanics: drafting, renaming across files, keeping tests and documents in sync, recalling patterns. On its own it produced code that works and looks thorough but is more complicated than needed; restraint and taste are where current models are weak, and they are the hard part. For now AI shifts the work from typing to judging, which only pays off if someone who cares does the judging; without that, the result is more code, not better code.

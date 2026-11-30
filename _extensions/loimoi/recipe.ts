@@ -3,7 +3,6 @@ import { ArchiveAction } from "./actions/archive-action.ts";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { ProductFolder } from "./product-folder.ts";
 import type { Job } from "./job-planner.ts";
-import { existsSync } from "jsr:@std/fs@1";
 import { join } from "jsr:@std/path@1";
 import { configFile, readYaml, Yaml } from "./utilities.ts";
 
@@ -20,20 +19,13 @@ export class Recipe {
   }
 
   // The recipe `name` for the collection in `folder`; only the actions whose `when` matches the options
-  static read(name: string, folder: string, options: Record<string, string>): Recipe {
-    const file = configFile(`recipes/${name}.yml`, folder);
-    if (!existsSync(file)) throw new Error(`Recipe not found: ${file}`);
-    const yaml = readYaml(file);
-    const chosen = choose((yaml.options ?? {}) as Record<string, Option>, options, file);
-    const matches = (entry: Yaml) =>
-      Object.entries((entry.when ?? {}) as Yaml).every(([option, value]) => chosen[option] === value);
-    const quartoFiles = ((yaml["quarto-files"] ?? []) as Yaml[]).filter(matches);
-    const archives = ((yaml.archives ?? []) as Yaml[]).filter(matches);
-    const actions = [
-      ...quartoFiles.map((entry) => new QuartoFileAction(entry)),
-      ...archives.map((entry) => new ArchiveAction(entry)),
-    ];
-    return new Recipe(actions);
+  static read(name: string, folder: string, given: Record<string, string>): Recipe {
+    const yaml = readYaml(configFile(`recipes/${name}.yml`, folder));
+    const options = { ...defaultOptions(yaml), ...given };
+    return new Recipe([
+      ...entries(yaml, "quarto-files", options).map((entry) => new QuartoFileAction(entry)),
+      ...entries(yaml, "archives", options).map((entry) => new ArchiveAction(entry)),
+    ]);
   }
 
   // In the folder of the product on the shelf; the values from `provides` are known before the first action runs
@@ -48,13 +40,16 @@ export class Recipe {
   }
 }
 
-// Given options checked against the declared ones, defaults for the others
-function choose(declared: Record<string, Option>, given: Record<string, string>, file: string) {
-  for (const [name, value] of Object.entries(given)) {
-    if (!(name in declared)) throw new Error(`Unknown option ${name} for recipe ${file}`);
-    if (!declared[name].values.includes(value)) throw new Error(`Unknown value ${value} of option ${name}`);
-  }
-  const chosen: Record<string, string> = {};
-  for (const [name, option] of Object.entries(declared)) chosen[name] = given[name] ?? option.default;
-  return chosen;
+// The entries of `key` whose `when` matches the options
+function entries(yaml: Yaml, key: string, options: Record<string, string>): Yaml[] {
+  const all = (yaml[key] ?? []) as Yaml[];
+  return all.filter((entry) =>
+    Object.entries((entry.when ?? {}) as Yaml).every(([option, value]) => options[option] === value)
+  );
+}
+
+// The declared default of each option
+function defaultOptions(yaml: Yaml): Record<string, string> {
+  const declared = (yaml.options ?? {}) as Record<string, Option>;
+  return Object.fromEntries(Object.entries(declared).map(([name, option]) => [name, option.default]));
 }

@@ -7,7 +7,7 @@
 - [ ] Mathe B, solutions: headings inside exercises now shown (old: only title and solution).
 - [ ] Mathe B: move from `examples/mathe-b` into the real `lernpfad/aufgaben`; commit loi-moi and the `loimoi` branches of the submodules.
 
-- [ ] Recipes as one list `actions` (entries `quarto-file:` or `archive:`), run in the order of the recipe, as in SPEC: `Recipe.read`, predefined recipes, recipes of the examples and courses.
+- [ ] Recipes as one list `actions` (entries `quarto-file:` or `archive:`), run in the order of the recipe, as in SPEC: `Recipe.read`, predefined recipes, recipes of the examples and courses. With it, simplify `Recipe.read` (one list instead of `entries` per kind).
 - [ ] Courses to the new names and settings files (code and examples done): `building-blocks` → `source-material`, `ingredient-folder` → `compartment`, `output` → `shelf`; `loimoi.yml` → `learning-material/_loimoi.yml` (`site`, `source-material`) and `_collection.yml` per collection; `about.yml` → `_about.yml` in the `bausteine`; `lang` in each collection's `_quarto.yml`, not in a shared metadata file. Also the course examples in `examples/` (untracked): they still have `product-naming` and `file-name`.
 - [ ] STYLEGUIDE: "ingredient" → "compartment".
 - [ ] SPEC "Quarto configuration": the example `_common.yml` sets `lang: en`, but values from `metadata-files` override the collection's `_quarto.yml`, so a collection in another language can't use it; `lang` belongs into each collection's `_quarto.yml`.
@@ -22,9 +22,10 @@
 - [ ] Several collections in one render.
 - [ ] Version check for copied recipes, if needed.
 - [ ] Vendor the imports into the extension, so no network is needed.
+- [ ] Speed up rendering with Julia.
 - [ ] Validate the project against SPEC at the very beginning of the pre-render (configuration files, keys, values, folders, recipes), instead of checks spread over the code; an error afterwards is a programming error. Needed once loi-moi is used by others.
 - [ ] Check for files kept identical on purpose (e.g. `src/` code across building blocks), error if they diverge; as in Informatik (`skripte/duplikate.txt`, pre-commit hook).
-- [ ] Jupyter notebook along with the slides, as in numPDE: from `folien/projekt/notebook.qmd` the scaffold (`<slug>-folien.zip`, filled in live in class) and the final state (`<slug>-folien-loesung-<hash>.zip`), linked on the slide "Material"; see ANALYSIS.
+- [ ] Supplements for the slides (notebook as in numPDE: scaffold filled in in class and final state; project as in Mathe B: the slides as a folder the students render) as recipes of their own: a collection runs several recipes (`recipes: [slides, slides-notebook]`), their actions joined into one list, `provides` known to all; a links page right after the header (`insert-links-page`, page 2 of the slides), its links set in `_collection.yml` (`recipe-options: links`, label → file; a link whose file still has a placeholder is left out). A first attempt within one recipe is on the branch `notebook-supplement` (notebook from the subfolder `notebook/`, steps `remove-solutions` and `remove-scaffolds`, `Action.makes(kit)`, `insert-downloads`). Open for the project: files from outside the source material (extension, `_brand`, `_bcd-setup.R`); `work-files` explicit instead of guessed from `exercise-scaffold`. See ANALYSIS.
 - [ ] Render the public examples on GitHub (workflow: pre-render, `quarto render`, tests) and publish them on GitHub Pages.
 
 ## Done

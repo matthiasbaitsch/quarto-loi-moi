@@ -26,29 +26,31 @@ render: render-python-flat render-julia-parts render-r-topics
 
 # Python from the virtual environment of the example
 render-python-flat: examples
-	uv run --project examples/python-flat quarto render examples/python-flat/learning-material/aufgaben
+	uv run --project examples/python-flat quarto render examples/python-flat/learning-material/aufgaben --execute-daemon 300
 
 render-julia-parts: examples
-	quarto render examples/julia-parts/learning-material/exercises
-	quarto render examples/julia-parts/learning-material/slides
+	-quarto call engine julia kill
+	quarto render examples/julia-parts/learning-material/exercises --execute-daemon 300
+	quarto render examples/julia-parts/learning-material/slides --execute-daemon 300
 
 render-r-topics: examples
-	quarto render examples/r-topics/learning-material/exercises
-	quarto render examples/r-topics/learning-material/theory-slides
-	quarto render examples/r-topics/learning-material/programming-slides
+	quarto render examples/r-topics/learning-material/exercises --execute-daemon 300
+	quarto render examples/r-topics/learning-material/theory-slides --execute-daemon 300
+	quarto render examples/r-topics/learning-material/programming-slides --execute-daemon 300
 
 # pyproject.toml and uv.lock are symlinks to numMat's; Jupyter is in its group `render`
 render-nummat: examples
-	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/aufgaben
-	quarto render examples/nummat/lernpfad/folien
+	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/aufgaben --execute-daemon 300
+	quarto render examples/nummat/lernpfad/folien --execute-daemon 300
 
 # Project.toml, Manifest.toml and _setup.jl are symlinks to numPDE's
 render-numpde: examples
-	quarto render examples/numpde/lernpfad/aufgaben
+	-quarto call engine julia kill
+	quarto render examples/numpde/lernpfad/aufgaben --execute-daemon 300
 
 # R packages from the R installation, as in Mathematik B
 render-mathe-b: examples
-	quarto render examples/mathe-b/lernpfad/aufgaben
+	quarto render examples/mathe-b/lernpfad/aufgaben --execute-daemon 300
 
 # Remove what loi-moi, Quarto and `make examples` produced in the examples
 clean:
