@@ -34,6 +34,7 @@ Git repository, public on GitHub: `matthiasbaitsch/quarto-loi-moi`.
 - Code style: simple; comments sparingly, only where the code doesn't say it (the user is learning TypeScript;
   explain new constructs in the review, not in the code); file names follow class names; no `continue`/`break`;
   no environment variables; attributes declared in the class, not as constructor parameters.
+- Courses and their examples (`examples/nummat`, `numpde`, `mathe-b`, git-ignored): Claude keeps each course's `lernpfad/` and its example's in sync, by hand. The user develops in loi-moi and then migrates into the course; when the course changes, the change goes back into the example. Before working on a course example, compare it with the course (`diff -r` without `c/`, `.quarto/`, `_freeze/`, `*.html`, `_extensions`) and bring over its changes; after changing an example, offer to migrate it into the course. Paths differ: `output-dir`, the pre-render path, `bibliography`/`csl`, `source-material` in `_loimoi.yml`.
 
 ## Collaboration
 
