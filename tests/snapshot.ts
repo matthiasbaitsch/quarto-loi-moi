@@ -1,3 +1,5 @@
+import { crypto } from "@std/crypto";
+import { encodeHex } from "@std/encoding/hex";
 import { existsSync, walkSync } from "@std/fs";
 import { join, relative } from "@std/path";
 import { unzipSync } from "fflate";
@@ -70,12 +72,25 @@ export function readFolder(folder: string): Record<string, string> {
   for (const entry of walkSync(folder, { includeDirs: false })) {
     const path = relative(folder, entry.path);
     if (path.endsWith(".zip")) {
-      for (const [name, content] of Object.entries(unzipSync(Deno.readFileSync(entry.path)))) {
-        if (!name.endsWith("/")) files[join(path, name)] = new TextDecoder().decode(content);
+      for (const [name, bytes] of Object.entries(unzipSync(Deno.readFileSync(entry.path)))) {
+        if (!name.endsWith("/")) files[join(path, name)] = content(bytes);
       }
     } else {
-      files[path] = Deno.readTextFileSync(entry.path);
+      files[path] = content(Deno.readFileSync(entry.path));
     }
   }
   return files;
+}
+
+const utf8 = new TextDecoder("utf-8", { fatal: true });
+
+// The text of a file; a large or binary file (e.g. an image) by its checksum, which keeps the expected files small
+function content(bytes: Uint8Array): string {
+  const checksum = `SHA-256 ${encodeHex(crypto.subtle.digestSync("SHA-256", new Uint8Array(bytes)))}\n`;
+  if (bytes.length > 100_000) return checksum;
+  try {
+    return utf8.decode(bytes);
+  } catch {
+    return checksum;
+  }
 }
