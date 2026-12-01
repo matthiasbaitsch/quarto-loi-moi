@@ -1,3 +1,4 @@
+import { existsSync } from "jsr:@std/fs@1";
 import { basename, join, relative } from "jsr:@std/path@1";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { Collection } from "./collection.ts";
@@ -7,7 +8,7 @@ import { replacePlaceholders } from "./utilities.ts";
 
 interface LinkedFile {
   label: string;
-  file: string; // rendered HTML file, absolute
+  file: string; // rendered file (HTML or PDF), absolute
 }
 
 interface ProductLinks {
@@ -88,16 +89,23 @@ ${sections.join("\n\n")}
     );
     // The shelf as rendered by Quarto
     const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
-    const extension = `.${settings.linkFormat}`;
     const productLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
       const files = linked.map((action) => ({
         label: replacePlaceholders(action.teacherLinkPagesLabel as string, sheet),
-        file: join(renderedFolder, sheet["folder-name"], action.file(sheet).replace(/\.qmd$/, extension)),
+        file: renderedFile(join(renderedFolder, sheet["folder-name"], action.file(sheet)), settings.linkFormat),
       }));
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
     });
     return { name: basename(collection.folder), site: settings.site, products: productLinks };
   }
+}
+
+// The file rendered from `qmdFile`: the one in `linkFormat`, the other format (`html`, `pdf`) if only that one was
+// rendered, before rendering the one in `linkFormat`
+function renderedFile(qmdFile: string, linkFormat: string): string {
+  const preferred = qmdFile.replace(/\.qmd$/, `.${linkFormat}`);
+  const other = qmdFile.replace(/\.qmd$/, linkFormat === "pdf" ? ".html" : ".pdf");
+  return !existsSync(preferred) && existsSync(other) ? other : preferred;
 }
 
 // `site` stands for the folder `__output/`

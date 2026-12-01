@@ -443,7 +443,7 @@ Remarks:
 
 - Written by `write-teacher-link-pages.ts`, not by the pre-render: a render makes only its own collection, an error in another collection does not stop it
 - Collections from `learningMaterial.collections()`, the products of each from `new JobPlanner(collection).jobs()`
-- Per product: the actions of the recipe with a `teacher-link-pages-label` (filled from the product sheet), the path from `file()` (`.qmd` becomes `.html`) in `c/${folder-name}/`
+- Per product: the actions of the recipe with a `teacher-link-pages-label` (filled from the product sheet), the path from `file()` in `c/${folder-name}/`, `.qmd` becomes the extension of `link-format`, or the other one (`.html`, `.pdf`) if only that file was rendered (e.g. numMat's course slides, one Typst, one Reveal.js)
 - A book: one link to `index.html` in the output folder, labelled with the word `notes-label`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 

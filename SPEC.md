@@ -568,7 +568,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); error |
 | `first-number` | number of the first product | collection | `1` |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
-| `link-format` | file type the link pages link to (`html`, `pdf`) | course, collection | `html` |
+| `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
 | `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
 | project type | `book`: course notes, the chapter list written | Quarto's configuration | `default` |
