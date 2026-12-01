@@ -1,0 +1,11 @@
+---
+title: Setting up the folder
+---
+
+## A folder for the course
+
+Download [calculus.zip](calculus.zip) and unpack it:
+
+- `exercises/`: for the exercise sheets
+- `slides/`: for the notebooks of the slides
+- `Project.toml`: the Julia environment

@@ -23,11 +23,12 @@ export function ancestors(folder: string): string[] {
   return parent === folder ? [folder] : [folder, ...ancestors(parent)];
 }
 
-// The files below `folder` meant for students: without names starting with `_` or `.` and without Quarto's
-// `…_files` folders
+// Paths not meant for students: names starting with `_` or `.`, Quarto's `…_files` folders
+export const notForStudents = /\/([_.][^/]*|[^/]*_files)$/;
+
+// The files below `folder` meant for students
 export function studentFiles(folder: string): string[] {
-  const excluded = /\/([_.][^/]*|[^/]*_files)$/;
-  return [...walkSync(folder, { includeDirs: false, skip: [excluded] })].map((entry) => entry.path);
+  return [...walkSync(folder, { includeDirs: false, skip: [notForStudents] })].map((entry) => entry.path);
 }
 
 // `${key}` replaced by its value; unknown keys stay unchanged

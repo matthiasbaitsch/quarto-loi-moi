@@ -1,6 +1,7 @@
 COURSES = examples/nummat examples/numpde examples/mathe-b
 EXAMPLES = examples/python-flat examples/julia-parts examples/r-topics $(COURSES)
-COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-parts/learning-material/exercises \
+COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-parts/learning-material/course \
+	examples/julia-parts/learning-material/exercises \
 	examples/julia-parts/learning-material/notes examples/julia-parts/learning-material/slides examples/r-topics/learning-material/exercises \
 	examples/r-topics/learning-material/theory-slides examples/r-topics/learning-material/programming-slides \
 	examples/nummat/lernpfad/aufgaben \
@@ -32,6 +33,7 @@ render-python-flat: examples
 
 render-julia-parts: examples
 	-quarto call engine julia kill
+	quarto render examples/julia-parts/learning-material/course
 	quarto render examples/julia-parts/learning-material/exercises --execute-daemon 300
 	quarto render examples/julia-parts/learning-material/notes
 	quarto render examples/julia-parts/learning-material/slides --execute-daemon 300

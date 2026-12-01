@@ -1,9 +1,9 @@
-import { ensureDirSync, existsSync } from "jsr:@std/fs@1";
+import { ensureDirSync, existsSync, walkSync } from "jsr:@std/fs@1";
 import { dirname, relative } from "jsr:@std/path@1";
 import { ProductFolder } from "../product-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { QmdDocument } from "../qmd-document.ts";
-import { replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
+import { notForStudents, replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
 import { ProductSheet } from "../product-sheet-maker.ts";
 import { DocumentAction } from "./document-action.ts";
 
@@ -39,7 +39,7 @@ export class QuartoFileAction extends DocumentAction {
 
 // The folders of the compartments next to the written file. Folders with a special meaning, neither of them into
 // work files: `src/` holds the code of the solution, copied; `zip/<name>/` is an extra download, becomes
-// `<name>.zip`. All other folders copied.
+// `<name>.zip`, with its empty folders. All other folders copied.
 function copyFolders(kit: SourceKit, folder: ProductFolder, workFiles: boolean): void {
   const zips: Record<string, Record<string, Uint8Array>> = {};
   for (const [path, source] of folderFiles(kit)) {
@@ -52,6 +52,11 @@ function copyFolders(kit: SourceKit, folder: ProductFolder, workFiles: boolean):
     } else if (!workFiles) {
       folder.copy(source, path);
     }
+  }
+  for (const path of emptyZipFolders(kit)) {
+    const name = path.split("/")[0];
+    zips[name] ??= {};
+    zips[name][path] = new Uint8Array();
   }
   if (!workFiles) {
     for (const [name, files] of Object.entries(zips)) folder.zip(files, `${name}.zip`);
@@ -79,5 +84,17 @@ function folderFiles(kit: SourceKit): [string, string][] {
     const root = compartment.absolutePath();
     const paths = studentFiles(root).map((source): [string, string] => [relative(root, source), source]);
     return paths.filter(([path]) => dirname(path) !== ".");
+  });
+}
+
+// The folders in `zip/` of the compartments with nothing for students in them (e.g. only a `.gitkeep`), relative to
+// `zip/` and ending with `/`, so they stay in the zip as empty folders
+function emptyZipFolders(kit: SourceKit): string[] {
+  return kit.compartments.flatMap((compartment) => {
+    const root = compartment.absolutePath("zip");
+    if (!existsSync(root)) return [];
+    const folders = [...walkSync(root, { includeFiles: false, skip: [notForStudents] })].map((entry) => entry.path);
+    const empty = folders.filter((path) => [...walkSync(path, { skip: [notForStudents] })].length === 1);
+    return empty.filter((path) => path !== root).map((path) => `${relative(root, path)}/`);
   });
 }

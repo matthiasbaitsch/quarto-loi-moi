@@ -23,7 +23,7 @@ interface Snapshot {
 // Example → its learning material and collections; the courses are git-ignored, with their source material outside
 // the repository
 export const snapshots: Record<string, Snapshot> = {
-  "julia-parts": { learningMaterial: "learning-material", collections: ["exercises", "notes", "slides"] },
+  "julia-parts": { learningMaterial: "learning-material", collections: ["course", "exercises", "notes", "slides"] },
   "python-flat": { learningMaterial: "learning-material", collections: ["aufgaben"] },
   "r-topics": { learningMaterial: "learning-material", collections: ["exercises", "theory-slides", "programming-slides"] },
   "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
@@ -72,8 +72,9 @@ export function readFolder(folder: string): Record<string, string> {
   for (const entry of walkSync(folder, { includeDirs: false })) {
     const path = relative(folder, entry.path);
     if (path.endsWith(".zip")) {
+      // An empty folder as an empty file
       for (const [name, bytes] of Object.entries(unzipSync(Deno.readFileSync(entry.path)))) {
-        if (!name.endsWith("/")) files[join(path, name)] = content(bytes);
+        files[join(path, name.replace(/\/$/, ""))] = content(bytes);
       }
     } else {
       files[path] = content(Deno.readFileSync(entry.path));
