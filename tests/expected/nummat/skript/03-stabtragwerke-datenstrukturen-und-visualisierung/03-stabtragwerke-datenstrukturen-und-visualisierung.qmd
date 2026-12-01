@@ -1,0 +1,3 @@
+# Datenstrukturen und Visualisierung {#sec-datenstrukturen}
+
+**TODO:** Beschreibung eines Stabtragwerks mit Matrizen (Knoten, Stäbe, Kräfte, Auflager), Anordnung der Freiheitsgrade, graphische Darstellung

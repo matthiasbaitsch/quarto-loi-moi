@@ -1,0 +1,20 @@
+book:
+  chapters:
+    - index.qmd
+    - part: Stabtragwerke
+      chapters:
+        - c/01-stabtragwerke-modellierung/01-stabtragwerke-modellierung.qmd
+        - c/02-stabtragwerke-stabendkraefte/02-stabtragwerke-stabendkraefte.qmd
+        - >-
+          c/03-stabtragwerke-datenstrukturen-und-visualisierung/03-stabtragwerke-datenstrukturen-und-visualisierung.qmd
+        - c/04-stabtragwerke-berechnung/04-stabtragwerke-berechnung.qmd
+        - c/05-stabtragwerke-postprocessing/05-stabtragwerke-postprocessing.qmd
+    - part: Anfangswertprobleme
+      chapters:
+        - >-
+          c/06-anfangswertprobleme-einfuehrung/06-anfangswertprobleme-einfuehrung.qmd
+        - >-
+          c/07-anfangswertprobleme-loesung-fuer-eine-unbekannte-funktion/07-anfangswertprobleme-loesung-fuer-eine-unbekannte-funktion.qmd
+        - >-
+          c/08-anfangswertprobleme-loesung-fuer-mehrere-unbekannte-funktionen/08-anfangswertprobleme-loesung-fuer-mehrere-unbekannte-funktionen.qmd
+    - literatur.qmd

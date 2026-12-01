@@ -27,7 +27,7 @@ export const snapshots: Record<string, Snapshot> = {
   "python-flat": { learningMaterial: "learning-material", collections: ["aufgaben"] },
   "r-topics": { learningMaterial: "learning-material", collections: ["exercises", "theory-slides", "programming-slides"] },
   "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
-  "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "skript"] },
+  "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "skript", "veranstaltung"] },
   "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
 };
 
