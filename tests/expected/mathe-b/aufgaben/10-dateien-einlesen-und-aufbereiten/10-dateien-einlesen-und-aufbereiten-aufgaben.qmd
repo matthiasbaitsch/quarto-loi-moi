@@ -3,9 +3,9 @@ title: Aufgabenblatt 10
 subtitle: Dateien einlesen und aufbereiten
 ---
 
-## RStudio-Projekt
+## Positron-Projekt
 
-Laden Sie das RStudio-Projekt [10-dateien-einlesen-und-aufbereiten-aufgaben.zip](10-dateien-einlesen-und-aufbereiten-aufgaben.zip) herunter und entpacken Sie die Datei.
+Laden Sie das Positron-Projekt [10-dateien-einlesen-und-aufbereiten-aufgaben.zip](10-dateien-einlesen-und-aufbereiten-aufgaben.zip) herunter und entpacken Sie die Datei. Bearbeiten Sie die Aufgaben in `dateien-einlesen-und-aufbereiten-aufgaben.qmd`.
 
 ```{r}
 #| label: setup
@@ -20,7 +20,7 @@ library(tidyverse)
 
 ### Einlesen und Aufbereiten der Daten
 
-Lesen Sie die Datei aus `"daten/6342800.day` ein und bereiten Sie die Daten so auf, dass Sie einen Dataframe mit den folgenden Variablen erhalten:
+Lesen Sie die Datei `daten/6342800.day` ein und bereiten Sie die Daten so auf, dass Sie einen Dataframe mit den folgenden Variablen erhalten:
 
 - `Datum`: Datum als Date-Objekt
 - `Jahr`: Jahr der Messung
@@ -32,7 +32,7 @@ Lesen Sie die Datei aus `"daten/6342800.day` ein und bereiten Sie die Daten so a
 Erstellen Sie folgende Plots:
 
 1. Streuplot der Abflüsse über die Zeit
-1. Einen Boxplot der Abflüsse für jedes Jahr
+1. Boxplot der Abflüsse für jedes Jahr
 
 ### Linearer Trend
 
@@ -76,11 +76,11 @@ Stellen Sie die Mittelwerte sowie das obere und untere Quartil jedes Monats dar.
 
 ### Einlesen und Aufbereiten der Daten
 
-Lesen Sie die Datei `daten/BefragungMVP2017_0.xlsx`ein und bereiten Sie die Daten auf. Hinweise zur Kodierung finden Sie in `daten/BefragungMVP2017_0_kodierung.xlsx`. Der resultierende Datensatz sollte folgende Merkmale beinhalten:
+Lesen Sie die Datei `daten/BefragungMVP2017_0.xlsx` ein und bereiten Sie die Daten auf. Hinweise zur Kodierung finden Sie in `daten/BefragungMVP2017_0_kodierung.xlsx`. Der resultierende Datensatz sollte folgende Merkmale beinhalten:
 
-- `zeit`: Wegezeit bis zur Hochschule
+- `zeit`: Fahrzeit bis zur Hochschule
 
-- `im_ruhrgebiet`: Logischer Wert ob der Wohnort im Ruhrgebiet liegt oder nicht
+- `im_ruhrgebiet`: Logischer Wert, ob der Wohnort im Ruhrgebiet liegt oder nicht
 
 - `geschlecht`: Buchstabe `m` oder `w`
 
@@ -96,18 +96,27 @@ Lesen Sie die Datei `daten/BefragungMVP2017_0.xlsx`ein und bereiten Sie die Date
 
 - Zeigen Sie für jeden Fachbereich in einem Balkendiagramm die gewählten Verkehrsmittel.
 
-- Stellen Sie die fünf häufigsten Orte und ihre Anzahl in einem Balkendiagramm dar. Erstellen Sie für alle anderen Orte ebenfalls den Balken "Andere".
-
-Erstellen Sie zusätzlich Boxplots zu folgenden Zusammenhängen:
-
-- Fahrzeiten und Ort
-- Fahrzeiten und Verkehrsmittel
+- Stellen Sie die fünf häufigsten Orte und ihre Anzahl in einem Balkendiagramm dar. Erstellen Sie für alle anderen Orte zusätzlich einen Balken "Andere".
 
 ### Wegstrecke und Fahrzeit
 
-Stellen Sie mit Verwendung der Orte Essen, Dortmund, Herne, Wuppertal, Gelsenkirchen und Mülheim dar, ob ein Zusammenhang zwischen Strecke und Fahrzeit erkennbar ist.
+Stellen Sie mit Verwendung der Orte Essen, Dortmund, Herne, Wuppertal, Gelsenkirchen und Mülheim dar, ob ein Zusammenhang zwischen Strecke und Fahrzeit erkennbar ist. Verwenden Sie dazu die folgenden Entfernungen zur Hochschule:
 
-### Reisezeit und Verkehrsmittel
+Ort           | Entfernung (km)
+--------------|----------------
+Essen         | 17.8
+Dortmund      | 15.4
+Herne         | 10.7
+Wuppertal     | 21.4
+Gelsenkirchen | 14.1
+Mülheim       | 27.2
 
-Erstellen Sie für jedes Verkehrsmittel einen Boxplot für die Reisezeit und deuten Sie kurz das Ergebnis.
+### Fahrzeit nach Ort und Verkehrsmittel
+
+Erstellen Sie Boxplots der Fahrzeit
+
+- für die Orte aus dem Balkendiagramm (fünf häufigste Orte und "Andere") und
+- für die Verkehrsmittel.
+
+Deuten Sie kurz das Ergebnis.
 :::

@@ -5,15 +5,174 @@ title: 'Anfangswertprobleme: Lösung für eine unbekannte Funktion'
 # Eine Funktion gesucht: Anfangswertprobleme
 
 ```{=typst}
-#notiz("notizen/NM A 1 Anfangswertprobleme.pdf", 1)
-#notiz("notizen/NM A 1 Anfangswertprobleme.pdf", 2)
-#notiz("notizen/NM A 1 Anfangswertprobleme.pdf", 3)
+#notiz("notizen/02 - Lösung für eine unbekannte Funktion.pdf", 2)
+#notiz("notizen/02 - Lösung für eine unbekannte Funktion.pdf", 3)
 ```
 
 # Schritt für Schritt: Numerische Lösungsverfahren
 
+## Grundidee der numerischen Lösung
+
+:::: {.columns}
+::: {.column width="50%"}
+![](bilder/numerische-loesung.svg)
+:::
+::: {.column width="50%"}
+Gegeben
+
+- Funktion $F$ der Differentialgleichung
+- Bereich $I = [x_0, x_\mathrm{e}]$
+- Schrittweite $h$
+- Anfangswert $y_0$
+
+Gesucht
+
+- Näherungen $y_i \approx y(x_i)$ an den Stellen $x_i = x_0 + i \cdot h$ für $i = 1, \dots, N$ mit $N = (x_\mathrm{e} - x_0) / h$
+:::
+::::
+
 ```{=typst}
-#notiz("notizen/NM A 1 Anfangswertprobleme.pdf", 4)
-#notiz("notizen/NM A 1 Anfangswertprobleme.pdf", 5)
-#notiz("notizen/NM A 1 Anfangswertprobleme.pdf", 6)
+#notiz("notizen/02 - Lösung für eine unbekannte Funktion.pdf", 4)
 ```
+
+## Katherine Johnson und das Euler-Verfahren
+
+[]{.up10}
+
+:::: {.columns}
+::: {.column width="28%"}
+[![](bilder/hidden-figures-euler.jpg)](https://youtu.be/v-pbGAts_Fg)
+:::
+::: {.column width="72%"}
+Szene aus dem Film "Hidden Figures" (2016, englisch)
+:::
+::::
+
+[]{.up20}
+
+:::: {.columns}
+::: {.column width="28%"}
+[![](bilder/katherine-johnson-medal-of-freedom.jpg)](https://youtu.be/rIWJFNAN4XI)
+:::
+::: {.column width="72%"}
+Presidential Medal of Freedom (2015, englisch)
+:::
+::::
+
+[]{.up20}
+
+:::: {.columns}
+::: {.column width="28%"}
+[![](bilder/katherine-johnson-euler-ucla.jpg)](https://youtu.be/gdxYsVniOYo)
+:::
+::: {.column width="72%"}
+Erklärvideo (UCLA, englisch)
+:::
+::::
+
+## Explizites Euler-Verfahren
+
+[]{.down30}
+
+:::: {.columns}
+::: {.column width="40%"}
+![](bilder/euler-vorschrift.svg){width="100%"}
+:::
+::: {.column width="60%"}
+[]{.down40}
+[]{.down40}
+
+$$
+\begin{aligned}
+  k &= F(x_i, y_i) \\
+  y_{i+1} &= y_i + h \cdot k
+\end{aligned}
+$$
+:::
+::::
+
+- Eine Auswertung von $F$: einstufiges Verfahren
+
+## Euler-Verfahren als numerische Integration
+
+:::: {.columns}
+::: {.column width="45%"}
+[]{.down20}
+
+Aus der Integralrechnung
+
+$$
+  y(x_{i+1}) = y(x_i) + \int_{x_i}^{x_{i+1}} y'(x) \, \mathrm{d}x
+$$
+
+Euler-Verfahren
+
+$$
+  y_{i+1} = y_i + h \cdot \underbrace{F(x_i, y_i)}_{y'(x_i)}
+$$
+:::
+::: {.column width="55%"}
+![](bilder/euler-integration.svg)
+:::
+::::
+
+- Zuwachs $h \cdot F(x_i, y_i)$ approximiert das Integral, aber recht grob
+
+## Halbschrittverfahren: Idee
+
+![](bilder/halbschritt-integration.svg){width="75%"}
+
+- Wert von $y'$ in der Mitte des Intervalls approximiert die Fläche viel besser
+
+- $y(x_{i+0.5})$ ist unbekannt: Näherung mit einem halben Euler-Schritt
+
+## Halbschrittverfahren
+
+[]{.down30}
+
+:::: {.columns}
+::: {.column width="40%"}
+![](bilder/halbschritt-vorschrift.svg){width="100%"}
+:::
+::: {.column width="60%"}
+
+[]{.down50}
+
+$$
+\begin{aligned}
+  k_1 &= F(x_i, y_i) \\
+  k_2 &= F(x_i + 0.5 \cdot h, y_i + 0.5 \cdot h \cdot k_1) \\
+  y_{i+1} &= y_i + h \cdot k_2
+\end{aligned}
+$$
+:::
+::::
+
+- Zwei Auswertungen von $F$: zweistufiges Verfahren
+
+## Runge-Kutta-Verfahren vierter Ordnung
+
+:::: {.columns}
+::: {.column width="40%"}
+![](bilder/runge-kutta-vorschrift.svg){width="100%"}
+:::
+::: {.column width="60%"}
+[]{.down40}
+
+$$
+\begin{aligned}
+  k_1 &= F(x_i, y_i) \\
+  k_2 &= F(x_i + 0.5 \cdot h, y_i + 0.5 \cdot h \cdot k_1) \\
+  k_3 &= F(x_i + 0.5 \cdot h, y_i + 0.5 \cdot h \cdot k_2) \\
+  k_4 &= F(x_i + h, y_i + h \cdot k_3) \\
+  y_{i+1} &= y_i + \frac{h}{6} (k_1 + 2 k_2 + 2 k_3 + k_4)
+\end{aligned}
+$$
+:::
+::::
+
+- Guter Kompromiss aus Genauigkeit und Aufwand
+
+- In der Praxis meist mit automatischer Schrittweitensteuerung
+
+- Vierte Ordnung: bei halber Schrittweite Fehler etwa 16-mal kleiner (Euler: halb so groß)

@@ -1,0 +1,186 @@
+---
+title: Aufgabenblatt 7
+subtitle: 'Anfangswertprobleme: Lösung für eine unbekannte Funktion'
+---
+
+## Teil 1: Mathematische Grundlagen
+
+::: {#exr-richtungsfeld}
+## Differentialgleichung und Richtungsfeld
+
+Gegeben ist die Differentialgleichung
+$$
+  y'(x) = (x - y(x))^2.
+$$
+Geben Sie die Funktion $F : \R^2 \to \R$ der Differentialgleichung an und skizzieren Sie das Richtungsfeld für $0 \leq x, y \leq 1$.
+:::
+
+::: {#exr-ein-schritt}
+## Ein Schritt mit drei Verfahren
+
+Berechnen Sie für das Anfangswertproblem
+$$
+  y'(x) = x - y(x) \quad \text{mit} \quad y(0) = 1
+$$
+und die Schrittweite $h = 0.2$ jeweils einen Schritt mit dem Euler-Verfahren, dem Halbschrittverfahren und dem Runge-Kutta-Verfahren vierter Ordnung.
+
+Vergleichen Sie die Ergebnisse mit der exakten Lösung
+$$
+  y(x) = 2e^{-x} + x - 1.
+$$
+:::
+
+{{< pagebreak >}}
+
+## Teil 2: Umsetzung in Python
+
+Laden Sie das [Notebook](07-anfangswertprobleme-loesung-fuer-eine-unbekannte-funktion-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+
+Entwickeln Sie den Code zunächst im Notebook. Sobald eine Funktion funktioniert, verschieben Sie sie in eine Datei im Ordner `src`, zum Beispiel `src/odesolve.py`, und importieren sie von dort. Mit `%load_ext autoreload` und `%autoreload 2` werden Änderungen in der Datei übernommen, ohne dass Sie den Kernel neu starten müssen.
+
+```{python}
+#| label: setup
+#| include: false
+%load_ext autoreload
+%autoreload 2
+
+import numpy as np
+import matplotlib.pyplot as plt
+from src.odesolve import *
+```
+
+::: {#exr-euler}
+## Euler-Verfahren
+
+Wir programmieren das Euler-Verfahren in drei Schritten und testen es mit dem Anfangswertproblem
+$$
+  y'(x) = x - y(x) \quad \text{mit} \quad y(0) = 1
+$$
+und der Schrittweite $h = 0.2$ aus der Aufgabe "Ein Schritt mit drei Verfahren". Den ersten Schritt kennen Sie dort von Hand.
+
+### Vier Schritte ausgeschrieben
+
+Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen tragen Sie in das Array `y` ein, in dem der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y[1] = y[0] + h * F(x[0], y[0])`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand.
+
+### Schleife
+
+Berechnen Sie die Näherungen jetzt für $0 \leq x \leq 2$ in einer Schleife. Bestimmen Sie dazu zuerst die Anzahl der Schritte $N$ und legen Sie die Arrays `x` und `y` an. Prüfen Sie, dass die ersten Näherungen mit denen aus dem vorigen Teil übereinstimmen.
+
+### Funktion
+
+Schreiben Sie eine Funktion
+
+```{.python}
+euler(F, I, h, y0)
+```
+
+Parameter sind die Funktion der Differentialgleichung $F$, das Lösungsintervall $I = [x_0, x_e]$, die Schrittweite $h$ und der Anfangswert $y_0$. Die Funktion gibt zwei Arrays zurück, die die Werte $x_0, x_1, \dots, x_N$ sowie $y_0, y_1, \dots, y_N$ enthalten. Lösen Sie damit das Anfangswertproblem aus dem vorigen Teil und prüfen Sie, dass Sie dieselben Näherungen erhalten.
+
+Wenn die Funktion funktioniert, verschieben Sie sie in die Datei `src/odesolve.py`.
+
+::: {.callout-tip title="Tipps für Python"}
+- Die Anzahl der Schritte ist $N = (x_e - x_0) / h$, gerundet mit `round`. Die Stellen erhalten Sie mit `x0 + h * np.arange(N + 1)`.
+- Legen Sie für die Näherungen ein Array `y = np.zeros(N + 1)` an und berechnen Sie in einer Schleife `y[i + 1]` aus `y[i]`.
+- Eine Funktion übergeben Sie wie jeden anderen Wert, zum Beispiel `F` nach `def F(x, y): ...`.
+:::
+:::
+
+::: {#exr-halbschritt}
+## Halbschrittverfahren
+
+Schreiben Sie nach dem Vorbild von `euler` eine Funktion
+
+```{.python}
+halbschritt(F, I, h, y0)
+```
+
+für das Halbschrittverfahren, mit denselben Parametern und Rückgabewerten. Berechnen Sie damit einen Schritt für das Anfangswertproblem aus der Aufgabe "Ein Schritt mit drei Verfahren" und vergleichen Sie mit Ihrer Rechnung von Hand. Verschieben Sie die Funktion anschließend in die Datei `src/odesolve.py`.
+:::
+
+::: {#exr-runge-kutta}
+## Runge-Kutta-Verfahren
+
+Schreiben Sie ebenso eine Funktion
+
+```{.python}
+rungekutta(F, I, h, y0)
+```
+
+für das Runge-Kutta-Verfahren vierter Ordnung. Berechnen Sie damit einen Schritt für das Anfangswertproblem aus der Aufgabe "Ein Schritt mit drei Verfahren" und vergleichen Sie mit Ihrer Rechnung von Hand. Verschieben Sie die Funktion anschließend in die Datei `src/odesolve.py`.
+:::
+
+::: {#exr-vergleich}
+## Vergleich der Verfahren
+
+Lösen Sie mit allen drei Funktionen näherungsweise das Anfangswertproblem
+$$
+  y'(x) = \sin(2 \pi x) + y(x) \quad \text{mit} \quad y(0) = 0
+$$
+für $0 \leq x \leq 2$ und $h = 0.2$. Vergleichen Sie die Näherungen mit der exakten Lösung
+$$
+  y(x) = \frac{2 \pi  e^x-\sin (2 \pi  x)-2 \pi  \cos (2 \pi  x)}{1+4 \pi ^2}.
+$$
+Stellen Sie dazu die Näherungen und die exakte Lösung in einem Plot dar und bestimmen Sie jeweils den Fehler bei $x = 2$.
+:::
+
+::: {#exr-auskuehlen-gebaeude}
+## Auskühlen eines Einfamilienhauses
+
+Wir rechnen das Auskühlen des Altbaus und des Neubaus aus der Aufgabe "Auskühlen eines Einfamilienhauses" im Aufgabenblatt zur Einführung numerisch nach. Die Raumtemperatur $\theta(t)$ erfüllt das Anfangswertproblem
+$$
+  \theta'(t) = -\frac{1}{\tau} \, \bigl(\theta(t) - \theta_\mathrm{U}\bigr)
+  \quad\text{mit}\quad
+  \theta(0) = \theta_0
+$$
+mit $\theta_0 = \SI{20}{\degreeCelsius}$, $\theta_\mathrm{U} = \SI{-5}{\degreeCelsius}$ und den Zeitkonstanten $\tau = \SI{23.0}{\hour}$ für den Altbau und $\tau = \SI{145.8}{\hour}$ für den Neubau. Die Zeit $t$ rechnen wir in Stunden.
+
+Lösen Sie das Anfangswertproblem für beide Häuser mit dem Runge-Kutta-Verfahren für $0 \leq t \leq \SI{72}{\hour}$ und die Schrittweite $\SI{0.1}{\hour}$. Stellen Sie die Näherungen zusammen mit der exakten Lösung
+$$
+  \theta(t) = \theta_\mathrm{U} + (\theta_0 - \theta_\mathrm{U}) \, e^{-t/\tau}
+$$
+in einem Plot dar. Bestimmen Sie aus den Näherungen, nach welcher Zeit die Raumtemperatur auf $\SI{15}{\degreeCelsius}$ gesunken ist, und vergleichen Sie mit Ihren Ergebnissen aus dem Aufgabenblatt zur Einführung.
+
+::: {.callout-tip title="Tipps für Python"}
+- Die Zeitkonstante verwenden Sie direkt in der Funktion, zum Beispiel `def F_alt(t, theta): return -(theta - theta_U) / tau_alt`.
+- `theta < 15` liefert ein Array mit den Werten `True` und `False`, `np.argmax(theta < 15)` den Index des ersten Werts `True`.
+:::
+:::
+
+::: {#exr-rueckhaltebecken}
+## Regenrückhaltebecken
+
+Das Regenwasser eines Neubaugebiets mit $\SI{2}{\mathrm{ha}}$ versiegelter Fläche wird in ein Regenrückhaltebecken mit der Grundfläche $A = \SI{250}{\metre\squared}$ und der nutzbaren Höhe $\SI{2}{\metre}$ geleitet. Von dem Regen, der auf die Fläche fällt, gelangen 90 % ins Becken (Abflussbeiwert 0.9). Wie viel Regen fällt, gibt die Regenspende $r$ in $\si{\mathrm{l}/(\mathrm{s} \cdot \mathrm{ha})}$ an. Die Drossel am Auslass ist so eingestellt, dass bei vollem Becken $\SI{20}{\mathrm{l}\per\second}$ abfließen, das sind $\SI{10}{\mathrm{l}/(\mathrm{s} \cdot \mathrm{ha})}$.
+
+Die Füllhöhe $h(t)$ des zu Beginn leeren Beckens erfüllt das Anfangswertproblem
+$$
+  h'(t) = \frac{1}{A}\left(Q_\mathrm{zu}(t) - \beta \sqrt{h(t)}\right)
+  \quad\text{mit}\quad
+  h(0) = 0
+$$
+aus dem Skript. Wir rechnen in Metern und Sekunden.
+
+### Starkregen von 15 Minuten
+
+Ein Starkregen mit der Regenspende $r = \SI{200}{\mathrm{l}/(\mathrm{s} \cdot \mathrm{ha})}$ dauert 15 Minuten. Bestimmen Sie den Zufluss $Q_\mathrm{zu}$ und den Beiwert $\beta$. Lösen Sie das Anfangswertproblem mit dem Runge-Kutta-Verfahren für die ersten 24 Stunden mit der Schrittweite $\SI{10}{\second}$. Stellen Sie die Füllhöhe sowie Zu- und Abfluss über der Zeit dar. Wie hoch steigt das Wasser im Becken, und wie groß ist der größte Abfluss?
+
+### Maßgebende Regendauer
+
+Längere Regen haben eine kleinere Regenspende. Für die Dauer von 60, 120 und 240 Minuten sind typische Werte $r = 80$, 46 und $\SI{28}{\mathrm{l}/(\mathrm{s} \cdot \mathrm{ha})}$. Bestimmen Sie für diese Regen und für den Starkregen von 15 Minuten die größte Füllhöhe. Läuft das Becken über? Welcher Regen ist für die Bemessung des Beckens maßgebend?
+
+::: {.callout-tip title="Tipps für Python"}
+- Umrechnung: $\SI{1}{\mathrm{l}} = \SI{0.001}{\metre\cubed}$ und $\SI{1}{\mathrm{ha}} = \SI{10000}{\metre\squared}$.
+- Den Zufluss programmieren Sie als Funktion von $t$ mit `if`.
+- Wenn sich das Becken leert, kann $h$ durch Rundungsfehler leicht negativ werden, und die Wurzel ist nicht definiert. Verwenden Sie deshalb `np.sqrt(max(h, 0))`.
+- Verwechseln Sie die Füllhöhe $h$ nicht mit der Schrittweite, dem dritten Parameter von `rungekutta`.
+:::
+:::
+
+::: {#exr-richtungsfeld-programmieren}
+## Richtungsfeld programmieren (freiwillig)
+
+Erstellen Sie eine Funktion `plot_slope_field(F, xrange, yrange, delta)`, um das Richtungsfeld einer Differentialgleichung darzustellen, zum Beispiel so:
+
+![](bilder/richtungsfeld.svg){width="60%"}
+
+Testen Sie die Funktion mit der Differentialgleichung aus der Aufgabe zum Richtungsfeld im ersten Teil.
+:::

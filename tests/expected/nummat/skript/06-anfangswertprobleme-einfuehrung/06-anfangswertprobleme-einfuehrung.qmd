@@ -60,7 +60,9 @@ mit der Zeitkonstanten $\tau = C / H$. Eine große Wärmekapazität und ein klei
 
 #### Anwendung auf Gebäude
 
-Für ein Gebäude ist $\theta(t)$ die Raumtemperatur und $\theta_\mathrm{U}$ die Außentemperatur. Die Kenngrößen $C$ und $H$ werden bei der energetischen Bewertung von Gebäuden nach DIN/TS 18599-2 ohnehin bestimmt [@DIN185992202510, Abschnitte 5.5.2 und 6.7]. Eine Gebäudezone ist dort ein Teil des Gebäudes mit einheitlicher Nutzung, der mit einer einheitlichen Temperatur gerechnet wird. Bei Wohngebäuden ist das meist das ganze Gebäude, Nichtwohngebäude werden in mehrere Zonen aufgeteilt (zum Beispiel Büros, Flure und Serverraum). Eine Gebäudezone entspricht damit genau dem Körper mit einheitlicher Temperatur, den wir oben betrachtet haben. Die Norm bezeichnet $C = C_\mathrm{wirk}$ als wirksame Wärmekapazität der Gebäudezone. Sie kann pauschal aus der Nettogrundfläche $A_\mathrm{NGF}$ ermittelt werden, mit $C_\mathrm{wirk} = \SI{50}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ für leichte, $\SI{90}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ für mittelschwere und $\SI{130}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ für schwere Bauweise. ![Prinzipskizze zum Auskühlen eines Gebäudes: Die Speichermasse gibt Wärme durch Transmission über die Gebäudehülle und durch Lüftung an die Umgebung ab](bilder/prinzip-auskuehlen.svg){#fig-prinzip-auskuehlen width="60%"}
+Für ein Gebäude ist $\theta(t)$ die Raumtemperatur und $\theta_\mathrm{U}$ die Außentemperatur. Die Kenngrößen $C$ und $H$ werden bei der energetischen Bewertung von Gebäuden nach DIN/TS 18599-2 ohnehin bestimmt [@DIN185992202510, Abschnitte 5.5.2 und 6.7]. Eine Gebäudezone ist dort ein Teil des Gebäudes mit einheitlicher Nutzung, der mit einer einheitlichen Temperatur gerechnet wird. Bei Wohngebäuden ist das meist das ganze Gebäude, Nichtwohngebäude werden in mehrere Zonen aufgeteilt (zum Beispiel Büros, Flure und Serverraum). Eine Gebäudezone entspricht damit genau dem Körper mit einheitlicher Temperatur, den wir oben betrachtet haben. Die Norm bezeichnet $C = C_\mathrm{wirk}$ als wirksame Wärmekapazität der Gebäudezone. Sie kann pauschal aus der Nettogrundfläche $A_\mathrm{NGF}$ ermittelt werden, mit $C_\mathrm{wirk} = \SI{50}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ für leichte, $\SI{90}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ für mittelschwere und $\SI{130}{\watt\hour\per\metre\squared\per\kelvin} \cdot A_\mathrm{NGF}$ für schwere Bauweise. 
+
+![Prinzipskizze zum Auskühlen eines Gebäudes: Die Speichermasse gibt Wärme durch Transmission über die Gebäudehülle und durch Lüftung an die Umgebung ab](bilder/prinzip-auskuehlen.svg){#fig-prinzip-auskuehlen width="50%"}
 
 Das Gebäude gibt Wärme auf zwei Wegen an die Umgebung ab (@fig-prinzip-auskuehlen): durch Transmission über die Bauteile der Gebäudehülle und durch Lüftung, bei der warme Raumluft gegen kalte Außenluft ausgetauscht wird. Der Wärmeverlust setzt sich entsprechend aus dem Transmissions- und dem Lüftungswärmeverlust zusammen,
 $$
@@ -82,7 +84,7 @@ Für die Transmission sind $U_j$ die Wärmedurchgangskoeffizienten und $A_j$ die
 Regenrückhaltebecken dienen bei Starkregenereignissen als Puffer, um eine Überlastung der Kanalisationsnetze zu vermeiden. Wie ein solches Becken gebaut wird und funktioniert, zeigt ein [Video der LWG Lausitzer Wasser](https://youtu.be/0e77g5sij5I).
 
 ::: {#fig-regenrueckhaltebecken}
-![](bilder/regenrueckhaltebecken.jpg){width="45%"} ![](bilder/prinzip-rueckhaltebecken.svg){width="45%"}
+![](bilder/rueckhaltebecken.svg){width="80%"}
 
 Bau eines unterirdischen Regenrückhaltebeckens aus Kunststoff-Füllkörpern (links, Quelle: [LWG Lausitzer Wasser](https://lausitzer-wasser.de/de/aktuelles-und-presse/aktuelles/artikel-was-ist-ein-regenrueckhaltebecken.html)) und Prinzipskizze (rechts)
 :::

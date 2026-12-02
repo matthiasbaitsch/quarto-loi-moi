@@ -92,7 +92,7 @@ library(tidyverse)
 
 ```
 
-### Reisezeit und Verkehrsmittel
+### Fahrzeit nach Ort und Verkehrsmittel
 
 ```{r}
 

@@ -1,0 +1,355 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 7
+subtitle: 'Anfangswertprobleme: Lösung für eine unbekannte Funktion'
+---
+
+::: {#exr-richtungsfeld}
+## Differentialgleichung und Richtungsfeld
+
+::: {.lm-solution}
+![](bilder/loesungsverfahren-loesung-1.png){width="60%"}
+:::
+:::
+
+::: {#exr-ein-schritt}
+## Ein Schritt mit drei Verfahren
+
+::: {.lm-solution}
+![](bilder/loesungsverfahren-loesung-3.png){width="60%"}
+
+![](bilder/loesungsverfahren-loesung-4.png){width="60%"}
+
+**Zum Vergleich**
+
+Die exakte Lösung ist $y(0.2) = 0.83746$. Das Euler-Verfahren liefert $y_1 = 0.8$, das Halbschrittverfahren $y_1 = 0.84$ und das Runge-Kutta-Verfahren $y_1 = 0.83747$. Mit jeder zusätzlichen Auswertung von $F$ innerhalb des Schritts wird die Näherung deutlich besser.
+:::
+:::
+
+```{python}
+#| label: setup
+#| include: false
+%load_ext autoreload
+%autoreload 2
+
+import numpy as np
+import matplotlib.pyplot as plt
+from src.odesolve import *
+```
+
+::: {#exr-euler}
+## Euler-Verfahren
+
+```{python}
+#| include: false
+def F(x, y):
+    return x - y
+
+
+h = 0.2
+```
+
+### Vier Schritte ausgeschrieben
+
+```{python}
+#| include: false
+x = np.array([0.0, 0.2, 0.4, 0.6, 0.8])
+y = np.zeros(5)
+y[0] = 1
+```
+
+::: {.lm-solution}
+```{python}
+y[1] = y[0] + h * F(x[0], y[0])
+y[2] = y[1] + h * F(x[1], y[1])
+y[3] = y[2] + h * F(x[2], y[2])
+y[4] = y[3] + h * F(x[3], y[3])
+print(y)
+```
+:::
+
+### Schleife
+
+::: {.lm-solution}
+```{python}
+x0, xe = 0, 2
+N = round((xe - x0) / h)
+x = x0 + h * np.arange(N + 1)
+y = np.zeros(N + 1)
+y[0] = 1
+for i in range(N):
+    y[i + 1] = y[i] + h * F(x[i], y[i])
+print(y)
+```
+:::
+
+### Funktion
+
+::: {.lm-solution}
+```{python}
+x, y = euler(F, [0, 2], h, 1)
+print(y)
+```
+
+Code für `euler` im Anhang.
+:::
+:::
+
+::: {#exr-halbschritt}
+## Halbschrittverfahren
+
+::: {.lm-solution}
+```{python}
+x, y = halbschritt(F, [0, 0.2], 0.2, 1)
+print(y)
+```
+
+Code für `halbschritt` im Anhang.
+:::
+:::
+
+::: {#exr-runge-kutta}
+## Runge-Kutta-Verfahren
+
+::: {.lm-solution}
+```{python}
+x, y = rungekutta(F, [0, 0.2], 0.2, 1)
+print(y)
+```
+
+Code für `rungekutta` im Anhang.
+:::
+:::
+
+::: {#exr-vergleich}
+## Vergleich der Verfahren
+
+```{python}
+#| include: false
+def F(x, y):
+    return np.sin(2 * np.pi * x) + y
+
+
+I = [0, 2]
+h = 0.2
+y0 = 0
+
+
+def y_exact(x):
+    return (2 * np.pi * np.exp(x) - np.sin(2 * np.pi * x) - 2 * np.pi * np.cos(2 * np.pi * x)) / (1 + 4 * np.pi**2)
+```
+
+::: {.lm-solution}
+```{python}
+xe = np.linspace(0, 2, 200)
+plt.plot(xe, y_exact(xe), color="black", label="exakt")
+
+for method in (euler, halbschritt, rungekutta):
+    x, y = method(F, I, h, y0)
+    plt.plot(x, y, "o-", label=method.__name__)
+    print(f"{method.__name__:12} Fehler bei x = 2: {abs(y[-1] - y_exact(x[-1])):.4f}")
+
+plt.legend()
+plt.show()
+```
+
+**Zum Vergleich**
+
+Am Ende des Intervalls ($x = 2$) beträgt der Fehler beim Euler-Verfahren etwa 0.41, beim Halbschrittverfahren 0.026 und beim Runge-Kutta-Verfahren 0.0008. Das Euler-Verfahren ist bei dieser Schrittweite unbrauchbar, das Runge-Kutta-Verfahren ist von der exakten Lösung im Plot kaum zu unterscheiden.
+:::
+:::
+
+::: {#exr-auskuehlen-gebaeude}
+## Auskühlen eines Einfamilienhauses
+
+```{python}
+#| include: false
+theta_0 = 20
+theta_U = -5
+tau_alt = 23.0
+tau_neu = 145.8
+```
+
+::: {.lm-solution}
+```{python}
+def F_alt(t, theta):
+    return -(theta - theta_U) / tau_alt
+
+
+def F_neu(t, theta):
+    return -(theta - theta_U) / tau_neu
+
+
+for name, F, tau in (("Altbau", F_alt, tau_alt), ("Neubau", F_neu, tau_neu)):
+    t, theta = rungekutta(F, [0, 72], 0.1, theta_0)
+    plt.plot(t, theta, label=name)
+    plt.plot(t, theta_U + (theta_0 - theta_U) * np.exp(-t / tau), "k--")
+    print(f"{name}: 15 °C nach {t[np.argmax(theta < 15)]:.1f} h")
+
+plt.xlabel("$t$ in h")
+plt.ylabel(r"$\theta$ in °C")
+plt.legend()
+plt.show()
+```
+
+Die Näherungen sind von der exakten Lösung (gestrichelt) nicht zu unterscheiden. Die Zeiten stimmen bis auf die Schrittweite mit der Rechnung von Hand überein ($\SI{5.1}{\hour}$ und $\SI{32.5}{\hour}$).
+:::
+:::
+
+::: {#exr-rueckhaltebecken}
+## Regenrückhaltebecken
+
+```{python}
+#| include: false
+A_E = 20000
+psi = 0.9
+A = 250
+h_voll = 2
+Q_voll = 0.02
+```
+
+### Starkregen von 15 Minuten
+
+::: {.lm-solution}
+```{python}
+beta = Q_voll / np.sqrt(h_voll)
+
+
+def fuellhoehe(r, dauer):
+    Q_0 = r / 1000 / 10000 * A_E * psi
+
+    def Q_zu(t):
+        if t <= dauer * 60:
+            return Q_0
+        return 0
+
+    def F(t, h):
+        return (Q_zu(t) - beta * np.sqrt(max(h, 0))) / A
+
+    t, h = rungekutta(F, [0, 24 * 3600], 10, 0)
+    return t, h, np.array([Q_zu(ti) for ti in t])
+
+
+t, h, Q_zu = fuellhoehe(200, 15)
+Q_ab = beta * np.sqrt(np.maximum(h, 0))
+print(f"beta = {beta:.4f}, Q_zu = {1000 * Q_zu.max():.0f} l/s")
+print(f"größte Füllhöhe {h.max():.2f} m, größter Abfluss {1000 * Q_ab.max():.1f} l/s")
+
+fig, (ax1, ax2) = plt.subplots(2, 1, sharex=True)
+ax1.plot(t / 3600, h)
+ax1.set_ylabel("$h$ in m")
+ax2.plot(t / 3600, 1000 * Q_zu, label="Zufluss")
+ax2.plot(t / 3600, 1000 * Q_ab, label="Abfluss")
+ax2.set_xlabel("$t$ in h")
+ax2.set_ylabel("$Q$ in l/s")
+ax2.legend()
+plt.show()
+```
+
+Mit $\beta = \SI{0.0141}{\metre^{5/2}\per\second}$ und $Q_\mathrm{zu} = \SI{360}{\mathrm{l}\per\second}$ steigt das Wasser bis auf $\SI{1.26}{\metre}$. Der Abfluss erreicht höchstens $\SI{16}{\mathrm{l}\per\second}$, das Becken kappt die Abflussspitze also fast vollständig. Anschließend entleert es sich in etwa elf Stunden.
+:::
+
+### Maßgebende Regendauer
+
+::: {.lm-solution}
+```{python}
+for r, dauer in ((200, 15), (80, 60), (46, 120), (28, 240)):
+    t, h, Q_zu = fuellhoehe(r, dauer)
+    print(f"{dauer:3} min, {r:3} l/(s ha): Regenmenge {r / 1000 / 10000 * A_E * psi * dauer * 60:3.0f} m³, größte Füllhöhe {h.max():.2f} m")
+```
+
+Je länger der Regen, desto höher steigt das Wasser, obwohl die Regenspende kleiner ist: Es fällt insgesamt mehr Wasser, und die Drossel lässt nur wenig davon abfließen. Beim Regen von 240 Minuten läuft das Becken über. Für die Bemessung eines Rückhaltebeckens muss man deshalb Regen verschiedener Dauer untersuchen, maßgebend ist hier der lange, schwache Regen.
+:::
+:::
+
+::: {#exr-richtungsfeld-programmieren}
+## Richtungsfeld programmieren (freiwillig)
+
+::: {.lm-solution}
+```{python}
+def F(x, y):
+    return (x - y) ** 2
+
+
+plot_slope_field(F, [0, 1], [0, 1], 0.1)
+plt.show()
+```
+
+Code für `plot_slope_field` im Anhang. Für die Richtung der kurzen Strecken hilft die folgende Überlegung:
+
+![](bilder/loesungsverfahren-loesung-2.png){width="60%"}
+:::
+:::
+
+## Anhang
+
+### `src/odesolve.py`
+
+```{.python .number-lines}
+import numpy as np
+
+
+# Numerische Lösung von Anfangswertproblemen y' = F(x, y), y(x0) = y0 auf dem Intervall I = [x0, xe] mit der
+# Schrittweite h. Rückgabe sind die Stellen x_0, ..., x_N und die Näherungen y_0, ..., y_N. Ist y0 ein Vektor
+# (System von Differentialgleichungen), dann enthält jede Zeile von y die Näherung an einer Stelle.
+
+
+def grid(I, h, y0):
+    """Stellen x_0, ..., x_N und Feld für die Näherungen mit y_0 in der ersten Zeile"""
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = np.zeros((N + 1,) + np.shape(y0))
+    y[0] = y0
+    return x, y
+
+
+def euler(F, I, h, y0):
+    """Explizites Euler-Verfahren"""
+    x, y = grid(I, h, y0)
+    for i in range(len(x) - 1):
+        k = F(x[i], y[i])
+        y[i + 1] = y[i] + h * k
+    return x, y
+
+
+def halbschritt(F, I, h, y0):
+    """Halbschrittverfahren"""
+    x, y = grid(I, h, y0)
+    for i in range(len(x) - 1):
+        k1 = F(x[i], y[i])
+        k2 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k1)
+        y[i + 1] = y[i] + h * k2
+    return x, y
+
+
+def rungekutta(F, I, h, y0):
+    """Runge-Kutta-Verfahren vierter Ordnung"""
+    x, y = grid(I, h, y0)
+    for i in range(len(x) - 1):
+        k1 = F(x[i], y[i])
+        k2 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k1)
+        k3 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k2)
+        k4 = F(x[i] + h, y[i] + h * k3)
+        y[i + 1] = y[i] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+    return x, y
+
+
+def plot_slope_field(F, xrange, yrange, delta, ax=None):
+    """Richtungsfeld: an den Punkten eines Gitters mit Abstand delta kurze Strecken mit Steigung F(x, y)"""
+    import matplotlib.pyplot as plt
+
+    ax = ax or plt.gca()
+    x, y = np.meshgrid(np.arange(xrange[0], xrange[1] + delta / 2, delta),
+                       np.arange(yrange[0], yrange[1] + delta / 2, delta))
+    slope = F(x, y)
+
+    # Strecken der Länge 0.7 * delta in Richtung (1, F) / |(1, F)|
+    length = np.sqrt(1 + slope**2)
+    dx = 0.35 * delta / length
+    dy = 0.35 * delta * slope / length
+    ax.plot(np.array([x - dx, x + dx]).reshape(2, -1), np.array([y - dy, y + dy]).reshape(2, -1),
+            color="tab:blue", linewidth=1)
+    ax.set_aspect("equal")
+    return ax
+```

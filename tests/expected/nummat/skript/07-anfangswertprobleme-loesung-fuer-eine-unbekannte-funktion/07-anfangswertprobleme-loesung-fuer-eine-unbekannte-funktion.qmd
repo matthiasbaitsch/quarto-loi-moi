@@ -22,36 +22,58 @@ In diesem Kapitel beginnen wir mit dem einfachsten Fall von Anfangswertproblemen
 
 ## Anfangswertprobleme erster Ordnung
 
-### Exkurs: Funktion und Funktionswert
+### Exkurs: Schreibweise für Funktion und Funktionswert
 
-Bevor wir Differentialgleichungen allgemein aufschreiben, lohnt sich ein Blick auf die Schreibweise von Funktionen. Sie wird in der Mathematik und im Ingenieurwesen unterschiedlich verwendet.
+Bevor wir Differentialgleichungen allgemein aufschreiben, lohnt sich ein Blick auf die Schreibweise von Funktionen. Sie wird in der Mathematik und im Ingenieurwesen unterschiedlich verwendet. Etwas vereinfachend kann man Folgendes sagen:
 
-In der Mathematik bezeichnet $f$ die Funktion selbst, also die Vorschrift, die jeder Zahl $x$ eine Zahl zuordnet, zum Beispiel $f : \R \to \R$ mit $f(x) = x^2$. Demgegenüber ist $f(x)$ der Funktionswert an der Stelle $x$ und damit eine Zahl, zum Beispiel $f(3) = 9$. Genauso ist die Ableitung $f'$ eine Funktion und $f'(3) = 6$ eine Zahl.
+- In den Ingenieurwissenschaften schreibt man $w(x)$ für die Durchbiegung eines Balkens oder $\theta(t)$ für eine Temperatur und meint damit die Funktion. Das Argument zeigt an, wovon die Größe abhängt, also etwa von der Stelle $x$ oder von der Zeit $t$.
 
-Im Ingenieurwesen schreibt man dagegen $w(x)$ für die Durchbiegung eines Balkens oder $\theta(t)$ für eine Temperatur und meint damit die Funktion. Das Argument zeigt an, wovon die Größe abhängt, also etwa von der Stelle $x$ oder von der Zeit $t$. Ein einzelnes $w$ ohne Argument schreibt man kaum, es sähe aus wie eine Konstante. Diese Schreibweise ist praktisch, und wir haben sie in @sec-einfuehrung auch verwendet.
+- In der Mathematik bezeichnet $f$ die Funktion selbst, also die Vorschrift, die jeder Zahl $x$ eine Zahl $f(x)$ zuordnet, zum Beispiel $f : \R \to \R$ mit $f(x) = x^2$. Mit $f(x)$ ist hingegen der Funktionswert von $f$ an der Stelle $x$ gemeint. Das ist eine Zahl, zum Beispiel $f(3) = 9$. Genauso ist die Ableitung $f'$ eine Funktion und $f'(3) = 6$ eine Zahl.
 
-Bei Differentialgleichungen kommt es aber auf den Unterschied an, wie wir gleich sehen werden.
+Für Differentialgleichungen ist die in der Mathematik verbreitete Schreibweise praktischer.
 
 ### Zustand und Änderung
 
-Eine Differentialgleichung erster Ordnung verknüpft den Zustand eines Systems mit seiner Änderung. Beim Gebäude aus @sec-einfuehrung ist der Zustand die Raumtemperatur $\theta(t)$, und ihre Änderung $\theta'(t)$ ist umso größer, je weiter die Raumtemperatur von der Außentemperatur entfernt ist. Beim Regenrückhaltebecken ist der Zustand die Füllhöhe $h(t)$. Ihre Änderung $h'(t)$ hängt über den Abfluss von der Füllhöhe selbst und über den Zufluss vom Zeitpunkt ab.
+Es ist ungemein praktisch, eine Funktion $F: \R^2 \to \R$ einzuführen, mit der sich die Differentialgleichung auf einheitliche Art und Weise erfassen lässt. Wir rufen uns dazu noch einmal zwei Beispiele aus @sec-einfuehrung in Erinnerung.
 
-Allgemein beschreibt diesen Zusammenhang eine Funktion $F$, die jeder Stelle $x$ und jedem Zustand $y$ die zugehörige Änderung $F(x, y)$ zuordnet. Bei zeitabhängigen Vorgängen ist $x$ die Zeit. Die Differentialgleichung lautet dann
+::: {#exm-funktion-der-dgl}
+Beim Gebäude aus @sec-einfuehrung mit der Differentialgleichung
+$$
+  \theta'(t) = -\frac{1}{\tau} \, \bigl(\theta(t) - \theta_\mathrm{U}\bigr)
+$$
+ist die Änderung der Temperatur $\theta'(t)$ dem Betrag nach umso größer, je mehr sich die Raumtemperatur $\theta(t)$ von der Außentemperatur unterscheidet. Beim Regenrückhaltebecken mit
+$$
+  h'(t) = \frac{1}{A}\left(Q_\mathrm{zu}(t) - \beta \sqrt{h(t)}\right)
+$$
+ist der Abfluss $\beta \sqrt{h(t)}$ durch die Füllhöhe $h(t)$ bestimmt: Je voller das Becken, umso mehr fließt ab.
+
+Dabei steht jeweils links die Änderung des Systems und rechts ein Term, der vom Zustand des Systems abhängt. Im Zustand kann dabei die Zeit $t$ sowie der Wert der gesuchten Funktion ($\theta(t)$ oder $h(t)$) zum Zeitpunkt $t$ vorkommen. Wie die Ableitung vom Zustand abhängt, erfasst die Funktion $F$. Beim Gebäude ist das
+$$
+  F(t, \theta) = -\frac{1}{\tau} \, (\theta - \theta_\mathrm{U}),
+$$
+beim Regenrückhaltebecken
+$$
+  F(t, h) = \frac{1}{A}\left(Q_\mathrm{zu}(t) - \beta \sqrt{h}\right).
+$$
+Die Differentialgleichungen lauten damit $\theta'(t) = F(t, \theta(t))$ und $h'(t) = F(t, h(t))$.
+:::
+
+Allgemein beschreiben wir den Zusammenhang zwischen Zustand und Ableitung durch eine Funktion $F$, die jeder Stelle $x$ und jedem Zustand $y$ die zugehörige Änderung $F(x, y)$ zuordnet. Die Differentialgleichung lautet dann
 $$
   y'(x) = F(x, y(x))
 $$
-und besagt: Befindet sich das System an der Stelle $x$ im Zustand $y(x)$, dann ändert sich der Zustand dort mit der Rate $F(x, y(x))$.
+und besagt: Befindet sich das System an der Stelle $x$ im Zustand $y(x)$, dann ändert sich der Zustand dort mit der Rate $F(x, y(x))$. Bei zeitabhängigen Vorgängen schreiben wir $t$ anstatt $x$.
 
-Die Gleichung ist im Sinne der Mathematik zu lesen. Für eine feste Stelle $x$ ist $y(x)$ der Funktionswert der Lösung, also eine Zahl. In die Funktion $F$ werden zwei Zahlen eingesetzt, nämlich $x$ und $y(x)$, und das Ergebnis ist wieder eine Zahl. Sie muss gleich der Zahl $y'(x)$ sein, der Steigung der Lösung an dieser Stelle. Weil das für jede Stelle $x$ gelten soll, legt die Differentialgleichung trotzdem die ganze Funktion $y$ fest.
+Die Gleichung ist im Sinne der Mathematik zu lesen. Für eine feste Stelle $x$ ist $y(x)$ der Funktionswert der Lösung, also eine Zahl. In die Funktion $F$ werden zwei Zahlen eingesetzt, nämlich $x$ und $y(x)$, und das Ergebnis ist wieder eine Zahl. Sie muss gleich der Zahl $y'(x)$ sein, der Steigung der Lösung an dieser Stelle. Weil das für jede Stelle $x$ gelten soll, ist die Differentialgleichung trotzdem eine Bedingung an die ganze Funktion $y$.
 
 ::: {#def-anfangswertproblem-erster-ordnung}
 ## Anfangswertproblem erster Ordnung
 
 In einem [Anfangswertproblem]{.neuerbegriff} ist eine Funktion gesucht, die eine Differentialgleichung erfüllt und gleichzeitig an einer vorgegebenen Stelle einen bestimmten Funktionswert annimmt. Mathematisch formuliert lautet das Problem: Gesucht ist eine Funktion $y : \R \to \R$ mit
 $$
-  y'(x) = F(x, y(x)) \quad\text{und}\quad y(x_0) = y_0.
+  y'(x) = F(x, y(x)) \quad\text{und}\quad y(x_0) = y_0,
 $$
-Dabei definiert die Funktion $F : \R^2 \to \R$ die Differentialgleichung und $y_0$ ist der vorgegebene Funktionswert zur Stelle $x_0$.
+wobei $F : \R^2 \to \R$ die Differentialgleichung definiert und $y_0$ der vorgegebene Funktionswert an der Stelle $x_0$ ist.
 :::
 
 ::: {#exm-anfangswertproblem}
@@ -97,11 +119,9 @@ plt.show()
 
 Wir halten fest:
 
-- Die Differentialgleichung $y'(x) = F(x, y(x))$ besagt: Wenn die Lösungsfunktion $y$ durch den Punkt $(x, y(x))$ verläuft, dann besitzt sie an der Stelle $x$ die Ableitung $F(x, y(x))$.
+- Die Differentialgleichung $y'(x) = F(x, y(x))$ besagt: Verläuft eine Lösung durch den Punkt $(x, y)$, dann hat sie dort die Steigung $F(x, y)$.
 
 - In einem [Richtungsfeld]{.neuerbegriff} wird dieser Zusammenhang graphisch dargestellt. Dabei berechnet man für ausgewählte Punkte $(x_i, y_j)$ die Steigung $F(x_i, y_j)$ und stellt diese mit einer kurzen Strecke dar.
-
-- Bei zeitabhängigen Prozessen verwenden wir $t$ als unabhängige Variable und schreiben $\dot{y}(t)$ statt $y'(x)$.
 
 ## Numerische Lösungsverfahren
 
@@ -140,7 +160,7 @@ plt.show()
 
 Um eine numerische Lösung zu bestimmen, benötigen wir also
 
-- eine Funktion der Differentialgleichung $F$,
+- die Funktion $F$ der Differentialgleichung,
 
 - einen Bereich $I = [x_0, x_\mathrm{e}]$, für den die Lösung gesucht wird,
 
@@ -154,13 +174,13 @@ Mit einem numerischen Lösungsverfahren berechnet man auf dieser Grundlage die W
 $$
   x_i = x_0 + i \cdot h \quad\text{und}\quad y_i, \quad i = 1, \dots, N,
 $$
-wobei $y_i$ die gesuchten Näherungen für $y(x_i)$ sind.
+wobei $y_i$ die gesuchten Näherungen für $y(x_i)$ sind und $N = (x_\mathrm{e} - x_0) / h$ die Anzahl der Schritte ist.
 
 ### Explizites Euler-Verfahren
 
 Das explizite Euler-Verfahren wurde 1768 von Leonhard Euler veröffentlicht und ist das einfachste Verfahren zur numerischen Lösung von Anfangswertproblemen. Praktisch relevant wurde das Verfahren (und eine große Klasse verwandter Methoden) mit der Verfügbarkeit von elektronischen Computern. Ein frühes Anwendungsbeispiel ist die Berechnung der Bahnkurve einer Raumkapsel bei der NASA[^hidden-figures].
 
-[^hidden-figures]: Der aus verschiedenen Gründen sehenswerte Film Hidden Figures beleuchtet die Rolle von drei afroamerikanischen Mathematikerinnen in dem Vorhaben.
+[^hidden-figures]: Der aus verschiedenen Gründen sehenswerte Film "Hidden Figures" beleuchtet die Rolle von drei afroamerikanischen Mathematikerinnen bei der NASA.
 
 ::: {#exm-euler-tangenten}
 ## Euler-Verfahren mit Tangenten
@@ -179,7 +199,7 @@ besitzt und
 $$
   x_0 = 0,\; x_1 = 0.5,\; x_2 = 1
 $$
-die gegebenen Stellen auf der $x$-Achse sind. Weiterhin folgt aus dem vorgegebenen Startwert $y_0 = 1$. Die zugehörige Steigung ist
+die gegebenen Stellen auf der $x$-Achse sind. Vorgegeben ist der Anfangswert $y_0 = 1$, die zugehörige Steigung ist
 $$
   y_0' = F(x_0, y_0) = -1.
 $$
@@ -266,13 +286,13 @@ Der Vergleich mit der Rechenvorschrift des Euler-Verfahrens
 $$
   y_{i+1} = y_i + h \cdot \underbrace{F(x_i, y_i)}_{y'(x_i)}
 $$
-erlaubt eine neue Interpretation des Zuwachses $h \cdot F(x_i, y_i)$: Es handelt sich um eine numerische Approximation des Integrals $\int_{x_i}^{x_{i+1}} y'(x) \; \mathrm{d}x$. Die Approximation ist recht grob (vergleiche @fig-euler-integration), was auch die signifikante Abweichung der Näherung von der exakten Lösung erklärt. Eine verbesserte Approximation liefert das Halbschrittverfahren.
+erlaubt eine neue Interpretation des Zuwachses $h \cdot F(x_i, y_i)$: Es handelt sich um eine numerische Approximation des Integrals $\int_{x_i}^{x_{i+1}} y'(x) \; \mathrm{d}x$. Die Approximation ist recht grob (vergleiche @fig-euler-integration), was auch die deutliche Abweichung der Näherung von der exakten Lösung erklärt. Eine verbesserte Approximation liefert das Halbschrittverfahren.
 
 ![Exakte Integration und Approximation des Euler-Verfahrens](bilder/euler-integration.svg){#fig-euler-integration}
 
 ### Halbschrittverfahren
 
-Die Idee des Halbschrittverfahrens besteht darin, das Integral $\int_{x_i}^{x_{i+1}} y'(x) \; \mathrm{d}x$ mithilfe des Funktionswertes bei der halben Schrittweite zu approximieren, siehe @fig-halbschritt-integration. Offensichtlich wird der Flächeninhalt unter dem Graphen von $y'$ damit wesentlich besser approximiert als mit dem Anfangswert des Euler-Verfahrens.
+Die Idee des Halbschrittverfahrens besteht darin, das Integral $\int_{x_i}^{x_{i+1}} y'(x) \; \mathrm{d}x$ mithilfe des Funktionswertes bei der halben Schrittweite zu approximieren, siehe @fig-halbschritt-integration. Offensichtlich wird der Flächeninhalt unter dem Graphen von $y'$ damit wesentlich besser approximiert als mit dem Wert am Anfang des Intervalls wie beim Euler-Verfahren.
 
 ![Näherung des Integrals für das Euler-Verfahren und das Halbschrittverfahren](bilder/halbschritt-integration.svg){#fig-halbschritt-integration}
 
@@ -331,7 +351,7 @@ Wie das Beispiel gezeigt hat, haben wir mit dem Halbschrittverfahren eine gegen�
 
 ### Runge-Kutta-Verfahren vierter Ordnung
 
-Einen sehr guten Kompromiss aus Genauigkeit und Rechenaufwand liefert das Runge-Kutta-Verfahren (nach Carl Runge und Martin Wilhelm Kutta), das für eine Vielzahl von Problemstellungen hervorragend geeignet ist und in der Praxis häufig eingesetzt wird (meist mit automatischer Schrittweitensteuerung).
+Einen sehr guten Kompromiss aus Genauigkeit und Rechenaufwand liefert das Runge-Kutta-Verfahren (nach Carl Runge und Martin Wilhelm Kutta), das für eine Vielzahl von Problemstellungen hervorragend geeignet ist und in der Praxis häufig eingesetzt wird (meist mit automatischer Schrittweitensteuerung). Die Ordnung eines Verfahrens, nicht zu verwechseln mit der Ordnung einer Differentialgleichung, gibt an, wie schnell der Fehler mit der Schrittweite abnimmt: Halbiert man $h$, wird der Fehler beim Runge-Kutta-Verfahren vierter Ordnung etwa um den Faktor $2^4 = 16$ kleiner, beim Euler-Verfahren (erste Ordnung) nur um den Faktor 2.
 
 ::: {#def-runge-kutta}
 ## Runge-Kutta-Verfahren
@@ -343,8 +363,8 @@ $$
     k_1 & = F(x_i, y_i) \\[1ex]
     k_2 & = F(x_i + 0.5 \cdot h, y_i + 0.5 \cdot h \cdot k_1) \\[1ex]
     k_3 & = F(x_i + 0.5 \cdot h, y_i + 0.5 \cdot h \cdot k_2) \\[1ex]
-    k_4 & = F(x_i +  h, y_i + h \cdot k_3) \\[2ex]
-    y_{i+1} & = y_{i}+\frac{h}{6}(k_{1}+2k_{2}+2k_{3}+k_{4})
+    k_4 & = F(x_i + h, y_i + h \cdot k_3) \\[2ex]
+    y_{i + 1} & = y_i + \frac{h}{6} (k_1 + 2 k_2 + 2 k_3 + k_4)
   \end{aligned}
 $$
 :::
