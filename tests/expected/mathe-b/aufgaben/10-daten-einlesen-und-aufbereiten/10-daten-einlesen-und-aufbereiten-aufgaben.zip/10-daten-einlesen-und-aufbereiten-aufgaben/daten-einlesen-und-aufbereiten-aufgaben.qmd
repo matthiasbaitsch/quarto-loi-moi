@@ -1,0 +1,100 @@
+---
+title: Aufgabenblatt 10
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(readxl)
+library(tidyverse)
+```
+
+## Abfluss der Donau bei Hofkirchen
+
+### Aufbau der Datei
+
+### Einlesen und Aufbereiten der Daten
+
+```{r}
+
+```
+
+### Plots der Abflüsse
+
+```{r}
+
+```
+
+### Linearer Trend
+
+```{r}
+
+```
+
+### Statistische Kennwerte
+
+```{r}
+
+```
+
+### Standardabweichung für jedes Jahr
+
+```{r}
+
+```
+
+### Standardabweichung über die Jahre
+
+```{r}
+
+```
+
+### Jahre mit kleinster/größter Standardabweichung
+
+```{r}
+
+```
+
+### Weitere Jahre mit besonderem Ereignis
+
+```{r}
+
+```
+
+### Monats-Mittelwerte
+
+```{r}
+
+```
+
+### Verteilung
+
+```{r}
+
+```
+
+## Mobilitätsbefragung an der BO
+
+### Einlesen und Aufbereiten der Daten
+
+```{r}
+
+```
+
+### Häufigkeiten
+
+```{r}
+
+```
+
+### Wegstrecke und Fahrzeit
+
+```{r}
+
+```
+
+### Fahrzeit nach Ort und Verkehrsmittel
+
+```{r}
+
+```

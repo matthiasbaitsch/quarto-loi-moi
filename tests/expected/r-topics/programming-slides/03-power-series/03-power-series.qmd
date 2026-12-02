@@ -2,6 +2,8 @@
 title: Power series
 ---
 
+[⬇ Project](03-power-series-project.zip){download="03-power-series-project.zip"}
+
 ## Taylor polynomials in R
 
 ```{r}

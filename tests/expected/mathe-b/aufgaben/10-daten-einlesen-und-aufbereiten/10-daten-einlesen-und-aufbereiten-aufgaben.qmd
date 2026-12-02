@@ -1,0 +1,125 @@
+---
+title: Aufgabenblatt 10
+subtitle: Daten einlesen und aufbereiten
+---
+
+## Positron-Projekt
+
+Laden Sie das Positron-Projekt [10-daten-einlesen-und-aufbereiten-aufgaben.zip](10-daten-einlesen-und-aufbereiten-aufgaben.zip) herunter und entpacken Sie die Datei. Bearbeiten Sie die Aufgaben in `daten-einlesen-und-aufbereiten-aufgaben.qmd`.
+
+```{r}
+#| label: setup
+#| include: false
+library(readxl)
+library(tidyverse)
+```
+
+::: {#exr-donau-hofkirchen}
+## Abfluss der Donau bei Hofkirchen
+
+### Aufbau der Datei
+
+Öffnen Sie die Datei `daten/6342800.day` in Positron. Um was für eine Datei handelt es sich? Welchen Konventionen genügt sie?
+
+### Einlesen und Aufbereiten der Daten
+
+Lesen Sie die Datei `daten/6342800.day` ein und bereiten Sie die Daten so auf, dass Sie einen Dataframe mit den folgenden Variablen erhalten:
+
+- `Datum`: Datum als Date-Objekt
+- `Jahr`: Jahr der Messung
+- `Monat`: Name des Monats der Messung
+- `Abfluss`: Wert aus ursprünglicher Variable `Original`
+
+### Plots der Abflüsse
+
+Erstellen Sie folgende Plots:
+
+1. Streuplot der Abflüsse über die Zeit
+1. Boxplot der Abflüsse für jedes Jahr
+
+### Linearer Trend
+
+Berechnen Sie die Ausgleichsgerade und geben Sie den Anstieg des Abflusses in den letzten 100 Jahren an.
+
+### Statistische Kennwerte
+
+Bestimmen Sie die üblichen statistischen Kennwerte für den Abfluss.
+
+### Standardabweichung für jedes Jahr
+
+Stellen Sie die Standardabweichung des Abflusses für jedes Jahr in einer Tabelle dar.
+
+### Standardabweichung über die Jahre
+
+Stellen Sie die Standardabweichung des Abflusses grafisch in einem Plot dar. Bewerten Sie, ob ein linearer Trend zu erkennen ist.
+
+### Jahre mit kleinster/größter Standardabweichung
+
+Bestimmen Sie die drei Jahre mit der jeweils kleinsten und jeweils größten Standardabweichung. Stellen Sie für diese Jahre den Abfluss über das komplette Jahr grafisch dar.
+
+### Weitere Jahre mit besonderem Ereignis
+
+Bestimmen Sie das Jahr mit dem jeweils kleinsten und jeweils größten Gesamtabfluss. Stellen Sie für diese Jahre den Abfluss über das komplette Jahr grafisch dar.
+
+### Monats-Mittelwerte
+
+Stellen Sie die Mittelwerte sowie das obere und untere Quartil jedes Monats dar. Bewerten Sie kurz das Ergebnis.
+
+### Verteilung
+
+- Stellen Sie die Verteilung des Abflusses sowohl als Histogramm als auch als empirische Verteilungsfunktion dar.
+
+- Plotten Sie zusätzlich noch die zu den Daten passende Normalverteilung.
+
+- Erstellen Sie einen QQ-Plot für den Abfluss und bewerten Sie das Ergebnis.
+:::
+
+::: {#exr-mobilitaetsbefragung}
+## Mobilitätsbefragung an der BO
+
+### Einlesen und Aufbereiten der Daten
+
+Lesen Sie die Datei `daten/BefragungMVP2017_0.xlsx` ein und bereiten Sie die Daten auf. Hinweise zur Kodierung finden Sie in `daten/BefragungMVP2017_0_kodierung.xlsx`. Der resultierende Datensatz sollte folgende Merkmale beinhalten:
+
+- `zeit`: Fahrzeit bis zur Hochschule
+
+- `im_ruhrgebiet`: Logischer Wert, ob der Wohnort im Ruhrgebiet liegt oder nicht
+
+- `geschlecht`: Buchstabe `m` oder `w`
+
+- `fachbereich`: Buchstabe für den Fachbereich
+
+- `vm_heute`: Verkehrsmittel, das am Tag der Befragung verwendet wurde
+
+- `ort`: Wohnort, beachten Sie, dass es Orte gibt, die falsch eingetragen wurden, z.B. "Remschei"
+
+### Häufigkeiten
+
+- Stellen Sie in einem nach den Häufigkeiten sortierten Balkendiagramm die verschiedenen Fachbereiche dar.
+
+- Zeigen Sie für jeden Fachbereich in einem Balkendiagramm die gewählten Verkehrsmittel.
+
+- Stellen Sie die fünf häufigsten Orte und ihre Anzahl in einem Balkendiagramm dar. Erstellen Sie für alle anderen Orte zusätzlich einen Balken "Andere".
+
+### Wegstrecke und Fahrzeit
+
+Stellen Sie mit Verwendung der Orte Essen, Dortmund, Herne, Wuppertal, Gelsenkirchen und Mülheim dar, ob ein Zusammenhang zwischen Strecke und Fahrzeit erkennbar ist. Verwenden Sie dazu die folgenden Entfernungen zur Hochschule:
+
+Ort           | Entfernung (km)
+--------------|----------------
+Essen         | 17.8
+Dortmund      | 15.4
+Herne         | 10.7
+Wuppertal     | 21.4
+Gelsenkirchen | 14.1
+Mülheim       | 27.2
+
+### Fahrzeit nach Ort und Verkehrsmittel
+
+Erstellen Sie Boxplots der Fahrzeit
+
+- für die Orte aus dem Balkendiagramm (fünf häufigste Orte und "Andere") und
+- für die Verkehrsmittel.
+
+Deuten Sie kurz das Ergebnis.
+:::

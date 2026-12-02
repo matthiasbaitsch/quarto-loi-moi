@@ -72,11 +72,15 @@ Wir programmieren das Euler-Verfahren in drei Schritten und testen es mit dem An
 $$
   y'(x) = x - y(x) \quad \text{mit} \quad y(0) = 1
 $$
-und der Schrittweite $h = 0.2$ aus der Aufgabe "Ein Schritt mit drei Verfahren". Den ersten Schritt kennen Sie dort von Hand.
+und der Schrittweite $h = 0.2$ aus der Aufgabe "Ein Schritt mit drei Verfahren". Den ersten Schritt kennen Sie dort von Hand. Die exakte Lösung ist $y(x) = 2e^{-x} + x - 1$.
 
 ```{python}
 def F(x, y):
     return x - y
+
+
+def y_exact(x):
+    return 2 * np.exp(-x) + x - 1
 
 
 h = 0.2
@@ -84,7 +88,7 @@ h = 0.2
 
 ### Vier Schritte ausgeschrieben
 
-Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen tragen Sie in das Array `y` ein, in dem der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y[1] = y[0] + h * F(x[0], y[0])`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand.
+Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen tragen Sie in das Array `y` ein, in dem der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y[1] = y[0] + h * F(x[0], y[0])`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand und stellen Sie die Näherungen zusammen mit der exakten Lösung in einem Plot dar.
 
 ```{python}
 x = np.array([0.0, 0.2, 0.4, 0.6, 0.8])
@@ -105,6 +109,12 @@ y[2] = y[1] + h * F(x[1], y[1])
 y[3] = y[2] + h * F(x[2], y[2])
 y[4] = y[3] + h * F(x[3], y[3])
 print(y)
+
+xe = np.linspace(0, 0.8, 100)
+plt.plot(xe, y_exact(xe), color="black", label="exakt")
+plt.plot(x, y, "o-", label="Euler")
+plt.legend()
+plt.show()
 ```
 :::
 

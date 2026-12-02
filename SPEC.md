@@ -157,7 +157,7 @@ Remarks:
 - Building blocks identified by their path in the source material, with numbers (e.g. `10-convergence/10-sequences`)
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
 - Compartment names in English or German, e.g. `exercises/` or `aufgaben/`
-- Folders and files starting with `_` or `.` ignored, also Quarto's `…_files` folders; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
+- Folders and files starting with `_` or `.` ignored, also the folders `…_files` and `…_cache` of Quarto and knitr; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
 - Folders of a compartment (e.g. `images/`, `data/`) copied into the folder of the product (a zipped notebook contains only the notebook); error if two compartments of the product have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
 
 ## Learning material
@@ -272,7 +272,7 @@ Remarks:
 
 - Parameters filled in when the recipe is read, the value from `parameters` in `_collection.yml`, otherwise the default; placeholders of the product sheet in their values (e.g. `${name}`) filled in for each product
 - A parameter of an included recipe comes along; on the same name, the including recipe's default wins
-- Own files (`recipes/`, `words/`) in `_loimoi/`, the first one found upward from the collection folder
+- Own files (`recipes/`, `words/`) in `_loimoi/`, the first one found upward from the collection folder; an own recipe replaces the built-in one, own words override the built-in ones word by word
 - Compartment of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the compartments `aufgaben/`)
 - Source material folder set with `source-material` in `_loimoi.yml`, otherwise found upward from the learning material folder, named after one of the names in `conventions.yml` (`source-material/` or `bausteine/`); error if there is none, or several in the same folder
 - Predefined recipes come with loi-moi; own recipes in `_loimoi/recipes/` override them by name
@@ -528,7 +528,7 @@ Processing steps (`process`):
 | `exercise-scaffold` | keeps what belongs into the work files |
 | `exercise-solution` | keeps what belongs into the solution |
 | `notebook-scaffold`, `notebook-solution` | keep what belongs into the scaffold or the final state of a notebook |
-| `insert-links-page` | inserts the `links` of the action right after the header, one paragraph `[label](file)` each; a link whose file still has a placeholder left out, nothing inserted without links |
+| `insert-links-page` | inserts the `links` of the action right after the header, one paragraph `[⬇ label](file){download="file"}` each; a link whose file still has a placeholder left out, nothing inserted without links |
 | `attach-src` | adds the files of `src/` as code blocks (not executed, with line numbers) in an appendix, headed e.g. `src/truss.py`; not the files with `lm-no-attach` in the first line (e.g. `# lm-no-attach`), such as copies of code from an earlier sheet |
 | `show-markers` | marks in HTML what goes into the scaffold, the solution, or both (given code): a colored line on the left with a label |
 | `replace-code` | applies the replacements of the built-in `code-replacements.yml` for the language of the cell to the code of executable cells, e.g. for Julia `include("src/` becomes `# includet("src/` (Quarto renders with `include`, students use Revise) |

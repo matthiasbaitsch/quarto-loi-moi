@@ -2,6 +2,8 @@
 title: Continuity
 ---
 
+[⬇ Project](04-continuity-project.zip){download="04-continuity-project.zip"}
+
 ## Zeros in R
 
 `uniroot` finds a zero by bracketing:

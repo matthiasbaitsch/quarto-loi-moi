@@ -1,10 +1,3 @@
-# Own words of the course, replacing the built-in ones
+# Own words of the course, overriding the built-in ones
 exercise-sheet: Problem set
 solutions-to-exercise-sheet: Solutions to problem set
-exercises: exercises
-solution: solution
-preview: preview
-appendix: Appendix
-solution-label: Solution
-preview-label: Preview
-slides-label: Slides

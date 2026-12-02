@@ -1,7 +1,12 @@
 # A collection named other than slides: the recipe from here, the products listed
-recipe: slides
+recipe: slides-with-project
 compartment: slides
 name: "${block-folder}"
+parameters:
+  add:
+    - /_templates/slides/_quarto.yml
+    - /_templates/slides/slides.code-workspace: "${name}.code-workspace"
+    - ./_brand # from the collection folder, as the slides are rendered with it
 products:
   - blocks: [programming/sequences]
     product-title: Sequences

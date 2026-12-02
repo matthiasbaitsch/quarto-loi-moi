@@ -3,7 +3,7 @@ project:
   output-dir: ../../../../__output/r-topics/theory-slides
   pre-render: _extensions/loimoi/pre-render.ts
   render:
-    - c/**/*.qmd
+    - generated/**/*.qmd
 
 lang: en
 

@@ -26,7 +26,11 @@
 
 - [ ] Selection of building blocks by subtree, products in folder order, so no product list is needed (e.g. `folien-r-alle` only the R building blocks of Mathe B; r-topics `theory-slides` and `programming-slides`). Not needed yet: Mathe B, the only course with several subtrees, lists its products by hand.
 - [ ] Try to simplify recipes. Parameters stay: filled into each recipe that has the slot, they are clear, and setting them is preferred over writing recipes of one's own.
-- [ ] Recipes for all slides; Informatik (C#).
+- [ ] Recipes for all slides; Informatik (C#). Its projects (C# solution for the slides, start code, sample solution) are folders of the building block, not derived from the `.qmd`: recipes `slides-with-code` and `exercises-with-code` (`-with-notebook`, `-with-project`: the document itself in another form), each an `archive` without a `quarto-file` action, the sample solution as `${base-name}-musterloesung-${hash}` without `provides`. Missing:
+  - File filter: folders from a compartment are copied with `studentFiles`, which drops `.vscode` and `.editorconfig`; C# also needs `bin/` and `obj/` left out.
+  - `copyFolders` copies every folder of the compartment next to the `.qmd`: `projekt/` and `projekt-musterloesung/` would land on the shelf, with work files the sample solution in the students' zip; such folders need a special name, as `src/` and `zip/`.
+  - `ArchiveAction.runs` is always true: a building block without a project gets an empty zip and a link to it.
+  - The folder's contents directly in the zip (`projekt: "."` in `add`) works only because `join(name, ".")` gives `name`; make it a designed feature.
 - [ ] Several collections in one render.
 - [ ] Version check for copied recipes, if needed.
 - [ ] Vendor the imports into the extension, so no network is needed.

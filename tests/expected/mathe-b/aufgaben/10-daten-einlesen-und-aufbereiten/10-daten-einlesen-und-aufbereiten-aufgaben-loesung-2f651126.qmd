@@ -1,0 +1,425 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 10
+subtitle: Daten einlesen und aufbereiten
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(readxl)
+library(tidyverse)
+```
+
+::: {#exr-donau-hofkirchen}
+## Abfluss der Donau bei Hofkirchen
+
+### Aufbau der Datei
+
+::: {.lm-solution}
+- Textdatei des Global Runoff Data Centre (GRDC) mit den mittleren täglichen Abflüssen der Donau am Pegel Hofkirchen in m³/s von November 1900 bis Dezember 2013
+- 40 Kopfzeilen mit Beschreibung, jeweils beginnend mit `#`, danach eine Zeile mit den Spaltennamen und die Daten
+- Einträge durch "`;`" getrennt und mit Leerzeichen aufgefüllt
+- Dezimaltrenner "`.`", kein Tausendertrenner
+- Datum mit Jahr-Monat-Tag (`YYYY-MM-DD`), keine Uhrzeit (`--:--`)
+- Fehlende Werte laut Kopfzeilen als -999, in `Original` kommen keine vor
+- Kodierung ISO-8859-1, betrifft nur die Kopfzeilen (z. B. `m³/s`)
+- Trennzeichen wie bei der deutschen, Dezimaltrenner wie bei der amerikanischen Konvention, daher Einlesen mit `read_delim()`, `skip = 40` und `trim_ws = TRUE`
+:::
+
+### Einlesen und Aufbereiten der Daten
+
+::: {.lm-solution}
+```{r}
+d_donau <- read_delim(
+  "daten/6342800.day",
+  locale = locale(decimal_mark = ".", grouping_mark = ","),
+  trim_ws = TRUE,
+  skip = 40,
+  col_types = cols(
+    `YYYY-MM-DD` = col_date(),
+    Original = col_double(),
+    .default = col_skip()
+  )
+) |>
+  select(Datum = "YYYY-MM-DD", Abfluss = Original) |>
+  mutate(
+    Monat = month(Datum, label = TRUE),
+    Jahr = year(Datum)
+  )
+```
+:::
+
+### Plots der Abflüsse
+
+::: {.lm-solution}
+Streuplot
+
+```{r}
+ggplot(data = d_donau, mapping = aes(x = Datum, y = Abfluss)) +
+  geom_point(alpha = 1 / 3) +
+  geom_smooth(method = "lm", formula = "y ~ x", se = FALSE)
+```
+
+Boxplot
+
+```{r}
+ggplot(data = d_donau) +
+  geom_boxplot(
+    mapping = aes(x = factor(Jahr), y = Abfluss),
+    outlier.alpha = 0.3,
+    outlier.size = 0.5
+  ) +
+  scale_x_discrete(breaks = seq(1900, 2010, by = 10)) +
+  labs(x = "Jahr", y = "Abfluss")
+```
+:::
+
+### Linearer Trend
+
+::: {.lm-solution}
+```{r}
+x <- as.numeric(d_donau$Datum)
+y <- d_donau$Abfluss
+xmid <- mean(x)
+ymid <- mean(y)
+beta <- sum((x - xmid) * (y - ymid)) / sum((x - xmid)^2)
+alpha <- ymid - beta * xmid
+R2 <- sum((alpha + beta * x - ymid)^2) / sum((y - ymid)^2)
+r2 <- cor(x, y)^2
+zw <- 100 * beta * 36500 / mean(y)
+
+paste0(
+  "alpha = ",
+  signif(alpha, 4),
+  ", beta = ",
+  signif(beta, 4),
+  ", R^2 = ",
+  signif(R2, 4),
+  ", r^2 = ",
+  signif(r2, 4)
+)
+
+paste0("Zuwachs in 100 Jahren: ", round(zw, 1), "%")
+```
+
+-   Bestimmtheitsmaß mit Werten auf der Ausgleichsgeraden
+
+-   Anstatt $R^2$ können wir auch den Korrelationskoeffizienten $r$ berechnen und quadrieren
+
+-   Zuwachs in 100 Jahren ist die Steigung der Ausgleichsgeraden $\beta$ mal 100 Jahre mal 365 Tage pro Jahr bezogen auf den Mittelwert und in Prozent
+:::
+
+### Statistische Kennwerte
+
+::: {.lm-solution}
+Kennwerte Abfluss
+
+```{r}
+summary(d_donau$Abfluss)
+paste0("Standardabweichung Abfluss: ", signif(sd(d_donau$Abfluss), 4))
+```
+:::
+
+### Standardabweichung für jedes Jahr
+
+::: {.lm-solution}
+```{r}
+d_donau_sd <- d_donau |>
+  group_by(Jahr) |>
+  summarize(sd = sd(Abfluss))
+d_donau_sd
+```
+:::
+
+### Standardabweichung über die Jahre
+
+::: {.lm-solution}
+```{r}
+ggplot(data = d_donau_sd, mapping = aes(x = Jahr, y = sd)) +
+  geom_line() +
+  geom_smooth(method = "lm", formula = "y ~ x", se = FALSE)
+```
+
+-   Im linearen Trend wächst die Standardabweichung
+:::
+
+### Jahre mit kleinster/größter Standardabweichung
+
+::: {.lm-solution}
+Jahre mit kleinster Standardabweichung
+
+```{r}
+jahre <- d_donau_sd |> slice_min(sd, n = 3) |> pull(Jahr)
+d_donau_min_sd <- d_donau |> filter(Jahr %in% jahre)
+ggplot(data = d_donau_min_sd, mapping = aes(x = Datum, y = Abfluss)) +
+  geom_line() +
+  facet_wrap(~Jahr, scales = "free_x", ncol = 1)
+```
+
+Jahre mit größter Standardabweichung
+
+```{r}
+jahre <- d_donau_sd |> slice_max(sd, n = 3) |> pull(Jahr)
+d_donau_max_sd <- d_donau |> filter(Jahr %in% jahre)
+ggplot(data = d_donau_max_sd, mapping = aes(x = Datum, y = Abfluss)) +
+  geom_line() +
+  facet_wrap(~Jahr, scales = "free_x", ncol = 1)
+```
+:::
+
+### Weitere Jahre mit besonderem Ereignis
+
+::: {.lm-solution}
+Jahre mit größtem und kleinstem Gesamtabfluss (Summe aller Tage)
+
+```{r}
+d_donau_jahressumme <- d_donau |>
+  group_by(Jahr) |>
+  summarize(Abfluss = sum(Abfluss)) |>
+  filter(Jahr > 1900) |>
+  arrange(Abfluss)
+jahre <- c(head(d_donau_jahressumme, 1)$Jahr, tail(d_donau_jahressumme, 1)$Jahr)
+d_donau_min_max <- d_donau |> filter(Jahr %in% jahre)
+ggplot(data = d_donau_min_max, mapping = aes(x = Datum, y = Abfluss)) +
+  geom_line() +
+  facet_wrap(~Jahr, scales = "free_x", ncol = 1)
+```
+
+- Jahr 1900 ausgelassen, da die Messungen erst am 1. November 1900 beginnen
+:::
+
+### Monats-Mittelwerte
+
+::: {.lm-solution}
+```{r}
+dd2 <- d_donau |>
+  group_by(Monat) |>
+  summarize(
+    mean = mean(Abfluss),
+    q25 = quantile(Abfluss, probs = 0.25),
+    q75 = quantile(Abfluss, probs = 0.75)
+  )
+
+ggplot(data = dd2, mapping = aes(group = 1)) +
+  geom_ribbon(
+    mapping = aes(x = Monat, ymin = q25, ymax = q75),
+    color = "blue",
+    fill = "light blue",
+    alpha = 1 / 2
+  ) +
+  geom_line(mapping = aes(x = Monat, y = mean), linewidth = 1) +
+  labs(y = "Abfluss")
+```
+
+-   Mittlerer Abfluss steigt zum Frühjahr an, im Herbst am kleinsten
+:::
+
+### Verteilung
+
+::: {.lm-solution}
+Verteilung als Histogramm
+
+```{r}
+ggplot(data = d_donau) +
+  geom_histogram(mapping = aes(x = Abfluss), binwidth = 30) +
+  labs(y = "", title = "Histogramm")
+```
+
+Empirische Verteilungsfunktion
+
+```{r}
+ggplot(data = d_donau) +
+  stat_ecdf(mapping = aes(x = Abfluss)) +
+  labs(y = "", title = "Empirische Verteilung")
+```
+
+Normalverteilung
+
+```{r}
+ggplot(data = d_donau) +
+  geom_histogram(
+    mapping = aes(x = Abfluss, y = after_stat(density)),
+    binwidth = 30
+  ) +
+  geom_function(
+    fun = \(x) dnorm(x, mean = mean(d_donau$Abfluss), sd = sd(d_donau$Abfluss)),
+    color = "red"
+  )
+```
+
+- Normalverteilung passt nicht gut
+
+QQ-Plot
+
+```{r}
+ggplot(data = d_donau, mapping = aes(sample = Abfluss)) +
+  stat_qq() +
+  stat_qq_line()
+```
+
+- Auch hier ist zu erkennen, dass die Verteilung linkssteil ist.
+:::
+:::
+
+::: {#exr-mobilitaetsbefragung}
+## Mobilitätsbefragung an der BO
+
+### Einlesen und Aufbereiten der Daten
+
+::: {.lm-solution}
+```{r}
+d_mb <- read_excel("daten/BefragungMVP2017_0.xlsx") |>
+  select(
+    geschlecht_id = V1_Ge,
+    fachbereich_id = V2_FB,
+    vm_heute_id = V3_VMheute,
+    ort_id = V5_Ort,
+    ort_ir = V51_OrtRuhr,
+    ort_nir = V52_Ortaußer,
+    zeit = V6_Zeit
+  ) |>
+  mutate(im_ruhrgebiet = ort_id != 9) |>
+  left_join(
+    read_excel("daten/BefragungMVP2017_0_kodierung.xlsx", sheet = "geschlecht"),
+    by = join_by(geschlecht_id)
+  ) |>
+  left_join(
+    read_excel("daten/BefragungMVP2017_0_kodierung.xlsx", sheet = "fachbereich"),
+    by = join_by(fachbereich_id)
+  ) |>
+  left_join(
+    read_excel("daten/BefragungMVP2017_0_kodierung.xlsx", sheet = "vm_heute"),
+    by = join_by(vm_heute_id)
+  ) |>
+  left_join(
+    read_excel("daten/BefragungMVP2017_0_kodierung.xlsx", sheet = "ort"),
+    by = join_by(ort_id)
+  ) |>
+  mutate(
+    ort = if_else(ort == "IR", ort_ir, ort),
+    ort = if_else(ort == "NIR", ort_nir, ort),
+    ort = replace_values(
+      ort,
+      "Wupperta" ~ "Wuppertal",
+      "Remschei" ~ "Remscheid",
+      "Mühlheim a.d. Ruhr" ~ "Mülheim"
+    )
+  ) |>
+  filter(!is.na(vm_heute)) |>
+  select(-ends_with("_id"), -ort_ir, -ort_nir)
+```
+
+- Für jedes Tabellenblatt der Kodierung ein eigenes `left_join()`
+- Auch in der Kodierung ist ein Ort falsch geschrieben ("Mühlheim a.d. Ruhr")
+:::
+
+### Häufigkeiten
+
+::: {.lm-solution}
+Angehörige der Fachbereiche
+
+```{r}
+ggplot(data = d_mb) +
+  geom_bar(
+    mapping = aes(x = fct_infreq(fachbereich), fill = fachbereich),
+    show.legend = FALSE
+  ) +
+  labs(y = "Anzahl", x = "Fachbereich")
+```
+
+- Mit `fct_infreq()` wird die Reihenfolge nach der Häufigkeit gewählt
+
+Fachbereiche und Verkehrsmittel
+
+```{r}
+ggplot(data = d_mb) +
+  geom_bar(
+    mapping = aes(x = fct_infreq(fachbereich), fill = vm_heute),
+    position = position_dodge(preserve = "single")
+  ) +
+  labs(y = "Anzahl", x = "Fachbereich", fill = "Verkehrsmittel")
+```
+
+- Mit `position = position_dodge(preserve = "single")` werden die Balken nebeneinander dargestellt
+
+Häufigste Orte
+
+```{r}
+orte <- d_mb |>
+  drop_na(ort) |>
+  group_by(ort) |>
+  summarize(n = n()) |>
+  slice_max(n, n = 5) |>
+  pull("ort")
+d_mb <- d_mb |>
+  mutate(
+    ort2 = case_when(
+      ort %in% orte ~ ort,
+      !is.na(ort) ~ "Andere"
+    ),
+    ort2 = factor(ort2, levels = c(orte, "Andere"))
+  )
+ggplot(data = drop_na(d_mb, ort2)) +
+  geom_bar(
+    mapping = aes(x = ort2, fill = ort2),
+    show.legend = FALSE
+  ) +
+  labs(y = "Anzahl", x = "Ort")
+```
+
+- Fehlende Orte bleiben `NA` und werden mit `drop_na()` weggelassen
+- Mit `ort2 = factor(ort2, levels = c(orte, "Andere"))` wird die Reihenfolge festgelegt
+:::
+
+### Wegstrecke und Fahrzeit
+
+::: {.lm-solution}
+```{r}
+d_e <- tibble(
+  ort = c(
+    "Essen",
+    "Dortmund",
+    "Herne",
+    "Wuppertal",
+    "Gelsenkirchen",
+    "Mülheim"
+  ),
+  entfernung = c(17.8, 15.4, 10.7, 21.4, 14.1, 27.2)
+)
+d_mb_e <- d_mb |> left_join(d_e, by = join_by(ort)) |> filter(!is.na(entfernung))
+ggplot(data = d_mb_e) +
+  geom_point(mapping = aes(x = entfernung, y = zeit, color = fachbereich)) +
+  scale_x_continuous(breaks = d_e$entfernung, minor_breaks = NULL) +
+  labs(x = "Entfernung", y = "Fahrzeit", color = "Fachbereich")
+```
+
+- Kein unmittelbarer Zusammenhang erkennbar
+:::
+
+### Fahrzeit nach Ort und Verkehrsmittel
+
+::: {.lm-solution}
+Fahrzeit und Ort
+
+```{r}
+ggplot(data = drop_na(d_mb, ort2)) +
+  geom_boxplot(mapping = aes(x = ort2, y = zeit)) +
+  labs(x = "Ort", y = "Fahrzeit")
+```
+
+- Aus Bochum ist man meist kurz unterwegs, bei "Andere" streut die Fahrzeit am stärksten
+
+Fahrzeit und Verkehrsmittel
+
+```{r}
+ggplot(data = d_mb) +
+  geom_boxplot(mapping = aes(x = vm_heute, y = zeit), varwidth = TRUE) +
+  labs(x = "Verkehrsmittel", y = "Fahrzeit")
+```
+
+- Mit `varwidth = TRUE` hängt die Breite der Boxen von der Anzahl der Beobachtungen ab
+- Mit dem ÖPNV ist man tendenziell länger unterwegs
+:::
+:::

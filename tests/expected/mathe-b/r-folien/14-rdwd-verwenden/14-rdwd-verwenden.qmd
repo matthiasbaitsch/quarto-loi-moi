@@ -1,0 +1,84 @@
+---
+title: Das Paket rdwd verwenden
+---
+
+[⬇ Projekt zu den Folien](14-rdwd-verwenden-projekt.zip){download="14-rdwd-verwenden-projekt.zip"}
+
+[⬇ Folien als PDF](14-rdwd-verwenden.pdf){download="14-rdwd-verwenden.pdf"}
+
+```{r}
+#| cache: false
+#| include: false
+library(gt)
+library(rdwd)
+library(knitr)
+library(tidyverse)
+
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+```
+
+
+## Regendaten einer Station
+
+```{r, message=FALSE}
+d <- selectDWD(name = "Bochum", res = "daily", var = "kl", per = "historical", current = TRUE) |>
+  dataDWD(read = FALSE) |>
+  readDWD(varnames = TRUE) |>
+  mutate(datum = ymd(MESS_DATUM))
+ggplot(data = d) + geom_col(mapping = aes(x = datum, y = RSK.Niederschlagshoehe))
+```
+
+
+## Parameter von `selectDWD`
+
+- `name` : Name der Station
+- `id` : Stationsnummer (statt Name)
+- `res` : Resolution ("daily", "hourly")
+- `var` : Variable ("kl", "more_precip")
+  - "kl" : Verschiedene Klimadaten (mit Niederschlag)
+  - "more_precip" : Weitere Niederschlagsdaten
+- `per` : Period ("recent", "historical")
+  - "recent" : Die letzten 500 Tage
+  - "historical" : Alle vorliegenden Daten
+
+
+## Lage der Stationen
+
+```{r}
+data("geoIndex")
+geoIndex |> select(-display)
+```
+
+
+## Daten über die Stationen
+
+```{r}
+data("metaIndex")
+metaIndex
+```
+
+
+## Stationen mit `findID`
+
+```{r}
+ids <- findID("Berlin", exactmatch = FALSE, quiet = TRUE)
+metaIndex |>
+  filter(Stations_id %in% ids, res == "daily", var == "kl", per == "historical") |>
+  select(Stationsname, von_datum, bis_datum)
+```
+
+[]{.down40}
+
+- Zwei Stationen in Süddeutschland ausgewählt
+
+## Stationen filtern
+
+```{r}
+metaIndex |>
+  filter(str_starts(Stationsname, "Berlin"), res == "daily", var == "kl", per == "historical") |>
+  select(Stationsname, von_datum, bis_datum)
+```
+
+[]{.down40}
+
+- Nur Berliner Stationen ausgewählt

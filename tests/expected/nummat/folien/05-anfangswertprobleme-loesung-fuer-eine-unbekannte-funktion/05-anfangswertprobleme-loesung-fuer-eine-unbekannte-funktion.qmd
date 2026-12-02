@@ -6,6 +6,23 @@ title: 'Anfangswertprobleme: Lösung für eine unbekannte Funktion'
 
 ```{=typst}
 #notiz("notizen/02 - Lösung für eine unbekannte Funktion.pdf", 2)
+```
+
+## Anfangswertproblem erster Ordnung
+
+[]{.down30}
+
+::: {#def-anfangswertproblem-erster-ordnung}
+## Anfangswertproblem erster Ordnung
+
+In einem [Anfangswertproblem]{.neuerbegriff} ist eine Funktion gesucht, die eine Differentialgleichung erfüllt und gleichzeitig an einer vorgegebenen Stelle einen bestimmten Funktionswert annimmt. Mathematisch formuliert lautet das Problem: Gesucht ist eine Funktion $y : \R \to \R$ mit
+$$
+  y'(x) = F(x, y(x)) \quad\text{und}\quad y(x_0) = y_0,
+$$
+wobei $F : \R^2 \to \R$ die Differentialgleichung definiert und $y_0$ der vorgegebene Funktionswert an der Stelle $x_0$ ist.
+:::
+
+```{=typst}
 #notiz("notizen/02 - Lösung für eine unbekannte Funktion.pdf", 3)
 ```
 

@@ -1,0 +1,260 @@
+---
+title: Erste Schritte in R und Positron
+execute:
+  cache: true
+---
+
+[⬇ Projekt zu den Folien](01-erste-schritte-projekt.zip){download="01-erste-schritte-projekt.zip"}
+
+[⬇ Folien als PDF](01-erste-schritte.pdf){download="01-erste-schritte.pdf"}
+
+```{r}
+#| cache: false
+#| include: false
+library(sf)
+library(giscoR)
+library(patchwork)
+library(tidyverse)
+source("skripte/read-data-erste-schritte.R")
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+```
+
+# Beispiele zum Einstieg
+
+## Beispiel 1: Pinguine
+
+```{r}
+ggplot(data = penguins) +
+  geom_point(mapping = aes(x = flipper_len, y = body_mass, colour = species), size = 2) +
+  labs(x = "Flossenlänge [mm]", y = "Körpermasse [g]", colour = "Art")
+```
+
+- 344 Pinguine, drei Arten, Antarktis 2007–2009
+- Variablen: Art, Insel, Schnabel, Flosse, Masse, Geschlecht, Jahr
+- Datensatz zu Demonstrationszwecken, in R enthalten
+
+## Beispiel 2: Monatlicher Niederschlag (alle Stationen)
+
+```{r}
+#| code-fold: true
+
+ggplot(data = d_ns_monat) +
+  geom_boxplot(mapping = aes(x = Monat, y = Niederschlag)) +
+  coord_fixed(0.025) +
+  labs(title = "Monatliche Niederschläge (alle Stationen)")
+```
+
+- Tageswerte mehrerer Stationen des Deutschen Wetterdienstes
+- Boxplot: Verteilung der Monatssummen für jeden Monat
+- Wie man Boxplots liest, kommt bei den statistischen Grundlagen
+
+## Beispiel 3: Monatlicher Niederschlag (Stationen)
+
+```{r}
+#| code-fold: true
+
+ggplot(data = d_ns_monat) +
+  geom_boxplot(mapping = aes(x = Monat, y = Niederschlag, fill = Station)) +
+  coord_fixed(0.025) +
+  labs(title = "Monatliche Niederschläge (nach Stationen)")
+```
+
+- Gleiche Daten, im Code kommt nur `fill = Station` dazu
+- Unterschiede zwischen den Stationen werden sichtbar
+
+## Beispiel 4: Mittlerer Jahresniederschlag
+
+```{r}
+#| code-fold: true
+
+# Dataframes für Deutschlandkarte
+d_de <- gisco_get_nuts(country = "Germany", nuts_level = 0, resolution = 03)
+d_bl <- gisco_get_nuts(country = "Germany", nuts_level = 2, resolution = 03)
+
+# Dataframes für ausgewählte Stationen und Jahreswerte
+d_stat_a <- d_stat |> filter(Station %in% unique(d_ns$Station))
+d_ns_jahr <- d_ns |>
+  filter(!is.na(Niederschlag)) |>
+  group_by(Station, Jahr) |>
+  summarise(n = n(), Niederschlag = sum(Niederschlag)) |>
+  filter(n >= 365) |>
+  summarise(n = n(), Niederschlag = mean(Niederschlag)) |>
+  ungroup()
+
+# Plot auf Landkarte
+p1 <- ggplot() +
+  geom_sf(data = d_bl, fill = NA, color = "lightcoral", linewidth = 0.5) +
+  geom_sf(data = d_de, fill = NA, color = "slategray", linewidth = 0.75) +
+  geom_sf(data = d_stat, alpha = 0.2) +
+  geom_sf(
+    data = d_stat_a,
+    mapping = aes(fill = Station),
+    shape = 21,
+    color = "black",
+    size = 2.5,
+    show.legend = FALSE
+  ) +
+  theme_void()
+
+# Plot der Niederschläge
+p2 <- ggplot(data = d_ns_jahr) +
+  geom_col(
+    mapping = aes(
+      x = reorder(Station, desc(Niederschlag)),
+      y = Niederschlag,
+      fill = Station
+    ),
+    color = "black",
+    show.legend = FALSE
+  ) +
+  labs(title = "Mittlerer jährlicher Niederschlag", x = NULL, y = NULL) +
+  theme(axis.text.x = element_text(angle = 30, vjust = 1, hjust = 1))
+
+# Anzeigen
+p1 + p2
+```
+
+- Karte und Balkendiagramm in einer Grafik
+- Mittelwert nur aus vollständigen Jahren
+- Kartendaten aus dem Paket `giscoR`
+
+## Von den Daten zu den Folien
+
+[Tageswerte der Niederschläge](daten/produkt_nieder_tag_18900101_20231231_04625.txt) an den verschiedenen Stationen vom Deutschen Wetterdienst
+
+- Daten aus den Dateien im Ordner `daten`
+- Einlesen mithilfe von `skripte/read-data-erste-schritte.R`
+
+[]{.down10}
+
+### Wie entstehen daraus die Folien?
+
+1. Daten aus Datei einlesen, Monatswerte ermitteln
+1. Grafiken erstellen
+1. Daraus zusammen mit Text das HTML-Dokument erzeugen
+
+[]{.down10}
+
+### Und wie funktioniert das?
+
+1. Wir schreiben Text und R-Anweisungen in Quarto-Markdown-Datei
+1. [Quarto](https://quarto.org) erstellt daraus das HTML-Dokument
+
+## Was wir uns hierzu anschauen werden
+
+[]{.down100}
+
+1. Statistische Grundlagen
+1. Daten visualisieren mit ggplot2
+1. Daten einlesen und aufbereiten
+1. Basics der Programmiersprache R
+1. Arbeiten mit der Programmierumgebung Positron
+
+# Was ist R und was ist Positron?
+
+## R und Positron
+
+![](bilder/logos.svg)
+
+### Programmiersprache R
+
+- Programmiersprache für Statistik und Datenvisualisierung
+- Frei verfügbar, erste Version 1993 veröffentlicht
+- Keine Angst: Das wird keine Informatikvorlesung
+
+[]{.down10}
+
+### Arbeitsumgebung Positron
+
+- Grafische Oberfläche zur Datenanalyse mit R (und Python)
+- Von Posit, den Entwicklern von RStudio, basiert auf VS Code
+- Wir verwenden Quarto-Markdown für die Erstellung von Dokumenten
+
+## Die Oberfläche von Positron
+
+![](bilder/positron.svg)
+
+1. Editor: Hier geben Sie Ihren Text und Programmcode ein
+1. Variablen (u. a.): Aktuell definierte Variablen
+1. Konsole (u. a.): Hier können Sie direkt R-Befehle eingeben
+1. Plots (u. a.): Ausgabe der Grafiken
+
+# Quarto-Markdown in Positron
+
+## Reproduzierbare Statistik
+
+[]{.down20}
+
+### Traditionelle Arbeitsweise (zum Beispiel mit Word)
+
+- Statistische Untersuchungen mit speziellem Programm
+- Ergebnisse und Grafiken von Hand in Dokument übernehmen
+- Vorteile: Einfach, gewohnte Arbeitsweise
+- Nachteile: Fehler in Berechnung – zurück auf Start!
+- Weg von den Daten zum Dokument nicht reproduzierbar
+
+[]{.down20}
+
+### Arbeiten mit Quarto
+
+- Quarto-Dokument fasst Text und Berechnungen zusammen
+- Daraus wird PDF/HTML/Word/PPT erzeugt (ähnlich wie mit LaTeX)
+- Vorteile: Änderungen einfach, nachvollziehbar, reproduzierbar
+- Nachteile: Ungewohnte Arbeitsweise, Lernkurve
+
+## Möglichkeiten mit Quarto
+
+[]{.down100}
+
+- Kurze Berichte erstellen
+- Präsentationen (Sie schauen gerade eine an) vorbereiten
+- [Ganze Bücher schreiben](https://r4ds.hadley.nz)
+- [Interaktive Webapplikationen entwickeln (mit Shiny)](https://shiny.posit.co/r/gallery/)
+- [Sammlung von Beispielen zu Quarto](https://quarto.org/docs/gallery/)
+- [Video zur Einführung (englisch)](https://youtu.be/_f3latmOhew?si=bGnCJk9dwSYG6cLK)
+
+## Ein einfaches Beispiel
+
+![](bilder/quarto-hello-world.png)
+
+- links: Eingabe in Quarto Markdown
+- rechts: Ausgabe in HTML
+
+- [Quelle](https://quarto.org/docs/computations/r.html)
+
+## Quarto konvertiert Quarto-Markdown
+
+[]{.down140}
+
+![](bilder/qmd-how-it-works.png)
+
+## Quarto-Markdown-Dokumente
+
+![](bilder/quarto-markdown.svg)
+
+### Ein Quarto-Markdown-Dokument
+
+- ist eine reine Textdatei mit der Erweiterung .qmd
+- beginnt mit ein paar Grundeinstellungen (oben nicht dargestellt)
+- danach kommt
+  - Text in spezieller Markdown-Schreibweise
+  - Blöcke mit R-Code, die so genannten Codezellen (auch "Chunks")
+
+## Quarto-Markdown in Positron
+
+![](bilder/quarto-markdown-positron.svg)
+
+- Codezellen lassen sich einzeln oder alle zusammen ausführen
+- Ergebnisse erscheinen in der Konsole, Grafiken im Plots-Bereich
+
+# Zusammenfassung
+
+## Zusammenfassung
+
+[]{.down100}
+
+- R ist eine Programmiersprache für Statistik und Datenvisualisierung
+- Positron ist die Arbeitsumgebung, in der wir mit R arbeiten
+- Ein Quarto-Markdown-Dokument (.qmd) verbindet Text und Codezellen
+- Quarto erzeugt daraus ein reproduzierbares Dokument (HTML, PDF, …)
+- Wie das funktioniert sehen Sie im Aufgabenblatt

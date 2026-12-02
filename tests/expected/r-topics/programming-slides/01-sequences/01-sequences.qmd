@@ -2,6 +2,8 @@
 title: Sequences
 ---
 
+[⬇ Project](01-sequences-project.zip){download="01-sequences-project.zip"}
+
 ## Sequences in R
 
 A sequence as a vector:

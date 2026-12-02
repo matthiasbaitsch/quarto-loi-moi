@@ -47,6 +47,10 @@ def F(x, y):
     return x - y
 
 
+def y_exact(x):
+    return 2 * np.exp(-x) + x - 1
+
+
 h = 0.2
 ```
 
@@ -66,6 +70,12 @@ y[2] = y[1] + h * F(x[1], y[1])
 y[3] = y[2] + h * F(x[2], y[2])
 y[4] = y[3] + h * F(x[3], y[3])
 print(y)
+
+xe = np.linspace(0, 0.8, 100)
+plt.plot(xe, y_exact(xe), color="black", label="exakt")
+plt.plot(x, y, "o-", label="Euler")
+plt.legend()
+plt.show()
 ```
 :::
 

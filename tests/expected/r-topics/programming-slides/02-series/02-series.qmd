@@ -2,6 +2,8 @@
 title: Series
 ---
 
+[⬇ Project](02-series-project.zip){download="02-series-project.zip"}
+
 ## Partial sums in R
 
 `cumsum` computes all partial sums at once:

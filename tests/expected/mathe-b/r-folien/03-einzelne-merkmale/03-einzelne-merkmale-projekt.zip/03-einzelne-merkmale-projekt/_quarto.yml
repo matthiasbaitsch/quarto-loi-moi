@@ -1,0 +1,9 @@
+subtitle: "Mathematik B"
+author: "Matthias Baitsch"
+lang: de
+
+execute:
+  echo: true
+
+format: 
+  tinh-slides-revealjs: default
