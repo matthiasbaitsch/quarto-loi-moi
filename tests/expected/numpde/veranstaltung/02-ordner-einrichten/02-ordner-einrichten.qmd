@@ -1,0 +1,38 @@
+---
+title: Ordner für die Vorlesung einrichten
+subtitle: Numerik partieller Differentialgleichungen
+format:
+  tinh-slides-revealjs: default
+---
+
+## Sinnvolle Ordnerstruktur für die Vorlesung
+
+Die Zip-Datei enthält eine Ordnerstruktur für das Modul:
+
+```
+numerik-partieller-dgln/
+├── folien/                          Folien als PDF, eigene Notizen
+├── aufgaben/                        Aufgabenblätter
+├── projekt-folien/                  Notebooks zu den Vorlesungen
+├── projekt-aufgaben/                Notebooks zu den Übungen
+├── julia-und-jupyter-notebooks/     Aus der Einführung, hierher verschieben
+└── ...                              Eigene Ordner
+```
+
+::: {.panel-tabset}
+## Organisation
+
+- Ordner `folien` und `aufgaben` für PDF-Dokumente
+- Projektordner für Jupyter-Notebooks
+- Ordner für Notebooks aus Julia-Einführung
+- Weitere Ordner nach Ihrem Bedarf
+
+## Einrichten
+
+1. [Ordnerstruktur herunterladen ⬇](numerik-partieller-dgln.zip){download="numerik-partieller-dgln.zip"}
+1. In Ordner für Masterstudium entpacken
+1. Workspace in `projekt-folien` mit Doppelklick öffnen
+1. Datei `instantiate.jl` öffnen und ausführen (▷ oben rechts)
+   
+   → Beim ersten Mal dauert das bis zu zehn Minuten
+:::

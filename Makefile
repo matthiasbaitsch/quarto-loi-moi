@@ -6,7 +6,9 @@ COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-par
 	examples/r-topics/learning-material/theory-slides examples/r-topics/learning-material/programming-slides \
 	examples/nummat/lernpfad/aufgaben \
 	examples/nummat/lernpfad/folien examples/nummat/lernpfad/skript \
-	examples/nummat/lernpfad/veranstaltung examples/numpde/lernpfad/aufgaben examples/mathe-b/lernpfad/aufgaben \
+	examples/nummat/lernpfad/veranstaltung examples/numpde/lernpfad/aufgaben examples/numpde/lernpfad/folien \
+	examples/numpde/lernpfad/veranstaltung \
+	examples/mathe-b/lernpfad/aufgaben \
 	examples/mathe-b/lernpfad/r-folien
 LEARNING_MATERIALS = examples/python-flat/learning-material examples/julia-parts/learning-material \
 	examples/r-topics/learning-material examples/mathe-b/lernpfad examples/nummat/lernpfad examples/numpde/lernpfad
@@ -56,6 +58,8 @@ render-nummat: examples
 render-numpde: examples
 	-quarto call engine julia kill
 	quarto render examples/numpde/lernpfad/aufgaben --execute-daemon 300
+	quarto render examples/numpde/lernpfad/folien
+	quarto render examples/numpde/lernpfad/veranstaltung
 
 # R packages from the R installation, as in Mathematik B
 render-mathe-b: examples

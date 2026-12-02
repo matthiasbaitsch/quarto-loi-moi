@@ -2,23 +2,18 @@
 
 ## Next
 
-### 1. Migrate numPDE
-
-- [ ] Course slides of numPDE (`veranstaltung/<name>/`, a folder `zip/<name>/` becomes `<name>.zip`, see ANALYSIS), as numMat's: standalone building blocks in `bausteine/veranstaltung/`, collection `lernpfad/veranstaltung/`.
-- [ ] Migrate numPDE: as numMat; also groups by topic in folders, `.lm-` markers, code from `notebook.qmd` into the exercises, `${notebook}` → `${work-files}`, slides with `slides-with-notebook` (`folien/projekt/notebook.qmd` → `folien/_notebook/`); compare `c/` with today's.
-
-### 2. Get ready for Mathe B
+### 1. Get ready for Mathe B
 
 - [ ] Slides as a project (Mathe B's R slides): recipe `slides-with-project` (`include: slides`), the slides as `.qmd` with the folders of the compartment in a folder, zipped by `archive` with `add`, linked on the links page (`links`). Files from outside the source material the project needs (extension, `_brand`, `_bcd-setup.R`). Keep in mind: `copyFolders` in `quarto-file-action.ts` decides by `exercise-scaffold` in `process` whether it writes work files (without `src/` and `zip/`). See ANALYSIS.
 - [ ] Let loimoi take care of decktape
 - [ ] Add download linkt for pdf to slides
 
-### 3. Migrate Mathe B
+### 2. Migrate Mathe B
 
 - [ ] Mathe B to the new names and settings files, as numPDE and numMat.
 - [ ] Move from `examples/mathe-b` into the real `lernpfad/aufgaben`; commit loi-moi and the `loimoi` branches of the submodules.
 
-### 4. Clean up tinh
+### 3. Clean up tinh
 
 - [ ] Get rid of tinh's exercise part once numMat, numPDE and Mathe B are migrated to loi-moi.
 
@@ -37,6 +32,7 @@
 - [ ] Validate the project against SPEC at the very beginning of the pre-render (configuration files, keys, values, folders, recipes), instead of checks spread over the code; an error afterwards is a programming error. Needed once loi-moi is used by others.
 - [ ] Check for files kept identical on purpose (e.g. `src/` code across building blocks), error if they diverge; as in Informatik (`skripte/duplikate.txt`, pre-commit hook).
 - [ ] Render the public examples on GitHub (workflow: pre-render, `quarto render`, tests) and publish them on GitHub Pages.
+- [ ] Absolute links in PDF slides: a relative link (e.g. `${work-files}` on the links page) does not work in a downloaded PDF. numPDE's `folien` set `links` by hand with `${site}` and the output path written out (`${site}/lernpfad/folien/c/${folder-name}/${work-files}`); loi-moi knows `site` and the output folder, so it could make the links absolute itself, e.g. with `link-format: pdf`. Quarto does not find files linked only from a PDF: numPDE copies the zips with `project: resources`.
 - [ ] `link-format` (setting of course or collection, `html` or `pdf`: which rendered file the teacher link pages link to, e.g. `pdf` for numMat's `folien`, rendered with Typst) repeats what the collection's Quarto configuration already says: derive it from the format there (HTML formats → `html`, Typst or PDF → `pdf`), as `lang` and `output-dir` are, and drop the setting. Not urgent: the teacher link pages already fall back to the other format if only that one was rendered. Keep in mind: download links in the slides ("slides as PDF" as in Mathe B) also need to know which files exist after rendering.
 
 ## Done
@@ -86,3 +82,5 @@
 - [x] Migrate numMat: `aufgaben`, `folien`, `skript` and `veranstaltung` on loi-moi (`_collection.yml` with `recipe`, `_loimoi.yml`, `lang` in `_common.yml`), all exercises in the new format, the current loi-moi in the course; course slides as standalone building blocks in `bausteine/veranstaltung/`; the course's scripts `make-learning-path.jl` and `copy-templates.jl` removed.
 - [x] Solution sheet with executed code (Mathe B): nothing to do, the solution has executable cells and the folders of the compartment (e.g. `daten/`) next to it; checked by rendering Mathe B's sheet 10.
 - [x] Solutions: headings inside exercises are shown (old: only title and solution). Decided to keep it: they give the solution its structure (e.g. Mathe B sheet 10); an exercise whose headings stay empty in the solution is fixed in the course (Mathe B sheet 03, in its `todo.md`). Dropping empty headings (as the scaffold drops exercises with headings only) was considered and not done.
+- [x] Course slides of numPDE as numMat's: standalone building blocks in `bausteine/veranstaltung/` (`einfuehrung`, `ordner-einrichten` with the folder structure in `folien/zip/`), collection `lernpfad/veranstaltung/` with the recipe `slides`; same content, in numbered product folders (`01-einfuehrung/01-einfuehrung.pdf`).
+- [x] Migrate numPDE: as numMat (`_loimoi.yml`, `_common.yml`, `_collection.yml`; the old script, `about.yaml`, `bausteine/00-templates/` and `copy-templates.jl` removed; the root environment checked in, `make update-packages` copies it into the students' folder structure); slides with `slides-with-notebook` (`folien/projekt/` → `folien/_notebook/`, `.tinh-` → `.lm-` markers, the `# ...` cells tinh inserted now explicit `.lm-scaffold` blocks), the notebook link on the slides absolute by hand (see Later), the zips copied by `project: resources`; building blocks in group folders `01-bohrpfahl/`, `02-waermeleitung/`; `c/` compared with the old one after each step: same content, slides and notebooks in product folders, links page without the heading "Material", the notebook title as a header cell, tinh's macros no longer expanded (`\R` → `\mathbb{R}` in the source). The exercises (`.lm-` markers, code from `notebook.qmd`, `${work-files}`) were on loi-moi before.

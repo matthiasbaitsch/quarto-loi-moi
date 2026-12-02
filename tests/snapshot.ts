@@ -28,7 +28,7 @@ export const snapshots: Record<string, Snapshot> = {
   "r-topics": { learningMaterial: "learning-material", collections: ["exercises", "theory-slides", "programming-slides"] },
   "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben", "r-folien"] },
   "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "skript", "veranstaltung"] },
-  "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben"] },
+  "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "veranstaltung"] },
 };
 
 // Whether the example and its source material are on this machine
