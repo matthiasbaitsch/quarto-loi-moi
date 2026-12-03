@@ -520,7 +520,7 @@ Keys of every action:
 | `links` | label → file of the links for `insert-links-page`, with placeholders | none |
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
-`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text); skipped for a product without `.qmd` files in `from`, its `provides` not set.
+`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text); skipped for a product without code cells in `from` (e.g. paper-only exercises), its `provides` not set.
 
 | Key | Meaning | Default |
 |---|---|---|

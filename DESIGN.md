@@ -98,6 +98,7 @@ classDiagram
     appendNode(node: QmdNode) QmdDocument
     map(f: QmdNode → QmdNode[]) QmdDocument
     forEach(f: QmdNode → void)
+    hasCode() boolean
   }
   class QmdNode {
     <<abstract>>
@@ -136,7 +137,7 @@ classDiagram
 Remarks:
 
 - `read(...files)`: headers merged, error if values clash
-- `write(file)`: a Quarto file; `ipynb()` the document as a Jupyter notebook
+- `write(file)`: a Quarto file; `ipynb()` the document as a Jupyter notebook, title and subtitle as a heading cell, the rest of the header dropped
 - `map(f)`: each node replaced by `f(node)` (none, itself, or several); a `QmdDiv` maps its children first
 - `transformText(f)`: a new node with `f` applied to each line of text; a `QmdDiv` only to its children (its opening line holds fixed things); a `QmdCodeCell` unchanged, as its code may use `${…}` itself (shell, JavaScript)
 - `options()`: read from the `#|` lines when asked, so they always match the lines
@@ -407,7 +408,7 @@ Remarks:
 - `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set, `heading` as the first line; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
 - `QuartoFileAction` copies the folders of the compartments next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.`, `…_files` and `…_cache` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
-- `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without `.qmd` files in `from` (`true` for every other action)
+- `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without code cells in `from` (`true` for every other action)
 - `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder an earlier action filled
 - `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ProductFolder` (`shelfFolder` plus `${folder-name}`), takes the actions that run for the kit (`runs`), adds their values from `provides` to the product sheet (`file()` of the action), runs them in order in that folder
 
