@@ -2,23 +2,20 @@
 
 ## Next
 
-### 1. Get ready for Mathe B
+### 1. Migrate Mathe B
 
-- [ ] Let loimoi take care of decktape
-- [ ] Add download linkt for pdf to slides
+- [ ] `statistik-skript` with `notes`. Open: the parts of the book (numMat takes them from `_about.yml` of group folders, Mathe B's building blocks are side by side in the submodule); `_bcd-setup.qmd`, `_bcd-setup.R` and the `.bib`.
+- [ ] `statistik-folien` (Typst). Open: the slides use `../skript/00-bilder` and `../skript/01-daten`, folders of another compartment; loi-moi copies only those of the compartment itself.
+- [ ] `weitere-unterlagen`: three zips from loose files, no Quarto document; no recipe fits yet (as Informatik's archive without a `quarto-file` action, see Later).
+- [ ] `lernpfad/_common.yml` for what all collections share (`pre-render`, `lang`, `author`), as numPDE and numMat.
 
-### 2. Migrate Mathe B
-
-- [ ] Mathe B to the new names and settings files, as numPDE and numMat.
-- [ ] Move `r-folien-alle` from the mathe-b example into the course (replaces `content.yml` and the chapter list by hand); `freeze: auto`: decide whether `_freeze/` is committed; `r-folien` the same (knitr's cache is lost, loi-moi clears `c/` before each render).
-- [ ] Move from `examples/mathe-b` into the real `lernpfad/aufgaben`; commit loi-moi and the `loimoi` branches of the submodules.
-
-### 3. Clean up tinh
+### 2. Clean up tinh
 
 - [ ] Get rid of tinh's exercise part once numMat, numPDE and Mathe B are migrated to loi-moi.
 
 ## Later
 
+- [ ] Subtitles in assignment papers
 - [ ] Selection of building blocks by subtree, products in folder order, so no product list is needed (e.g. `folien-r-alle` only the R building blocks of Mathe B; r-topics `theory-slides` and `programming-slides`). Not needed yet: Mathe B, the only course with several subtrees, lists its products by hand.
 - [ ] Try to simplify recipes. Parameters stay: filled into each recipe that has the slot, they are clear, and setting them is preferred over writing recipes of one's own.
 - [ ] Recipes for all slides; Informatik (C#). Its projects (C# solution for the slides, start code, sample solution) are folders of the building block, not derived from the `.qmd`: recipes `slides-with-code` and `exercises-with-code` (`-with-notebook`, `-with-project`: the document itself in another form), each an `archive` without a `quarto-file` action, the sample solution as `${base-name}-musterloesung-${hash}` without `provides`. Missing:
@@ -34,6 +31,8 @@
 - [ ] Render the public examples on GitHub (workflow: pre-render, `quarto render`, tests) and publish them on GitHub Pages.
 - [ ] Absolute links in PDF slides: a relative link (e.g. `${work-files}` on the links page) does not work in a downloaded PDF. numPDE's `folien` set `links` by hand with `${site}` and the output path written out (`${site}/lernpfad/folien/c/${folder-name}/${work-files}`); loi-moi knows `site` and the output folder, so it could make the links absolute itself, e.g. with `link-format: pdf`. Quarto does not find files linked only from a PDF: numPDE copies the zips with `project: resources`.
 - [ ] `link-format` (setting of course or collection, `html` or `pdf`: which rendered file the teacher link pages link to, e.g. `pdf` for numMat's `folien`, rendered with Typst) repeats what the collection's Quarto configuration already says: derive it from the format there (HTML formats → `html`, Typst or PDF → `pdf`), as `lang` and `output-dir` are, and drop the setting. Not urgent: the teacher link pages already fall back to the other format if only that one was rendered. Keep in mind: download links in the slides ("slides as PDF" as in Mathe B) also need to know which files exist after rendering.
+- [ ] Let loimoi take care of decktape
+- [ ] Image paths with spaces (`![](bilder/Screenshot 1.png)`, valid in Pandoc): `copyImages` in `quarto-file-action.ts` takes the path up to the first space and fails with "Image not found". Mathe B's screenshots were renamed instead.
 
 ## Done
 
@@ -86,3 +85,8 @@
 - [x] Migrate numPDE: as numMat (`_loimoi.yml`, `_common.yml`, `_collection.yml`; the old script, `about.yaml`, `bausteine/00-templates/` and `copy-templates.jl` removed; the root environment checked in, `make update-packages` copies it into the students' folder structure); slides with `slides-with-notebook` (`folien/projekt/` → `folien/_notebook/`, `.tinh-` → `.lm-` markers, the `# ...` cells tinh inserted now explicit `.lm-scaffold` blocks), the notebook link on the slides absolute by hand (see Later), the zips copied by `project: resources`; building blocks in group folders `01-bohrpfahl/`, `02-waermeleitung/`; `c/` compared with the old one after each step: same content, slides and notebooks in product folders, links page without the heading "Material", the notebook title as a header cell, tinh's macros no longer expanded (`\R` → `\mathbb{R}` in the source). The exercises (`.lm-` markers, code from `notebook.qmd`, `${work-files}`) were on loi-moi before.
 - [x] Slides as a project (Mathe B's R slides): recipe `slides-with-project`, the slides as `.qmd` with the folders of the compartment in a folder, zipped by `archive` with `add` (entries starting with `./` relative to the collection folder, e.g. `_brand`), linked on the links page as a download; Mathe B's `r-folien` in the example, r-topics `programming-slides`. Open: in a project, `copyFolders` in `quarto-file-action.ts` would also copy the compartment's `src/` and `zip/`; Mathe B's R slides have none.
 - [x] All slides in one document (Mathe B's `r-folien-alle`, Informatik's `folien-alle`): a collection whose Quarto project is a book, recipe `slides-book` (the product title as chapter title, steps `demote-headings`: `#` → `##`, and `remove-pauses`: `. . .` removed); products copied from the slides collection; a book on the teacher link pages labelled with its `book: title` (word `notes-label` removed); r-topics `all-slides` from `theory-slides` (now with `#` sections and a pause), Mathe B's `r-folien-alle` in the mathe-b example with `freeze: auto`.
+- [x] PDF download link on the slides: Mathe B's `r-folien` set it with the parameter `links` (`Folien als PDF: "${base-name}.pdf"`); the PDF itself is not made by loi-moi (decktape, see Later).
+- [x] `r-folien-alle` in the course: recipe `slides-book` instead of `content.yml` and the chapter list by hand; `freeze: auto`, `_freeze/` not committed.
+- [x] `lernpfad/aufgaben` in the course from `examples/mathe-b` (`_collection.yml`, recipe `exercises-with-project`); the submodules back on `main`.
+- [x] Mathe B `r-folien` with `freeze: auto`, as `r-folien-alle` (knitr's cache is lost, loi-moi clears `c/` before each render); also in the example.
+- [x] Mathe B `veranstaltung` on loi-moi: recipe `slides-with-project` as `r-folien` (`product-title: Mathematik B`, since the recipe sets the slide title; `lang: de` in `_metadata.yml`, before from the main `_quarto.yml`), in the example and the golden files; design files of the building block in `_source/`, two screenshots renamed (image paths with spaces, see Later).
