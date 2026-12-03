@@ -1,3 +1,5 @@
+# Definition
+
 ## Power series
 
 $\sum a_k x^k$ converges for $|x| < R$ with

@@ -1,0 +1,15 @@
+project:
+  type: book
+  output-dir: ../../../../__output/r-topics/all-slides
+  pre-render: _extensions/loimoi/pre-render.ts
+
+# The chapters, written by loi-moi
+metadata-files:
+  - generated/_chapters.yml
+
+book:
+  title: All theory slides
+  chapters:
+    - index.qmd
+
+lang: en

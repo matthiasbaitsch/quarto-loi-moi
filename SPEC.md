@@ -124,6 +124,10 @@ Remarks:
 
 - **Course notes:** a Quarto book, the collection; each product a chapter, grouped in parts by group title
 
+### All slides
+
+- **All slides:** the slide sets in one document, a Quarto book like course notes; each slide set a chapter
+
 ## Source material
 
 Examples for folder layout
@@ -232,7 +236,7 @@ metadata-files:
   - ../_common.yml
 ```
 
-loi-moi uses the collection's Quarto configuration as Quarto resolves it (with `metadata-files`): `lang`, `output-dir` and the project type (`book`: course notes).
+loi-moi uses the collection's Quarto configuration as Quarto resolves it (with `metadata-files`): `lang`, `output-dir`, the project type (`book`: course notes, all slides) and the title of a book (`book: title`).
 
 ### Teacher link pages
 
@@ -241,7 +245,7 @@ A program of its own, `_extensions/loimoi/write-teacher-link-pages.ts`, run with
 - `links.html`: links to the local output, to check
 - `links-site.html`: links to the published site
 
-A row per product, for a book one link to its `index.html`.
+A row per product, for a book one link to its `index.html`, labelled with the book's title (otherwise the name of the collection folder).
 
 ### Recipes
 
@@ -468,6 +472,20 @@ book:
     - index.qmd
 ```
 
+### All slides
+
+The collection is a Quarto book as for course notes, its products and compartment as in the collection of the slides (e.g. `compartment: slides`). The predefined recipe `slides-book.yml`, the product title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
+
+```yml
+procedure:
+  - action: quarto-file
+    name: "${base-name}"
+    title: "${product-title}"
+    process: [demote-headings, remove-pauses]
+```
+
+Speaker notes stay as they are.
+
 ## Usage
 
 - `quarto render` in a collection folder makes and renders that collection.
@@ -529,6 +547,8 @@ Processing steps (`process`):
 | `exercise-solution` | keeps what belongs into the solution |
 | `notebook-scaffold`, `notebook-solution` | keep what belongs into the scaffold or the final state of a notebook |
 | `insert-links-page` | inserts the `links` of the action right after the header, one paragraph `[⬇ label](file){download="file"}` each; a link whose file still has a placeholder left out, nothing inserted without links |
+| `remove-pauses` | removes the pauses of slides (a line `. . .`) from the text; code cells untouched |
+| `demote-headings` | moves each heading in the text one level down (`#` → `##`), up to level 5; code cells untouched |
 | `attach-src` | adds the files of `src/` as code blocks (not executed, with line numbers) in an appendix, headed e.g. `src/truss.py`; not the files with `lm-no-attach` in the first line (e.g. `# lm-no-attach`), such as copies of code from an earlier sheet |
 | `show-markers` | marks in HTML what goes into the scaffold, the solution, or both (given code): a colored line on the left with a label |
 | `replace-code` | applies the replacements of the built-in `code-replacements.yml` for the language of the cell to the code of executable cells, e.g. for Julia `include("src/` becomes `# includet("src/` (Quarto renders with `include`, students use Revise) |
@@ -571,7 +591,8 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
 | `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
-| project type | `book`: course notes, the chapter list written | Quarto's configuration | `default` |
+| project type | `book`: course notes or all slides, the chapter list written | Quarto's configuration | `default` |
+| `book: title` | title of a book, its label on the teacher link pages | Quarto's configuration | name of the collection folder |
 | `parameters` | values of the parameters of the recipe | collection | recipe |
 | `products` | the products, one entry each | collection | from building blocks |
 | `recipe` | recipe that makes the products | collection | required |

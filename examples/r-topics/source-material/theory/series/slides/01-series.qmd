@@ -1,6 +1,10 @@
+# Definition
+
 ## Series
 
 The series $\sum a_k$ converges if the partial sums $s_n = \sum_{k=1}^{n} a_k$ converge.
+
+# Example
 
 ## Geometric series
 

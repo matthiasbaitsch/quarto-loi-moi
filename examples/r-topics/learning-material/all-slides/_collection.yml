@@ -1,0 +1,13 @@
+# The theory slides in one book, each slide set a chapter; the products as in theory-slides
+recipe: slides-book
+compartment: slides
+name: "${block-folder}"
+products:
+  - blocks: [theory/sequences]
+    product-title: Sequences
+  - blocks: [theory/series]
+    product-title: Series
+  - blocks: [theory/power-series]
+    product-title: Power series
+  - blocks: [theory/continuity]
+    product-title: Continuity

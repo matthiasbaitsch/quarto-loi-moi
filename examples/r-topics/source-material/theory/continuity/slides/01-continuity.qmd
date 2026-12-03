@@ -1,6 +1,10 @@
+# Definition
+
 ## Continuity
 
 $f$ is continuous at $x_0$ if $\lim_{x \to x_0} f(x) = f(x_0)$.
+
+# Theorems
 
 ## Intermediate value theorem
 

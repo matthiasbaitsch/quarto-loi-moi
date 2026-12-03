@@ -4,13 +4,13 @@
 
 ### 1. Get ready for Mathe B
 
-- [ ] Slides as a project (Mathe B's R slides): recipe `slides-with-project` (`include: slides`), the slides as `.qmd` with the folders of the compartment in a folder, zipped by `archive` with `add`, linked on the links page (`links`). Files from outside the source material the project needs (extension, `_brand`, `_bcd-setup.R`). Keep in mind: `copyFolders` in `quarto-file-action.ts` decides by `exercise-scaffold` in `process` whether it writes work files (without `src/` and `zip/`). See ANALYSIS.
 - [ ] Let loimoi take care of decktape
 - [ ] Add download linkt for pdf to slides
 
 ### 2. Migrate Mathe B
 
 - [ ] Mathe B to the new names and settings files, as numPDE and numMat.
+- [ ] Move `r-folien-alle` from the mathe-b example into the course (replaces `content.yml` and the chapter list by hand); `freeze: auto`: decide whether `_freeze/` is committed; `r-folien` the same (knitr's cache is lost, loi-moi clears `c/` before each render).
 - [ ] Move from `examples/mathe-b` into the real `lernpfad/aufgaben`; commit loi-moi and the `loimoi` branches of the submodules.
 
 ### 3. Clean up tinh
@@ -84,3 +84,5 @@
 - [x] Solutions: headings inside exercises are shown (old: only title and solution). Decided to keep it: they give the solution its structure (e.g. Mathe B sheet 10); an exercise whose headings stay empty in the solution is fixed in the course (Mathe B sheet 03, in its `todo.md`). Dropping empty headings (as the scaffold drops exercises with headings only) was considered and not done.
 - [x] Course slides of numPDE as numMat's: standalone building blocks in `bausteine/veranstaltung/` (`einfuehrung`, `ordner-einrichten` with the folder structure in `folien/zip/`), collection `lernpfad/veranstaltung/` with the recipe `slides`; same content, in numbered product folders (`01-einfuehrung/01-einfuehrung.pdf`).
 - [x] Migrate numPDE: as numMat (`_loimoi.yml`, `_common.yml`, `_collection.yml`; the old script, `about.yaml`, `bausteine/00-templates/` and `copy-templates.jl` removed; the root environment checked in, `make update-packages` copies it into the students' folder structure); slides with `slides-with-notebook` (`folien/projekt/` → `folien/_notebook/`, `.tinh-` → `.lm-` markers, the `# ...` cells tinh inserted now explicit `.lm-scaffold` blocks), the notebook link on the slides absolute by hand (see Later), the zips copied by `project: resources`; building blocks in group folders `01-bohrpfahl/`, `02-waermeleitung/`; `c/` compared with the old one after each step: same content, slides and notebooks in product folders, links page without the heading "Material", the notebook title as a header cell, tinh's macros no longer expanded (`\R` → `\mathbb{R}` in the source). The exercises (`.lm-` markers, code from `notebook.qmd`, `${work-files}`) were on loi-moi before.
+- [x] Slides as a project (Mathe B's R slides): recipe `slides-with-project`, the slides as `.qmd` with the folders of the compartment in a folder, zipped by `archive` with `add` (entries starting with `./` relative to the collection folder, e.g. `_brand`), linked on the links page as a download; Mathe B's `r-folien` in the example, r-topics `programming-slides`. Open: in a project, `copyFolders` in `quarto-file-action.ts` would also copy the compartment's `src/` and `zip/`; Mathe B's R slides have none.
+- [x] All slides in one document (Mathe B's `r-folien-alle`, Informatik's `folien-alle`): a collection whose Quarto project is a book, recipe `slides-book` (the product title as chapter title, steps `demote-headings`: `#` → `##`, and `remove-pauses`: `. . .` removed); products copied from the slides collection; a book on the teacher link pages labelled with its `book: title` (word `notes-label` removed); r-topics `all-slides` from `theory-slides` (now with `#` sections and a pause), Mathe B's `r-folien-alle` in the mathe-b example with `freeze: auto`.

@@ -1,0 +1,183 @@
+---
+title: Grundlagen von ggplot2
+---
+
+```{r}
+#| cache: false
+#| include: false
+library(gt)
+library(knitr)
+library(tidyverse)
+load("daten/data-lecture.Rdata")
+
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+```
+
+## Ein Beispiel
+
+### Wirtschaftskraft und Treibhausgasemissionen
+
+```{r}
+ggplot(data = d_wb_2012) +
+  geom_point(mapping = aes(x = gdp, y = gge, fill = region, size = pop), shape = 21) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Bruttoinlandsprodukt", y = "Treibhausgasemissionen", title = "Jahr 2012")
+```
+
+### Aufbau der Anweisung
+
+![](bilder/plot-beispiel.svg)
+
+1.  Einen Plot mit ggplot2 erstellen
+2.  Datensatz, der visualisiert werden soll
+3.  Zuordnung von Merkmalen zu Eigenschaften geometrischer Objekte
+4.  Geometrische Objekte
+5.  Skalen (später)
+6.  Beschriftung (später)
+
+## Was ist ggplot2?
+
+### Ursprung
+
+![](bilder/ggplot.svg)
+
+- Umfangreiches Paket zur Visualisierung von Daten
+- Entwickelt von Hadley Wickham (Doktorarbeit)
+- Basiert auf dem Buch 'The Grammar of Graphics' von Leland Wilkinson
+- Sehr strukturiert, aber man muss sich hineindenken
+- Mit Quellcode frei verfügbar
+- Eine schöne Sammlung von Beispielen gibt es [hier](https://www.r-graph-gallery.com)
+
+### Genereller Aufbau einer ggplot2 Anweisung
+
+```{.r}
+ggplot(data = <DATA>) +
+  geom_<GEOM1>(mapping = aes(<AESTHETICS>), <ARGUMENTS>) +
+  coord_<COORD>(<ARGUMENTS)> +
+  facet_wrap(<ARGUMENTS>) +
+  scale_<SCALE>(<ARGUMENTS>) +
+  labs(<LABELS>) +
+  theme(<THEME SETTINGS>)
+```
+
+→ Am Ende des Semesters werden Sie das verstehen!
+
+## Datensatz für diese Folien
+
+### Dataframe `d_wb_2012`
+
+| Spalte    | Deutsch                                  | Englisch (Originaltitel)                            |
+|-----------|------------------------------------------|-----------------------------------------------------|
+| `year`    | Jahr                                     | Year                                                |
+| `country` | Land                                     | Country                                             |
+| `pop`     | Bevölkerung                              | Population, total                                   |
+| `gge`     | Treibhausgasemissionen kt CO2 äquivalent | Total greenhouse gas emissions kt of CO2 equivalent |
+| `gdp`     | Bruttoinlandsprodukt                     | GDP (current US\$)                                  |
+| `region`  | Region                                   | Region                                              |
+| `ig`      | Einkommensgruppe                         | Income group                                        |
+
+###
+
+```{r}
+load("daten/data-lecture.Rdata")
+d_wb_2012
+```
+
+## Funktionsweise von ggplot
+
+### Wie funktioniert ggplot?
+
+```{r}
+ggplot(data = d_wb_2012) +
+  geom_point(mapping = aes(x = gdp, y = gge, fill = region, size = pop), shape = 21) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Bruttoinlandsprodukt", y = "Treibhausgasemissionen", title = "2012")
+```
+
+### Wie funktioniert ggplot?
+
+```{.r}
+ggplot(data = d_wb_2012) +
+  geom_point(mapping = aes(x = gdp, y = gge, fill = region, size = pop), shape = 21) +
+  scale_x_log10() + scale_y_log10() +
+  labs(x = "Bruttoinlandsprodukt", y = "Treibhausgasemissionen", title = "2012")
+```
+
+- Plot setzt sich aus Elementen zusammen, die mit `+` verbunden werden
+- `ggplot(...)` erzeugt leere Zeichenfläche
+  - Dabei wird angegeben, welche Daten geplottet werden sollen
+- `geom_point(...)` fügt Punkte (`geom`etrische Objekte) hinzu
+  - Es gibt viele andere geometrische Objekte (Linien, Balken, Text, ...)
+  - Mapping verknüpft Daten mit visuellen Eigenschaften der Objekte
+- Es folgen Einstellungen für Achsen, Beschriftungen, etc.
+
+### Daten und visuelle Eigenschaften
+
+![](bilder/mapping.svg)
+
+```{r}
+#| eval: false
+goem_point(mapping = aes(x = A, y = B, color = C, size = D))
+```
+
+- Punkt hat visuelle Eigenschaften: x, y, Größe, Farbe
+- Mapping ordnet Merkmal einer visuellen Eigenschaft zu
+
+→ Visuelle Eigenschaften heißen in ggplot Aesthetics (AES)
+
+### Datensatz für Beispiel erstellen
+
+```{r}
+d_bsp <- tibble(
+  A = c(1, 3, 2),
+  B = c(1, 2, 3),
+  C = c("u", "v", "u"),
+  D = c(5, 2, 4)
+)
+```
+
+```{r}
+#| echo: false
+d_bsp
+```
+
+### Datensatz für Beispiel plotten
+
+```{r}
+ggplot(data = d_bsp) +
+  geom_point(mapping = aes(x = A, y = B, color = C, size = D))
+```
+
+### *Geoms* und *Aesthetics*
+
+![](bilder/aesthetics.svg)
+
+### Beispiel mit Weltbankdaten
+
+```{r}
+ggplot(data = d_wb_2012) +
+  geom_point(mapping = aes(x = gdp, y = gge, color = region, size = pop))
+```
+
+### Beispiel mit Weltbankdaten
+
+```{r}
+#| eval: false
+ggplot(data = d_wb_2012) +
+  geom_point(mapping = aes(x = gdp, y = gge, color = region, size = pop))
+```
+
+- `geom_point(...)` sagt, dass Punkte geplottet werden sollen
+- Parameter `mapping` definiert Zuordnung von *Merkmalen* auf *visuelle Eigenschaften*
+- Zuordnung wird mit der Funktion `aes(...)` erzeugt. Hier:
+  - Koordinaten nach BIP (`gdp`) und Emission (`gge`)
+  - Farbe nach Region (`region`)
+  - Größe entsprechend Bevölkerung (`pop`)
+
+### Beispiel mit Weltbankdaten (logarithmische Skala)
+
+```{r}
+ggplot(data = d_wb_2012) +
+  geom_point(mapping = aes(x = gdp, y = gge, color = region, size = pop)) +
+  scale_x_log10() + scale_y_log10()
+```

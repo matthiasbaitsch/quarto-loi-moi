@@ -25,8 +25,11 @@ interface Snapshot {
 export const snapshots: Record<string, Snapshot> = {
   "julia-parts": { learningMaterial: "learning-material", collections: ["course", "exercises", "notes", "slides"] },
   "python-flat": { learningMaterial: "learning-material", collections: ["aufgaben"] },
-  "r-topics": { learningMaterial: "learning-material", collections: ["exercises", "theory-slides", "programming-slides"] },
-  "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben", "r-folien"] },
+  "r-topics": {
+    learningMaterial: "learning-material",
+    collections: ["exercises", "theory-slides", "programming-slides", "all-slides"],
+  },
+  "mathe-b": { learningMaterial: "lernpfad", collections: ["aufgaben", "r-folien", "r-folien-alle"] },
   "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "skript", "veranstaltung"] },
   "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "veranstaltung"] },
 };

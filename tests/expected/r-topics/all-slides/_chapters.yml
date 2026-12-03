@@ -1,0 +1,7 @@
+book:
+  chapters:
+    - index.qmd
+    - generated/01-sequences/01-sequences.qmd
+    - generated/02-series/02-series.qmd
+    - generated/03-power-series/03-power-series.qmd
+    - generated/04-continuity/04-continuity.qmd

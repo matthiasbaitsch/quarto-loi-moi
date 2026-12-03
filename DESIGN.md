@@ -159,6 +159,8 @@ classDiagram
   ProcessingStep <|-- NotebookVersion
   ProcessingStep <|-- InsertLinksPage
   ProcessingStep <|-- ShowMarkers
+  ProcessingStep <|-- DemoteHeadings
+  ProcessingStep <|-- RemovePauses
   ProcessingStep <|-- ReplaceCode
   ReplaceCode "1" --> "*" CodeReplacement
   class Pipeline {
@@ -202,6 +204,7 @@ Remarks:
 - `ReplacePlaceholders`: fills in the values of the product sheet (`values`), also in the header
 - `AttachSrc` puts the files of `src/` into an appendix of the document, as code blocks (not executed)
 - `NotebookVersion`: the steps `notebook-scaffold` and `notebook-solution`, the marker rule alone: the content of the divs with `marker` (`lm-scaffold` or `lm-solution`) without the div, the divs with another marker removed, everything else kept
+- `DemoteHeadings`: each heading one level down, through `transformText`, so code cells stay untouched; `RemovePauses`: the lines `. . .` removed from the text nodes, also in divs
 - `InsertLinksPage` gets the `links` of the `QuartoFileAction`, placeholders filled in; a link whose file still has `${` is left out
 - `Pipeline`: steps added by their name are created with what they need from its context (`StepContext`: the files of `src/`, the heading of the appendix, the links)
 - `ReplaceCode` (`replace-code` in `process`) reads the built-in `code-replacements.yml` in its constructor, not replaceable
@@ -264,6 +267,7 @@ classDiagram
     <<interface>>
     baseNamePattern: string
     book: boolean
+    bookTitle: string
     compartmentName: string
     firstNumber: number
     folderNamePattern: string
@@ -293,7 +297,7 @@ classDiagram
 
 Remarks:
 
-- `SettingsResolver`: the only class that knows the sources: `_collection.yml`, `learning-material/_loimoi.yml`, the conventions, the resolved Quarto configuration (`lang`, `output-dir`, the project type for `book`), the Git remote (`site`), the defaults; the configuration files through `Configuration`. It also has the recipe (`Recipe.read`) and the words in the collection's language read, and provides the `Recipe` and `words`. These files are built in, in `_extensions/loimoi/config/`; own ones in the first `_loimoi/` upward from the collection folder replace them (`configFile` in `utilities.ts`), own words override the built-in ones word by word. For each setting the first value in the order of the tables in SPEC: `getString(key, otherwise)` with the default from another source as `otherwise`. `courseSettings()`: resolved when first needed, then kept; `collectionSettings(folder)` uses them for the course's values. Called with a folder that isn't a collection is a programming error, not checked. Values are not checked (a TODO: validate the project at the beginning of the pre-render); only the keys (by `Configuration`) and the source material folder.
+- `SettingsResolver`: the only class that knows the sources: `_collection.yml`, `learning-material/_loimoi.yml`, the conventions, the resolved Quarto configuration (`lang`, `output-dir`, the project type for `book`, `book: title` for `bookTitle`), the Git remote (`site`), the defaults; the configuration files through `Configuration`. It also has the recipe (`Recipe.read`) and the words in the collection's language read, and provides the `Recipe` and `words`. These files are built in, in `_extensions/loimoi/config/`; own ones in the first `_loimoi/` upward from the collection folder replace them (`configFile` in `utilities.ts`), own words override the built-in ones word by word. For each setting the first value in the order of the tables in SPEC: `getString(key, otherwise)` with the default from another source as `otherwise`. `courseSettings()`: resolved when first needed, then kept; `collectionSettings(folder)` uses them for the course's values. Called with a folder that isn't a collection is a programming error, not checked. Values are not checked (a TODO: validate the project at the beginning of the pre-render); only the keys (by `Configuration`) and the source material folder.
 - `Configuration`: each key allowed in a configuration file with its value from the file, otherwise its default; keys and defaults from the built-in `config/configuration.yml` (not replaceable), a key not allowed is an error. `read(folder)`: the collection's configuration if the folder has a `_collection.yml`, starting from the course's values for the common keys, otherwise the course's (`_loimoi.yml`). One getter per type, the type in the name instead of a cast at the call; `getString` is an error without a value. `productConfigurations()`: one configuration for each entry of `products`.
 - `ProductSettings`: a class, made from an entry's `Configuration`; `SettingsResolver.productSettings` makes them for all entries.
 - `Conventions`: what loi-moi infers from folder names, one static method per lookup; the built-in `conventions.yml` read once when the class is loaded, not replaceable.
@@ -444,7 +448,7 @@ Remarks:
 - Written by `write-teacher-link-pages.ts`, not by the pre-render: a render makes only its own collection, an error in another collection does not stop it
 - Collections from `learningMaterial.collections()`, the products of each from `new JobPlanner(collection).jobs()`
 - Per product: the actions of the recipe with a `teacher-link-pages-label` (filled from the product sheet), the path from `file()` in `c/${folder-name}/`, `.qmd` becomes the extension of `link-format`, or the other one (`.html`, `.pdf`) if only that file was rendered (e.g. numMat's course slides, one Typst, one Reveal.js)
-- A book: one link to `index.html` in the output folder, labelled with the word `notes-label`
+- A book: one link to `index.html` in the output folder, labelled with `bookTitle`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
 ## Decisions

@@ -1,0 +1,5 @@
+generated/
+
+/.quarto/
+
+**/*.quarto_ipynb
