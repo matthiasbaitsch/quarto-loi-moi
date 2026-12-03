@@ -1,0 +1,361 @@
+---
+filters:
+  - loimoi
+title: Aufgabenblatt 9
+subtitle: 'Wärmeleitung: Numerische Lösung'
+---
+
+::: {#exr-elementfunktionen-dreieck}
+## Lineare Elementfunktionen auf dem Dreieck
+
+Wir betrachten das unten dargestellte Element $\Omega_e$ mit den Knoten
+$$
+    \mathbf{x}^e_1 = \mmat{x^e_{11} \\ x^e_{12}}, \quad
+    \mathbf{x}^e_2 = \mmat{x^e_{21} \\ x^e_{22}}, \quad
+    \mathbf{x}^e_3 = \mmat{x^e_{31} \\ x^e_{32}}
+$$
+sowie den dargestellten Verbindungsvektoren $\mathbf{u}, \mathbf{v}, \mathbf{w}$.
+
+![](bilder/dreieck.svg){width="30%" fig-align="center"}
+
+Bearbeiten Sie folgende Punkte:
+
+1. Kreuzprodukt für Vektoren aus dem $\R^2$:
+
+    Für zwei Vektoren $\mathbf{u}, \mathbf{v} \in \R^2$ erklären wir das Kreuzprodukt durch
+    $$
+    \mathbf{u} \times \mathbf{v}
+    = 
+    \mmat{u_1 \\ u_2} \times \mmat{v_1 \\ v_2}
+    =
+    u_1 v_2 - u_2 v_1.
+    $$
+    Anders als im $\R^3$ wird zwei Vektoren hier eine Zahl zugeordnet. Es gelten jedoch genau dieselben Rechenregeln.
+
+    Warum macht diese Definition Sinn?
+
+    Tipp: Interpretieren Sie Vektoren aus dem $\R^2$ als Vektoren aus dem $\R^3$ deren dritte Komponenten gleich null ist.
+
+1. Zeigen Sie, dass folgende Beziehungen gelten:
+    $$
+    A_e = \frac{1}{2}\mathbf{u} \times \mathbf{v} 
+    \quad \text{und} \quad
+    \mathbf{u} \times \mathbf{v}
+    = 
+    \mathbf{v} \times \mathbf{w}
+    = 
+    \mathbf{w} \times \mathbf{u}.
+    $$
+    Dabei ist $A_e$ der Flächeninhalt von $\Omega_e$.
+
+    Tipp: Schauen Sie nochmal im Skript von Mathematik 1 nach.
+
+1. Leiten Sie mithilfe der Bezeichnungen oben die Gleichungen der Elementfunktionen $N^e_1, N^e_2$ sowie $N^e_3$ her und geben Sie die Gradienten an.
+
+    Tipp für die Funktion $N^e_1$: Stellen Sie die Normalenform der Geraden durch $\mathbf{x}^e_2$ und $\mathbf{x}^e_3$ auf. Skalieren Sie die Gleichung so, dass Sie den Wert 1 erhalten, wenn Sie $\mathbf{x}^e_1$ in die Gleichung einsetzen.
+
+::: {.lm-solution}
+![](bilder/elementfunktionen-dreieck-loesung-1.png){width="60%" fig-align="center"}
+
+![](bilder/elementfunktionen-dreieck-loesung-2.png){width="60%" fig-align="center"}
+
+![](bilder/elementfunktionen-dreieck-loesung-3.png){width="60%" fig-align="center"}
+
+![](bilder/elementfunktionen-dreieck-loesung-4.png){width="60%" fig-align="center"}
+
+**Errata**
+
+- In den Skizzen heißt der Vektor von $\mathbf{x}^e_3$ nach $\mathbf{x}^e_1$ nicht $\mathbf{u}$, sondern $\mathbf{w}$.
+- In der letzten Zeile zum Flächeninhalt fehlt der Faktor $\frac{1}{2}$. Richtig ist $A_e = \frac{1}{2} \mathbf{u} \times \mathbf{v} = \frac{1}{2} \mathbf{v} \times \mathbf{w} = \frac{1}{2} \mathbf{w} \times \mathbf{u}$.
+
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+using LinearAlgebra
+import CairoMakie
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+include("src/fem.jl")
+include("src/heat.jl")
+using MMJMesh.Utilities
+```
+
+::: {#exr-element-waermeleitfaehigkeitsmatrix}
+## Element-Wärmeleitfähigkeitsmatrix und Quellvektor
+
+In dieser Aufgabe stellen Sie die Funktionen bereit, mit denen ein Dreieckselement seinen Beitrag zur Wärmeleitfähigkeitsmatrix $\mathbf{K}$ und zum Quellvektor $\mathbf{r}$ berechnet. Laden Sie hierfür das [Notebook](09-waermeleitung-numerische-loesung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Ergänzen Sie die Datei `src/fem.jl` vom Bohrpfahl um die Funktion für das Dreieckselement und legen Sie für die Funktionen zur Wärmeleitung die Datei `src/heat.jl` an. Entfernen Sie im Notebook das `#` vor den Zeilen mit `includet`, sobald es die jeweilige Datei gibt. Getestet werden die Funktionen im Notebook an einem Netz aus einem einzigen Dreieck.
+
+```{julia}
+coords = [0.0 1.2 0.3; 0.1 0.2 2.5]
+elts = [[1, 2, 3]]
+m = Mesh(coords, elts, 2)
+e = element(m, 1)
+```
+
+### B-Matrix
+
+Zeigen Sie, dass Sie die Elementmatrix
+$$
+\mathbf{K}^e = \lambda \cdot A_e \cdot
+\mmat{
+    \nabla N^e_1 \cdot \nabla N^e_1 &
+    \nabla N^e_1 \cdot \nabla N^e_2 &
+    \nabla N^e_1 \cdot \nabla N^e_3 \\[1ex]
+    \nabla N^e_1 \cdot \nabla N^e_2 &
+    \nabla N^e_2 \cdot \nabla N^e_2 &
+    \nabla N^e_2 \cdot \nabla N^e_3 \\[1ex]
+    \nabla N^e_1 \cdot \nabla N^e_3 &
+    \nabla N^e_2 \cdot \nabla N^e_3 &
+    \nabla N^e_3 \cdot \nabla N^e_3
+}
+$$
+mithilfe der B-Matrix
+$$
+\mathbf{B}^e = (\nabla N^e_1 \quad \nabla N^e_2 \quad \nabla N^e_3)
+$$
+in der Form
+$$
+\mathbf{K}^e = \lambda \cdot A_e \cdot \mathbf{B}^e{}\mtran \mathbf{B}^e
+$$
+berechnen können.
+
+Tipp: Verwenden Sie die Schreibweise
+$$
+\nabla N^e_{i} = \mmat{N^e_{i,1} \\[1ex] N^e_{i,2}}.
+$$
+Um Schreibarbeit zu sparen, können Sie den hochgestellten Index $e$ weglassen.
+
+::: {.lm-solution}
+![](bilder/element-waermeleitfaehigkeitsmatrix-loesung-1.png){width="60%" fig-align="center"}
+:::
+
+### Gradienten der Elementfunktionen
+
+Schreiben Sie die Funktion `grad_n(e)`, die für ein Dreieckselement `e` die Gradienten der Elementfunktionen als Zeilen einer $3 \times 2$-Matrix zurückgibt, also die Matrix $\mathbf{B}^e{}\mtran$. Verwenden Sie die Formeln aus der Aufgabe „Lineare Elementfunktionen auf dem Dreieck“. Die Funktion `coordinates(e)` liefert die Koordinaten der Knoten als Spalten einer $2 \times 3$-Matrix, `area(e)` den Flächeninhalt. Prüfen Sie Ihre Funktion mit dem Test im Notebook.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+```{julia}
+gn_ref = [
+    -0.80701754 -0.31578947
+     0.84210526 -0.10526316
+    -0.03508772  0.42105263
+]
+gn = grad_n(e)
+println("grad_n ok: ", isapprox(gn, gn_ref, atol=1e-6))
+```
+
+::: {.lm-solution}
+Code von `grad_n` in `src/fem.jl` im Anhang. Die Funktion gehört nach `src/fem.jl`, weil sie nicht von der Wärmeleitung abhängt, sondern nur vom Dreieckselement.
+:::
+
+### Element-Wärmeleitfähigkeitsmatrix
+
+Implementieren Sie die Funktion `heat_ke(λ)`, die eine Funktion zurückgibt, mit der die Element-Wärmeleitfähigkeitsmatrix berechnet wird (vergleiche `pile_ke`). Prüfen Sie Ihre Funktion mit dem Test im Notebook.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+```{julia}
+ke_ref = [
+     1.39122807 -1.19736842 -0.19385965
+    -1.19736842  1.33421053 -0.13684211
+    -0.19385965 -0.13684211  0.33070175
+]
+kefunc = heat_ke(1.3)
+println("heat_ke ok: ", isapprox(kefunc(e), ke_ref, atol=1e-6))
+```
+
+::: {.lm-solution}
+Code von `heat_ke` in `src/heat.jl` im Anhang.
+:::
+
+### Quellvektor
+
+Leiten Sie den Quellvektor $\mathbf{r}^e$ mit den Einträgen
+$$
+r^e_i = \int_{\Omega_e} w \cdot N^e_i \,\mathrm{d}A
+$$
+für eine konstante Wärmequelle $w$ her. Implementieren Sie dann die Funktion `heat_re(w)` und prüfen Sie sie mit dem Test im Notebook.
+
+Tipp: Sie können die Formel zur Berechnung des Volumens einer Pyramide verwenden.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+```{julia}
+re_ref = [1.9475, 1.9475, 1.9475]
+refunc = heat_re(4.1)
+println("heat_re ok: ", isapprox(refunc(e), re_ref, atol=1e-6))
+```
+
+::: {.lm-solution}
+![](bilder/element-waermeleitfaehigkeitsmatrix-loesung-2.png){width="60%" fig-align="center"}
+
+Code von `heat_re` in `src/heat.jl` im Anhang.
+:::
+:::
+
+
+::: {#exr-isolierte-platte}
+## Isolierte Platte
+
+Mit den Funktionen aus der Aufgabe „Element-Wärmeleitfähigkeitsmatrix und Quellvektor“ berechnen Sie nun zum ersten Mal eine Temperaturverteilung. Wir betrachten eine quadratische Platte mit der Seitenlänge 1, der Wärmeleitfähigkeit $\lambda = 1$ und der Wärmequelle $w = 1$ (wir rechnen ohne Einheiten). Der Rand der Platte ist überall isoliert, es ist also $q_n = 0$ auf dem ganzen Rand. Der Rand trägt deshalb nichts zum Gleichungssystem bei, und es gibt nichts weiter zu tun.
+
+### Gleichungssystem
+
+Im Notebook werden die Parameter festgelegt und ein Netz aus 32 Dreieckselementen erzeugt. Speichern Sie die Funktionen `heat_ke` und `heat_re` im Netz und stellen Sie mit `assemble_kr` das Gleichungssystem auf.
+
+```{julia}
+p = (λ = 1.0, w = 1.0)
+m = Mesh(1, 1, 4, 4, meshtype=TRIANGLE)
+mplot(m, edgesvisible=true) |> mconf()
+```
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+setdata!(group(m, :elements), :kefunc, heat_ke(p.λ))
+setdata!(group(m, :elements), :refunc, heat_re(p.w))
+K, r = assemble_kr(m)
+```
+:::
+
+### Lösen
+
+Lösen Sie das Gleichungssystem und sehen Sie sich die Knotentemperaturen an. Was fällt Ihnen auf?
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+θHat = K \ r
+extrema(θHat)
+```
+
+Julia meldet keinen Fehler, aber die Temperaturen sind astronomisch groß und an allen Knoten fast gleich. Mit der Platte hat das nichts zu tun.
+:::
+
+### Woran es liegt
+
+Berechnen Sie $\mathbf{K} \, \mathbf{1}$ mit dem Vektor $\mathbf{1} = (1, \ldots, 1)\mtran$, der an allen Knoten den Wert 1 hat, und die Summe der Einträge von $\mathbf{r}$. Was bedeuten die Ergebnisse für das Gleichungssystem? Was erhalten Sie, wenn Sie alle Gleichungen addieren? Was bedeutet das physikalisch, und welchen Zusammenhang sehen Sie zum Teil „Isolierter Rand“ der Aufgabe „Wärmeabgabe an die Umgebung“?
+
+Tipp: Die Matrix $\mathbf{K}$ ist symmetrisch.
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
+::: {.lm-solution}
+```{julia}
+maximum(abs.(K * ones(nnodes(m))))
+```
+
+```{julia}
+sum(r)
+```
+
+```{julia}
+rank(K), nnodes(m)
+```
+
+**Matrix.** Bis auf Rundungsfehler ist $\mathbf{K} \, \mathbf{1} = \mathbf{0}$. Der Vektor $\mathbf{1}$ beschreibt eine überall gleiche Temperatur. Deren Gradient ist null, es fließt also keine Wärme, und jedes Element liefert $\mathbf{K}^e \, \mathbf{1} = \lambda A_e \mathbf{B}^e{}\mtran (\nabla N^e_1 + \nabla N^e_2 + \nabla N^e_3) = \mathbf{0}$. Die Matrix $\mathbf{K}$ ist damit singulär, ihr Rang ist um eins kleiner als die Anzahl der Knoten. Wäre $\hat{\boldsymbol{\theta}}$ eine Lösung, dann wäre auch $\hat{\boldsymbol{\theta}} + c \cdot \mathbf{1}$ für jede Zahl $c$ eine: Die Temperatur ist nur bis auf eine Konstante bestimmt.
+
+**Summe der Gleichungen.** Addiert man alle Gleichungen von $\mathbf{K} \hat{\boldsymbol{\theta}} = \mathbf{r}$, erhält man links wegen der Symmetrie
+$$
+\mathbf{1}\mtran \mathbf{K} \hat{\boldsymbol{\theta}} = \left(\mathbf{K} \, \mathbf{1}\right)\mtran \hat{\boldsymbol{\theta}} = 0,
+$$
+rechts aber $\mathbf{1}\mtran \mathbf{r} = w \cdot A = 1$. Das Gleichungssystem hat also überhaupt keine Lösung. Dass Julia trotzdem etwas ausrechnet, liegt an den Rundungsfehlern: Gerechnet wird mit einer Matrix, die nur fast singulär ist, und das Ergebnis ist ein riesiges Vielfaches von $\mathbf{1}$ mit kleinen Abweichungen.
+
+**Physikalisch.** Die Summe der Gleichungen ist die Energiebilanz der ganzen Platte: Die Wärmequelle liefert die Leistung $w \cdot A$, über den isolierten Rand kann aber nichts abfließen. Die Platte wird immer wärmer, einen stationären Zustand gibt es nicht. Das ist dieselbe Beobachtung wie im Teil „Isolierter Rand“: Dort ist ohne Wärmeabgabe $a(1, 1) = 0$, und $\mathbf{1}\mtran \mathbf{K} \, \mathbf{1}$ ist genau $a(1, 1)$ für die Temperatur $\theta_h = 1$. Beim Bohrpfahl ist das nie passiert, weil die Bettung den Pfahl hält, auch wenn er nirgends gelagert ist.
+
+Abhilfe schafft eine vorgegebene Temperatur auf einem Teil des Randes (Dirichlet-Randbedingung) oder die Wärmeabgabe an die Umgebung.
+:::
+:::
+
+## Anhang
+
+### `src/fem.jl`
+
+```{.julia .number-lines}
+function assemble_kr(m)
+    N = nnodes(m)
+    K = zeros(N, N)
+    r = zeros(N)
+
+    for e = entities(m)
+        I = nodeindices(e)
+        if hasdata(e, :kefunc)
+            kef = data(e, :kefunc)
+            K[I, I] += kef(e)
+        end
+        if hasdata(e, :refunc)
+            ref = data(e, :refunc)
+            r[I] += ref(e)
+        end
+    end
+
+    return K, r
+end
+
+function grad_n(e)
+    A = area(e)
+    x = coordinates(e)
+    u = x[:, 2] - x[:, 1]
+    v = x[:, 3] - x[:, 2]
+    w = x[:, 1] - x[:, 3]
+
+    return 1 / (2A) * [
+        -v[2] v[1]
+        -w[2] w[1]
+        -u[2] u[1]
+    ]
+end
+```
+
+### `src/heat.jl`
+
+```{.julia .number-lines}
+function heat_ke(λ)
+    function kefunc(e)
+        A = area(e)
+        B = grad_n(e)'
+        return λ * A * B' * B
+    end
+    return kefunc
+end
+
+function heat_re(w)
+    function refunc(e)
+        A = area(e)
+        return w * A / 3 * ones(3)
+    end
+    return refunc
+end
+```

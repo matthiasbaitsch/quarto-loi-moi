@@ -1,0 +1,54 @@
+---
+title: Aufgabenblatt 8
+subtitle: 'Wärmeleitung: Schwache Form'
+---
+
+::: {#exr-testfunktionen}
+## Testfunktionen
+
+In der Aufgabe „Kupferscheibe in der Sonne“ haben Sie für eine Kreisscheibe $\Omega$ mit dem Radius $r$, deren Rand $\Gamma$ auf $0\,{}^\circ\mathrm{C}$ gekühlt wird, die Lösung
+$$
+\theta(x, y) = \frac{w}{4\lambda}\left(r^2 - x^2 - y^2\right)
+$$
+gefunden. Als Lösung des Randwertproblems erfüllt sie auch die schwache Form
+$$
+\int_\Omega \lambda \nabla\theta \cdot \nabla\delta\theta \,\mathrm{d}A = \int_\Omega w \, \delta\theta \,\mathrm{d}A
+\quad \text{für alle } \delta\theta \in V_0,
+$$
+wobei $V_0$ die Funktionen enthält, die auf $\Gamma$ null sind.
+
+Tipp: Hängt eine Funktion $f$ nur vom Abstand $\rho = \sqrt{x^2 + y^2}$ zum Mittelpunkt ab, können Sie die Scheibe in dünne Ringe mit dem Flächeninhalt $2 \pi \rho \,\mathrm{d}\rho$ zerlegen:
+$$
+\int_\Omega f \,\mathrm{d}A = \int_0^r f(\rho) \cdot 2 \pi \rho \,\mathrm{d}\rho.
+$$
+
+### Testfunktion, die auf dem Rand verschwindet
+
+Zeigen Sie, dass beide Seiten der schwachen Form für $\delta\theta(x, y) = r^2 - x^2 - y^2$ übereinstimmen.
+
+### Konstante Testfunktion
+
+Setzen Sie nun $\delta\theta(x, y) = 1$ ein. Warum stimmen die beiden Seiten nicht überein? Welcher Term aus der Herleitung der schwachen Form fehlt, und was bedeutet er physikalisch?
+:::
+
+::: {#exr-waermeabgabe-an-die-umgebung}
+## Wärmeabgabe an die Umgebung
+
+In Wirklichkeit gibt die Kupferscheibe aus der Aufgabe „Kupferscheibe in der Sonne“ (Dicke $t$) über Ober- und Unterseite Wärme an die Umgebung mit der Temperatur $\theta_U$ ab, je Seite mit dem Wärmeübergangskoeffizienten $h$. Dann lautet die Differentialgleichung
+$$
+-\lambda \operatorname{div} \nabla\theta + \frac{2h}{t} \, (\theta - \theta_U) = w.
+$$
+Der Rand $\Gamma$ wird weiterhin auf $0\,{}^\circ\mathrm{C}$ gekühlt.
+
+### Der zusätzliche Term
+
+Welche Einheit hat der zusätzliche Term? Begründen Sie den Faktor $\frac{2h}{t}$.
+
+### Schwache Form
+
+Leiten Sie die schwache Form her und geben Sie die Bilinearform $a$ und die Linearform $b$ an.
+
+### Isolierter Rand
+
+Angenommen, der Rand der Scheibe wird nicht gekühlt, sondern ist isoliert. Dann gibt es keinen Dirichlet-Rand, der Randterm fällt wegen $q_n = 0$ weg, und auch $\delta\theta = 1$ ist eine zulässige Testfunktion. Berechnen Sie $a(1, 1)$ mit und ohne Wärmeabgabe an die Umgebung. Ist $a$ jeweils ein Skalarprodukt? Was bedeutet das physikalisch? Welcher Term der schwachen Form des Bohrpfahls entspricht dem neuen Term?
+:::

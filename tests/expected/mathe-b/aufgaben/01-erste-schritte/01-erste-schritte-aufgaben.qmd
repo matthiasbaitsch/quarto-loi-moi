@@ -6,7 +6,7 @@ subtitle: Erste Schritte
 ::: {#exr-dokument-anschauen}
 ## Folien selber erstellen und verändern
 
-1. Datei Laden Sie das Positron-Projekt [01-erste-schritte.zip](../../../r-folien/c/01-erste-schritte.zip) zu den Folien herunter und entpacken Sie die Datei.
+1. Laden Sie das Positron-Projekt [01-erste-schritte-projekt.zip](../../../r-folien/c/01-erste-schritte/01-erste-schritte-projekt.zip) zu den Folien herunter und entpacken Sie die Datei.
 1. Workspace-Datei erste-schritte.code-workspace doppelklicken, jetzt sollte Positron starten
    - Falls VS Code installiert ist, öffnet sich eventuell VS Code statt Positron. Dann die Datei mit Rechtsklick → Öffnen mit → Positron öffnen.
 1. Datei erste-schritte.qmd öffnen

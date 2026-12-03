@@ -1,0 +1,28 @@
+---
+title: Aufgabenblatt 6
+subtitle: 'Wärmeleitung: Mathematische Grundlagen'
+---
+
+::: {#exr-integralsatz-von-gauss}
+## Integralsatz von Gauß für eine Kreisscheibe
+
+Gegeben sind die Kreisscheibe $\Omega$ mit dem Radius $r$ um den Ursprung, ihr Rand $\Gamma$ und das Vektorfeld
+$$
+\mathbf{v}(x, y) = \mmat{x \\ y}.
+$$
+Zeigen Sie, dass der Integralsatz von Gauß
+$$
+\int_\Omega \operatorname{div} \mathbf{v} \,\mathrm{d}A = \int_\Gamma \mathbf{v} \cdot \mathbf{n} \,\mathrm{d}s
+$$
+in diesem Fall gilt. Gehen Sie dazu so vor:
+
+1. Skizzieren Sie $\Omega$ und die Vektoren $\mathbf{v}$ in einigen Punkten auf dem Rand.
+
+1. Berechnen Sie $\operatorname{div} \mathbf{v}$ und damit die linke Seite.
+
+1. Bestimmen Sie den nach außen zeigenden Normaleneinheitsvektor $\mathbf{n}$ in einem Punkt $(x, y)$ auf $\Gamma$ und berechnen Sie damit die rechte Seite.
+
+1. Deuten Sie das Ergebnis anschaulich als Strömung: Was passiert im Inneren von $\Omega$, was am Rand?
+
+Tipp: Wenn der Integrand konstant ist, müssen Sie nicht integrieren.
+:::

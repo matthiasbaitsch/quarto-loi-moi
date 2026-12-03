@@ -1,0 +1,262 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 10
+subtitle: 'Wärmeleitung: Dirichlet-Randbedingungen'
+---
+
+::: {#exr-dirichlet-randbedingungen}
+## Dirichlet-Randbedingungen
+
+::: {.lm-solution}
+Code von `apply_dirichlet_bcs!` in `src/fem.jl` im Anhang.
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+using MMJMesh
+using MMJMesh.Meshes
+using MMJMesh.Plots
+using LinearAlgebra
+using CairoMakie: update_theme!
+include("src/fem.jl")
+include("src/heat.jl")
+update_theme!(colormap=:acton)
+import CairoMakie
+CairoMakie.update_theme!(colormap=:acton)
+```
+
+::: {#exr-kreisscheibe}
+## Kreisscheibe
+
+### Netz
+
+::: {.lm-solution}
+```{julia}
+m = Mesh("""
+SetFactory("OpenCASCADE");
+
+// Point and circular domain
+Point(1) = {0, 0, 0};
+Disk(1) = {0, 0, 0, 2.2, 2.2};
+Point{1} In Surface{1};
+
+// Mesh size
+MeshSize{:} = 0.2;
+
+// Create mesh
+Mesh 2;
+""")
+mplot(m, edgesvisible=true) |> mconf()
+```
+:::
+
+### Temperaturverteilung
+
+::: {.lm-solution}
+Parameter
+
+```{julia}
+p = (
+    r = 2.2,
+    λ = 2.19,
+    w = 1.96
+)
+```
+
+Problem definieren
+
+```{julia}
+setdata!(group(m, :elements), :kefunc, heat_ke(p.λ))
+setdata!(group(m, :elements), :refunc, heat_re(p.w))
+```
+
+Gleichungssystem aufstellen
+
+```{julia}
+K, r = assemble_kr(m)
+apply_dirichlet_bcs!(K, r, group(m, :boundarynodes))
+```
+
+Gleichungssystem lösen
+
+```{julia}
+θHat =  K \ r;
+```
+
+Vergleich mit der exakten Lösung
+
+```{julia}
+thetaMax = p.w * p.r^2 / (4 * p.λ)
+thetaMaxH = maximum(θHat)
+
+println("         Exact solution: thethaMax = ", thetaMax)
+println("Finite element solution: thethaMax = ", thetaMaxH)
+println("                             Error = ", 100 * abs(thetaMaxH - thetaMax) / thetaMax, "%")
+```
+
+Temperaturverteilung
+
+```{julia}
+mplot(m, θHat, edgesvisible=true, edgecolor=:black) |> mconf()
+```
+:::
+
+### Dünn besetzte Matrix
+
+::: {.lm-solution}
+```{julia}
+using SparseArrays
+KSparse = sparse(K)
+@time That =  K \ r;
+@time That =  KSparse \ r;
+```
+
+```{julia}
+using CairoMakie: spy, hidedecorations!, hidespines!, Colorbar, DataAspect
+sp = spy(sparse(K), markersize=6, marker=:circle)
+hidedecorations!(sp.axis)
+hidespines!(sp.axis)
+Colorbar(sp.figure[1, 2])
+sp.axis.yreversed = true
+sp.axis.aspect = DataAspect()
+sp
+```
+:::
+
+### Zusatzaufgabe: Diskretisierungsfehler
+
+::: {.lm-solution}
+```{julia}
+θ = p.w / (4 * p.λ) * (p.r^2 .- [norm(coordinates(m, i))^2 for i = 1:nnodes(m)])
+e = abs.(θHat - θ)
+println("Maximum error: ", maximum(e))
+mplot(m, e) |> mconf()
+```
+:::
+:::
+
+::: {#exr-inhomogene-materialeigenschaften}
+## Inhomogene Materialeigenschaften
+
+::: {.lm-solution}
+Netz
+
+```{julia}
+m = Mesh("""
+SetFactory("OpenCASCADE");
+
+Rectangle(1) = {0, 0, 0, 1, 1, 0};
+Rectangle(2) = {0.3, 0.0, 0, 0.15, 1, 0};
+Coherence;
+
+Physical Surface("S1") = {3, 4};
+Physical Surface("S2") = {2};
+Physical Curve("ΓD") = {2, 4, 6, 8, 9, 10};
+
+MeshSize{:} = 0.025;
+Mesh 2;
+""")
+mplot(m, edgesvisible=true) |> mconf()
+```
+
+Problem definieren
+
+```{julia}
+setdata!(group(m, :S1), :kefunc, heat_ke(1))
+setdata!(group(m, :S2), :kefunc, heat_ke(20))
+setdata!(group(m, :elements), :refunc, heat_re(250))
+```
+
+Gleichungssystem aufstellen und lösen
+
+```{julia}
+K, r = assemble_kr(m)
+apply_dirichlet_bcs!(K, r, m.groups[:ΓD0]);
+θHat =  K \ r;
+```
+
+Temperaturverteilung
+
+```{julia}
+mplot(m, θHat) |> mconf()
+```
+:::
+:::
+
+## Anhang
+
+### `src/fem.jl`
+
+```{.julia .number-lines}
+using LinearAlgebra
+
+function assemble_kr(m)
+    N = nnodes(m)
+    K = zeros(N, N)
+    r = zeros(N)
+
+    for e = entities(m)
+        I = nodeindices(e)
+        if hasdata(e, :kefunc)
+            kef = data(e, :kefunc)
+            K[I, I] += kef(e)
+        end
+        if hasdata(e, :refunc)
+            ref = data(e, :refunc)
+            r[I] += ref(e)
+        end
+    end
+
+    return K, r
+end
+
+function apply_dirichlet_bcs!(K, r, dofs, v=0)
+    println(dofs)
+    K[dofs, :] .= 0
+    r[dofs] .= v
+    K[diagind(K)[dofs]] .= 1
+
+    return nothing
+end
+
+function grad_n(e)
+    A = area(e)
+    x = coordinates(e)
+    u = x[:, 2] - x[:, 1]
+    v = x[:, 3] - x[:, 2]
+    w = x[:, 1] - x[:, 3]
+
+    return 1 / (2A) * [
+        -v[2] v[1]
+        -w[2] w[1]
+        -u[2] u[1]
+    ]
+end
+```
+
+### `src/heat.jl`
+
+```{.julia .number-lines}
+include("fem.jl")
+
+function heat_ke(λ)
+    function kefunc(e)
+        A = area(e)
+        B = grad_n(e)'
+        return λ * A * B' * B
+    end
+    return kefunc
+end
+
+function heat_re(w)
+    function refunc(e)
+        A = area(e)
+        return w * A / 3 * ones(3)
+    end
+    return refunc
+end
+```

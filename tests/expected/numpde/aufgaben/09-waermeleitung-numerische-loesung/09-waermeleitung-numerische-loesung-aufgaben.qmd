@@ -1,0 +1,145 @@
+---
+title: Aufgabenblatt 9
+subtitle: 'Wärmeleitung: Numerische Lösung'
+---
+
+::: {#exr-elementfunktionen-dreieck}
+## Lineare Elementfunktionen auf dem Dreieck
+
+Wir betrachten das unten dargestellte Element $\Omega_e$ mit den Knoten
+$$
+    \mathbf{x}^e_1 = \mmat{x^e_{11} \\ x^e_{12}}, \quad
+    \mathbf{x}^e_2 = \mmat{x^e_{21} \\ x^e_{22}}, \quad
+    \mathbf{x}^e_3 = \mmat{x^e_{31} \\ x^e_{32}}
+$$
+sowie den dargestellten Verbindungsvektoren $\mathbf{u}, \mathbf{v}, \mathbf{w}$.
+
+![](bilder/dreieck.svg){width="30%" fig-align="center"}
+
+Bearbeiten Sie folgende Punkte:
+
+1. Kreuzprodukt für Vektoren aus dem $\R^2$:
+
+    Für zwei Vektoren $\mathbf{u}, \mathbf{v} \in \R^2$ erklären wir das Kreuzprodukt durch
+    $$
+    \mathbf{u} \times \mathbf{v}
+    = 
+    \mmat{u_1 \\ u_2} \times \mmat{v_1 \\ v_2}
+    =
+    u_1 v_2 - u_2 v_1.
+    $$
+    Anders als im $\R^3$ wird zwei Vektoren hier eine Zahl zugeordnet. Es gelten jedoch genau dieselben Rechenregeln.
+
+    Warum macht diese Definition Sinn?
+
+    Tipp: Interpretieren Sie Vektoren aus dem $\R^2$ als Vektoren aus dem $\R^3$ deren dritte Komponenten gleich null ist.
+
+1. Zeigen Sie, dass folgende Beziehungen gelten:
+    $$
+    A_e = \frac{1}{2}\mathbf{u} \times \mathbf{v} 
+    \quad \text{und} \quad
+    \mathbf{u} \times \mathbf{v}
+    = 
+    \mathbf{v} \times \mathbf{w}
+    = 
+    \mathbf{w} \times \mathbf{u}.
+    $$
+    Dabei ist $A_e$ der Flächeninhalt von $\Omega_e$.
+
+    Tipp: Schauen Sie nochmal im Skript von Mathematik 1 nach.
+
+1. Leiten Sie mithilfe der Bezeichnungen oben die Gleichungen der Elementfunktionen $N^e_1, N^e_2$ sowie $N^e_3$ her und geben Sie die Gradienten an.
+
+    Tipp für die Funktion $N^e_1$: Stellen Sie die Normalenform der Geraden durch $\mathbf{x}^e_2$ und $\mathbf{x}^e_3$ auf. Skalieren Sie die Gleichung so, dass Sie den Wert 1 erhalten, wenn Sie $\mathbf{x}^e_1$ in die Gleichung einsetzen.
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+using LinearAlgebra
+import CairoMakie
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+include("src/fem.jl")
+include("src/heat.jl")
+using MMJMesh.Utilities
+```
+
+::: {#exr-element-waermeleitfaehigkeitsmatrix}
+## Element-Wärmeleitfähigkeitsmatrix und Quellvektor
+
+In dieser Aufgabe stellen Sie die Funktionen bereit, mit denen ein Dreieckselement seinen Beitrag zur Wärmeleitfähigkeitsmatrix $\mathbf{K}$ und zum Quellvektor $\mathbf{r}$ berechnet. Laden Sie hierfür das [Notebook](09-waermeleitung-numerische-loesung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Ergänzen Sie die Datei `src/fem.jl` vom Bohrpfahl um die Funktion für das Dreieckselement und legen Sie für die Funktionen zur Wärmeleitung die Datei `src/heat.jl` an. Entfernen Sie im Notebook das `#` vor den Zeilen mit `includet`, sobald es die jeweilige Datei gibt. Getestet werden die Funktionen im Notebook an einem Netz aus einem einzigen Dreieck.
+
+### B-Matrix
+
+Zeigen Sie, dass Sie die Elementmatrix
+$$
+\mathbf{K}^e = \lambda \cdot A_e \cdot
+\mmat{
+    \nabla N^e_1 \cdot \nabla N^e_1 &
+    \nabla N^e_1 \cdot \nabla N^e_2 &
+    \nabla N^e_1 \cdot \nabla N^e_3 \\[1ex]
+    \nabla N^e_1 \cdot \nabla N^e_2 &
+    \nabla N^e_2 \cdot \nabla N^e_2 &
+    \nabla N^e_2 \cdot \nabla N^e_3 \\[1ex]
+    \nabla N^e_1 \cdot \nabla N^e_3 &
+    \nabla N^e_2 \cdot \nabla N^e_3 &
+    \nabla N^e_3 \cdot \nabla N^e_3
+}
+$$
+mithilfe der B-Matrix
+$$
+\mathbf{B}^e = (\nabla N^e_1 \quad \nabla N^e_2 \quad \nabla N^e_3)
+$$
+in der Form
+$$
+\mathbf{K}^e = \lambda \cdot A_e \cdot \mathbf{B}^e{}\mtran \mathbf{B}^e
+$$
+berechnen können.
+
+Tipp: Verwenden Sie die Schreibweise
+$$
+\nabla N^e_{i} = \mmat{N^e_{i,1} \\[1ex] N^e_{i,2}}.
+$$
+Um Schreibarbeit zu sparen, können Sie den hochgestellten Index $e$ weglassen.
+
+### Gradienten der Elementfunktionen
+
+Schreiben Sie die Funktion `grad_n(e)`, die für ein Dreieckselement `e` die Gradienten der Elementfunktionen als Zeilen einer $3 \times 2$-Matrix zurückgibt, also die Matrix $\mathbf{B}^e{}\mtran$. Verwenden Sie die Formeln aus der Aufgabe „Lineare Elementfunktionen auf dem Dreieck“. Die Funktion `coordinates(e)` liefert die Koordinaten der Knoten als Spalten einer $2 \times 3$-Matrix, `area(e)` den Flächeninhalt. Prüfen Sie Ihre Funktion mit dem Test im Notebook.
+
+### Element-Wärmeleitfähigkeitsmatrix
+
+Implementieren Sie die Funktion `heat_ke(λ)`, die eine Funktion zurückgibt, mit der die Element-Wärmeleitfähigkeitsmatrix berechnet wird (vergleiche `pile_ke`). Prüfen Sie Ihre Funktion mit dem Test im Notebook.
+
+### Quellvektor
+
+Leiten Sie den Quellvektor $\mathbf{r}^e$ mit den Einträgen
+$$
+r^e_i = \int_{\Omega_e} w \cdot N^e_i \,\mathrm{d}A
+$$
+für eine konstante Wärmequelle $w$ her. Implementieren Sie dann die Funktion `heat_re(w)` und prüfen Sie sie mit dem Test im Notebook.
+
+Tipp: Sie können die Formel zur Berechnung des Volumens einer Pyramide verwenden.
+:::
+
+::: {#exr-isolierte-platte}
+## Isolierte Platte
+
+Mit den Funktionen aus der Aufgabe „Element-Wärmeleitfähigkeitsmatrix und Quellvektor“ berechnen Sie nun zum ersten Mal eine Temperaturverteilung. Wir betrachten eine quadratische Platte mit der Seitenlänge 1, der Wärmeleitfähigkeit $\lambda = 1$ und der Wärmequelle $w = 1$ (wir rechnen ohne Einheiten). Der Rand der Platte ist überall isoliert, es ist also $q_n = 0$ auf dem ganzen Rand. Der Rand trägt deshalb nichts zum Gleichungssystem bei, und es gibt nichts weiter zu tun.
+
+### Gleichungssystem
+
+Im Notebook werden die Parameter festgelegt und ein Netz aus 32 Dreieckselementen erzeugt. Speichern Sie die Funktionen `heat_ke` und `heat_re` im Netz und stellen Sie mit `assemble_kr` das Gleichungssystem auf.
+
+### Lösen
+
+Lösen Sie das Gleichungssystem und sehen Sie sich die Knotentemperaturen an. Was fällt Ihnen auf?
+
+### Woran es liegt
+
+Berechnen Sie $\mathbf{K} \, \mathbf{1}$ mit dem Vektor $\mathbf{1} = (1, \ldots, 1)\mtran$, der an allen Knoten den Wert 1 hat, und die Summe der Einträge von $\mathbf{r}$. Was bedeuten die Ergebnisse für das Gleichungssystem? Was erhalten Sie, wenn Sie alle Gleichungen addieren? Was bedeutet das physikalisch, und welchen Zusammenhang sehen Sie zum Teil „Isolierter Rand“ der Aufgabe „Wärmeabgabe an die Umgebung“?
+
+Tipp: Die Matrix $\mathbf{K}$ ist symmetrisch.
+:::

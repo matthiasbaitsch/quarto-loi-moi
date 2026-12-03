@@ -1,0 +1,210 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 11
+subtitle: 'Wärmeleitung: Robin-Randbedingungen'
+---
+
+::: {#exr-programmierung}
+## Programmierung
+
+::: {.lm-solution}
+Code von `robin_ke` und `robin_re` in `src/heat.jl` im Anhang.
+:::
+:::
+
+```{julia}
+#| label: setup
+#| include: false
+using Revise
+import CairoMakie: update_theme!, lines
+using MMJMesh
+using MMJMesh.Plots
+using MMJMesh.Meshes
+using MMJMesh.Geometries
+using MMJMesh.Mathematics
+using LinearAlgebra
+include("src/fem.jl")
+include("src/heat.jl")
+update_theme!(colormap=:acton)
+```
+
+::: {#exr-testbeispiel}
+## Testbeispiel
+
+::: {.lm-solution}
+Parameter
+
+```{julia}
+ti = 20
+hi = 1 / 0.13
+ta = -10
+ha = 1 / 0.04
+```
+
+Netz
+
+```{julia}
+m = Mesh("""
+SetFactory("OpenCASCADE");
+
+Rectangle(1) = {0, 0, 0, 0.015, 0.1, 0};
+Rectangle(2) = {0.015, 0, 0, 0.3, 0.1, 0};
+Rectangle(3) = {0.315, 0, 0, 0.02, 0.1, 0};
+Coherence;
+
+Physical Curve("wi") = {4};
+Physical Curve("wa") = {9};
+Physical Surface("s1") = {1};
+Physical Surface("s2") = {2};
+Physical Surface("s3") = {3};
+
+MeshSize{:} = 0.015/2;
+Mesh 2;
+""")
+mplot(m, edgesvisible=true) |> mconf()
+```
+
+Problem definieren
+
+```{julia}
+setdata!(group(m, :s1), :kefunc, heat_ke(0.7))
+setdata!(group(m, :s2), :kefunc, heat_ke(0.24))
+setdata!(group(m, :s3), :kefunc, heat_ke(0.87))
+setdata!(group(m, :wi), :kefunc, robin_ke(hi))
+setdata!(group(m, :wi), :refunc, robin_re(hi, ti))
+setdata!(group(m, :wa), :kefunc, robin_ke(ha))
+setdata!(group(m, :wa), :refunc, robin_re(ha, ta))
+```
+
+Gleichungssystem aufstellen und lösen
+
+```{julia}
+K, r = assemble_kr(m);
+θHat = K \ r;
+```
+
+Temperaturverteilung
+
+```{julia}
+mplot(m, θHat) |> mconf()
+```
+
+```{julia}
+nds = nodes(m, on(HLine(0)))
+idxs = index.(nds)
+
+lines(coordinates(m, idxs)[1, :], θHat[idxs])
+```
+
+Vergleich mit den Werten aus Fischer et al.
+
+```{julia}
+using Printf
+pres(l, v1, v2) = @printf "%s: %.3f, d: %.3f\n" l v1 abs(v1 - v2)
+
+t1 = θHat[index(m, 0, on(Point(0, 0)))]
+t2 = θHat[index(m, 0, on(Point(0.015, 0)))]
+t3 = θHat[index(m, 0, on(Point(0.015 + 0.3, 0)))]
+t4 = θHat[index(m, 0, on(Point(0.015 + 0.3 + 0.02, 0)))]
+
+pres("t1", t1, 17.3)
+pres("t2", t2, 16.9)
+pres("t3", t3, -8.8)
+pres("t4", t4, -9.2)
+```
+:::
+:::
+
+::: {#exr-praxisbeispiel}
+## Praxisbeispiel
+:::
+
+## Anhang
+
+### `src/fem.jl`
+
+```{.julia .number-lines}
+using LinearAlgebra
+
+function assemble_kr(m)
+    N = nnodes(m)
+    K = zeros(N, N)
+    r = zeros(N)
+
+    for e = entities(m)
+        I = nodeindices(e)
+        if hasdata(e, :kefunc)
+            kef = data(e, :kefunc)
+            K[I, I] += kef(e)
+        end
+        if hasdata(e, :refunc)
+            ref = data(e, :refunc)
+            r[I] += ref(e)
+        end
+    end
+
+    return K, r
+end
+
+function apply_dirichlet_bcs!(K, r, dofs, v=0)
+    println(dofs)
+    K[dofs, :] .= 0
+    r[dofs] .= v
+    K[diagind(K)[dofs]] .= 1
+
+    return nothing
+end
+
+function grad_n(e)
+    A = area(e)
+    x = coordinates(e)
+    u = x[:, 2] - x[:, 1]
+    v = x[:, 3] - x[:, 2]
+    w = x[:, 1] - x[:, 3]
+
+    return 1 / (2A) * [
+        -v[2] v[1]
+        -w[2] w[1]
+        -u[2] u[1]
+    ]
+end
+```
+
+### `src/heat.jl`
+
+```{.julia .number-lines}
+include("fem.jl")
+
+function heat_ke(λ)
+    function kefunc(e)
+        A = area(e)
+        B = grad_n(e)'
+        return λ * A * B' * B
+    end
+    return kefunc
+end
+
+function heat_re(w)
+    function refunc(e)
+        A = area(e)
+        return w * A / 3 * ones(3)
+    end
+    return refunc
+end
+
+function robin_ke(h)
+    function kefunc(g)
+        return h * length(g) / 6 * [2 1; 1 2]
+    end
+    return kefunc
+end
+
+function robin_re(h, ts)
+    function refunc(g)
+        return h * ts * length(g) / 2 * [1; 1]
+    end
+    return refunc
+end
+
+```

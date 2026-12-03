@@ -1,0 +1,26 @@
+---
+title: Aufgabenblatt 7
+subtitle: 'Wärmeleitung: Randwertproblem'
+---
+
+::: {#exr-kupferscheibe}
+## Kupferscheibe in der Sonne
+
+Eine Kreisscheibe aus Kupfer mit dem Radius $r = 0.5\,\mathrm{m}$ und der Dicke $t = 2\,\mathrm{mm}$ liegt in der Sonne und nimmt dabei die Wärmestromdichte $q_s = 800\,\mathrm{W/m^2}$ auf. Ihr Rand wird auf $0\,{}^\circ\mathrm{C}$ gekühlt. Die Wärmeleitfähigkeit von Kupfer beträgt $\lambda = 400\,\mathrm{W/(m\,K)}$. Wir nehmen an, dass die Scheibe über Ober- und Unterseite keine Wärme an die Umgebung abgibt, und betrachten den stationären Zustand.
+
+1. Formulieren Sie das Randwertproblem für die Temperaturverteilung $\theta$ in der Scheibe. Wie groß ist die Wärmequelle $w$?
+
+    Tipp: Die Wärmequelle $w$ ist auf das Volumen bezogen.
+
+1. Bestimmen Sie die Lösung mit dem Ansatz
+    $$
+    \theta(x, y) = a + b \cdot (x^2 + y^2).
+    $$
+    Warum ist dieser Ansatz sinnvoll?
+
+1. Wie warm wird die Scheibe höchstens?
+
+1. Berechnen Sie die Wärmestromdichte $\mathbf{q}$ und daraus die Leistung, die am Rand abgeführt werden muss. Vergleichen Sie sie mit der Leistung, die die Scheibe von der Sonne aufnimmt.
+
+1. Was halten Sie von der Annahme, dass die Scheibe keine Wärme an die Umgebung abgibt?
+:::

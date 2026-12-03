@@ -724,9 +724,6 @@ Die Funktionen für den Bohrpfahl stehen in `src/pile.jl`, die Funktion für die
 ### `src/fem.jl`
 
 ```{.julia .number-lines}
-using SparseArrays
-using LinearAlgebra
-
 function assemble_kr(m)
     N = nnodes(m)
     K = zeros(N, N)
