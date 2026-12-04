@@ -27,6 +27,9 @@ with the partial sums $s_n(x)$ for $x = 1$ and $x = 3$
 
 ::: {.lm-sheet}
 ```{r}
+#| tbl-cap: |
+#|   Partial sums $s_n(1)$ and $s_n(3)$
+#|   of the power series
 n <- 0:8
 s <- function(x) cumsum((x / 2)^n)
 kable(data.frame(n = n, "x = 1" = s(1), "x = 3" = s(3), check.names = FALSE), digits = 4)
