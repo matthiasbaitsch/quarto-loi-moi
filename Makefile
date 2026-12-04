@@ -10,7 +10,8 @@ COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-par
 	examples/nummat/lernpfad/veranstaltung examples/numpde/lernpfad/aufgaben examples/numpde/lernpfad/folien \
 	examples/numpde/lernpfad/veranstaltung \
 	examples/mathe-b/lernpfad/aufgaben \
-	examples/mathe-b/lernpfad/r-folien examples/mathe-b/lernpfad/r-folien-alle examples/mathe-b/lernpfad/veranstaltung
+	examples/mathe-b/lernpfad/r-folien examples/mathe-b/lernpfad/r-folien-alle examples/mathe-b/lernpfad/statistik-skript \
+	examples/mathe-b/lernpfad/veranstaltung
 LEARNING_MATERIALS = examples/python-flat/learning-material examples/julia-parts/learning-material \
 	examples/r-topics/learning-material examples/mathe-b/lernpfad examples/nummat/lernpfad examples/numpde/lernpfad
 
@@ -68,6 +69,7 @@ render-mathe-b: examples
 	quarto render examples/mathe-b/lernpfad/aufgaben --execute-daemon 300
 	quarto render examples/mathe-b/lernpfad/r-folien --execute-daemon 300
 	quarto render examples/mathe-b/lernpfad/r-folien-alle --execute-daemon 300
+	quarto render examples/mathe-b/lernpfad/statistik-skript --execute-daemon 300
 	quarto render examples/mathe-b/lernpfad/veranstaltung --execute-daemon 300
 
 # The teacher link pages (links.html, links-site.html) of the examples, the courses if they are on this machine

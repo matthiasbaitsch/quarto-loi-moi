@@ -1,0 +1,338 @@
+# Dichtekurven und Normalverteilung {#sec-m-dichtekurven-und-normalverteilung}
+
+```{r}
+#| include: false
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+source("01-daten/dichtekurven-und-normalverteilung.R")
+```
+
+::: {.content-hidden}
+{{< include /_bcd-setup.qmd >}}
+:::
+
+## Dichtekurven
+
+Dichtekurven sind eine Alternative zu Histogrammen für die Darstellung einzelner Merkmale. Die Grundidee soll am Beispiel einer Geschwindigkeitsmessung erläutert werden.
+
+::: {#exm-geschwindigkeitsmessung}
+## Geschwindigkeitsmessung
+
+In einer Geschwindigkeitsmessung mit dem Seitenradar an der Universitätsstraße in Bochum wurden innerhalb von zwei Tagen die Geschwindigkeiten von `r nrow(d_unistrasse)` Fahrzeugen gemessen. 
+
+```{r}
+d_unistrasse |>
+  select(-Fahrtrichtung, -Abstand, -`Länge (Radar)`, -`Länge (cm)`) |>
+  gt_preview() |>
+  tab_source_note(
+    source_note = md("Daten bereitgestellt von Prof. Iris Mühlenbruch")
+  )
+```
+
+Unten dargestellt ist das Histogramm der relativen Häufigkeiten der gemessenen Geschwindigkeiten, die Klassenbreite wurde dabei mit $\SI{2}{km/h}$ gewählt.
+
+```{r}
+#| fig-asp: 0.45
+
+p_unistrasse()
+```
+
+Man kann sich nun vorstellen, die Messung der Geschwindigkeiten mit einer höheren Genauigkeit durchzuführen und dabei über einen längeren Zeitraum zu messen. Dann wäre es durchaus möglich, das Histogramm mit einer kleineren Klassenbreite zu erstellen, zum Beispiel $\SI{0.1}{km/h}$. Damit nähert sich der Verlauf des Histogramms der kontinuierlichen Kurve an, die sich im Grenzübergang zu einer unendlich langen und gleichzeitig exakten Messung mit einer gegen null gehenden Klassenbreite ergeben würde.
+:::
+
+Mit einer [Dichtekurve]{.neuerbegriff} wird dieser Grenzübergang vorweggenommen: Die Idee dabei ist es, das Histogramm durch eine kontinuierliche Funktion $f : \mathbb{R} \to \mathbb{R}$ zu approximieren. Die zugehörige Dichtekurve $y = f(x)$ approximiert und glättet das Histogramm. Dabei gehen gegebenenfalls Details verloren. Dafür ergibt sich eine optisch klare Darstellung, die sich manchmal sogar mit einer einfachen Formel für die Zuordnungsvorschrift von $f$ angeben lässt.
+
+Um eine solche Funktion charakterisieren zu können, rufen wir uns nochmal die Eigenschaften des Histogramms der relativen Häufigkeiten in Erinnerung:
+
+1. Alle Rechtecke haben eine nichtnegative Höhe,
+
+1. die Fläche eines Rechtecks ist der Anteil der Werte, die in der entsprechenden Klasse liegen,
+
+1. die Summe der Rechtecksflächen ist demnach eins.
+
+Diese Eigenschaften werden auf die Dichtekurve übertragen und es ergibt sich die folgende Definition:
+
+::: {#def-dichtekurve}
+## Dichtekurve
+
+Eine Funktion $f : \mathbb{R} \to \mathbb{R}$ heißt Dichtekurve, wenn für alle $x \in \mathbb{R}$ gilt, dass $f(x) \ge 0$ ist und gleichzeitig die vom Graphen von $f$ überdeckte Fläche gleich 1 ist. Die zweite Bedingung können wir mithilfe eines Integrals in der Form
+$$
+\int_{-\infty}^{\infty} f(x)\, dx = 1
+$$
+aufschreiben.
+:::
+In @fig-dichtekurve dargestellt ist ein Beispiel für eine solche Dichtekurve. Da die Dichtekurve eine Approximation des Histogramms ist, approximiert die Fläche unter dem Graphen von $f$ zwischen $a$ und $b$ die Fläche der Rechtecke zwischen $a$ und $b$. Daher gilt
+$$
+\int_{a}^{b} f(x)\, dx \approx \text{Anteil der Werte zwischen $a$ und $b$}.
+$$
+Dieser Zusammenhang gilt sogar, wenn das Intervall von $a$ bis $b$ nicht mit Klassengrenzen des Histogramms übereinstimmt. Das Integral über die Dichtekurve spielt in verwandter Form eine besonders wichtige Rolle in der Wahrscheinlichkeitstheorie.
+
+```{r}
+#| fig-asp: 0.45
+#| label: fig-dichtekurve
+#| fig-cap: Dichtekurve
+
+p_dichtekurve()
+```
+
+### Quantile und Median
+
+Zwei Größen, die sich unmittelbar von Häufigkeitsverteilungen auf Dichtekurven übertragen lassen, sind die Quantile und der Median (vergleiche @fig-dichtekurven-quantil). Das $p$-Quantil $x_p$ mit $0 < p < 1$ teilt die Fläche unter der Dichtekurve in zwei Teilflächen mit den Flächeninhalten $p$ und $1 - p$. Der Median $x_\text{med}$ teilt die Fläche unter der Dichtekurve in zwei Teilflächen mit einem Flächeninhalt von jeweils $1 / 2$.
+
+```{r}
+#| fig-asp: 0.45
+#| label: fig-dichtekurven-quantil
+#| fig-cap: Quantil und Median einer Dichtekurve
+
+p_quantil_median()
+```
+
+## Normalverteilung
+
+Eine besonders wichtige Klasse von Dichtekurven bilden die Normalverteilungen. Sie sind nach dem Mathematiker Carl Friedrich Gauß (1777 – 1855) benannt. Der Graph einer Normalverteilung wird häufig auch Gaußsche Glockenkurve genannt. Sie hat es sogar auf den 10-Mark-Schein geschafft.
+
+![](00-bilder/10_DM_Serie4_Vorderseite.jpg){width="30%"}
+
+Definiert ist die Dichtekurve der Normalverteilung mithilfe der Exponentialfunktion.
+
+::: {#def-normalverteilung}
+## Dichtekurven von Normalverteilungen
+
+Für $\mu, \sigma \in \mathbb{R}$ und $\sigma > 0$ ist die Dichte der [Normalverteilung]{.neuerbegriff} durch
+$$
+f(x) 
+=
+\frac{1}{\sigma \sqrt{2\pi}}
+\exp \left(-\frac{1}{2} \left(\frac{x-\mu}{\sigma}\right)^2 \right)
+$$
+gegeben. Dabei heißt $\mu$ Mittelwert und $\sigma$ Standardabweichung der Verteilung.
+:::
+
+### Eigenschaften der Normalverteilung
+
+Die Form der Normalverteilung ergibt sich aus dem Faktor $\exp(-1/2 \, ((x-\mu)/\sigma)^2)$ der Funktionsgleichung. Da das Argument der Exponentialfunktion negativ ist, nimmt die Funktion $f$ an der Stelle $x = \mu$ ihr Maximum ein. Sie fällt von dort nach links und rechts ab und nähert sich für $|x|$ gegen $\infty$ der $x$-Achse an. Das geht umso schneller, je kleiner der Wert von $\sigma$ ist. Weiterhin kann man sich überlegen, dass $f$ in $x = \mu - \sigma$ und $x = \mu + \sigma$ jeweils eine Wendestelle besitzt, siehe @fig-normalverteilung.
+
+```{r}
+#| fig-asp: 0.45
+#| label: fig-normalverteilung
+#| fig-cap: Zwei Normalverteilungen
+
+p_normalverteilung()
+```
+
+Der Vorfaktor $1 / (\sigma \sqrt{2\pi})$ in der Funktionsgleichung von $f$ sorgt dafür, dass die Fläche unter dem Graphen von $f$ gleich 1 ist.
+
+Für die Anteile in bestimmten Intervallen um den Mittelwert $\mu$ gilt die **68-95-99.7-Regel**: Von der Gesamtfläche unter der Dichtekurve liegen 
+$$
+\begin{aligned}
+68  \% & \qquad \text{im Intervall}  & [\mu -  \sigma &,\; \mu +  \sigma], \\[1em]
+95  \% & \qquad \text{im Intervall}  & [\mu - 2\sigma &,\; \mu + 2\sigma], \\[1em]
+99.7\% & \qquad \text{im Intervall}  & [\mu - 3\sigma &,\; \mu + 3\sigma].
+\end{aligned}
+$$
+Die Bereiche sind in @fig-normalverteilung-prozentregel farblich hervorgehoben.
+
+```{r}
+#| fig-asp: 0.45
+#| label: fig-normalverteilung-prozentregel
+#| fig-cap: Flächen unter der Normalverteilung
+
+p_prozentregel()
+```
+
+### Standardnormalverteilung
+
+Eine Normalverteilung mit dem Mittelwert $\mu = 0$ und der Standardabweichung $\sigma = 1$ heißt [Standardnormalverteilung]{.neuerbegriff}, siehe @fig-standardnormalverteilung. Die zugehörige Dichtekurve ist
+$$
+\phi(z) = \frac{1}{\sqrt{2\pi}}\exp\left(-\frac{z^2}{2}\right).
+$$ 
+Zum Quantil $z_p$ gehört, so haben wir das oben vereinbart, der Anteil $p$, also die Fläche unter der Dichtekurve $\phi(z)$ links von $z_p$. Natürlich kann man nun für beliebige Werte von $z$ den zugehörigen Flächeninhalt unter der Dichtekurve links davon bestimmen. Dies führt auf die Verteilungsfunktion $\Phi$, die in @fig-standardnormalverteilung rechts dargestellt ist. Aufgrund der Symmetrie von $\phi(z)$ und weil die gesamte Fläche unter $\phi(z)$ gleich 1 ist, muss $\Phi(0) = 0.5$ gelten. Für $z$ gegen $\infty$ nähert sich der Funktionswert dem Wert 1 an. Erstaunlich ist, dass sich die Stammfunktion $\Phi$ nicht geschlossen angeben lässt, in der Regel wird sie numerisch ausgewertet.
+
+```{r}
+#| fig-asp: 0.45
+#| label: fig-standardnormalverteilung
+#| fig-cap: "Standardnormalverteilung $\\phi$ und zugehörige Verteilungsfunktion $\\Phi$"
+
+p_standardnormalverteilung()
+```
+
+### Normalverteilung anpassen
+
+Um nun einen vorliegenden Datensatz durch eine Normalverteilung zu approximieren, liegt es nahe, den Mittelwert $\bar{x}$ und die empirische Standardabweichung $\tilde{s}$ der Verteilung in die Normalverteilung einzusetzen. Mit $\mu = \bar{x}$ und $\sigma = \tilde{s}$ ergibt sich damit eine Approximation der Verteilung.
+
+::: {#exm-geschwindigkeitsmessung-fortsetzung}
+## Geschwindigkeitsmessung (Fortsetzung)
+
+Für die Geschwindigkeitsmessung an der Universitätsstraße erhalten wir die Kenngrößen 
+$$
+\bar{x} = \SI{`r round(mu_unistrasse, 2)`}{km/h}
+\quad \text{und} \quad
+\tilde{s} = \SI{`r round(sigma_unistrasse, 3)`}{km/h}.
+$$ 
+Damit ergibt sich für die Dichtekurve die Funktionsgleichung
+$$
+f(x) = 
+`r signif(1 / (sigma_unistrasse * sqrt(2 * pi)), 4)` 
+\cdot 
+\exp 
+\left(
+- 
+`r signif(1 / (2 * sigma_unistrasse^2), 4)` 
+\cdot
+\left(
+x - `r signif(mu_unistrasse, 4)` 
+\right)^2 
+\right).
+$$
+Für die Dichtekurve erhalten wir zusammen mit dem Histogramm das in @fig-normalverteilung-angepasst dargestellte Bild.
+
+```{r}
+#| fig-asp: 0.45
+#| label: fig-normalverteilung-angepasst
+#| fig-cap: An Geschwindigkeitsmessung angepasste Normalverteilung
+
+p_normalverteilung_angepasst()
+```
+
+Es ist zu erkennen, dass die Normalverteilung den Verlauf des Histogramms zwar grob erfasst, insgesamt jedoch etwas breiter und dafür weniger hoch ausfällt. Offensichtlich lassen sich die gemessenen Geschwindigkeiten nur unzureichend mithilfe einer Normalverteilung abbilden. Um die Güte der Approximation besser beurteilen zu können, verwendet man so genannte Normal-Quantil-Plots.
+:::
+
+## Normal-Quantil-Plots
+
+Für ein empirisch erhobenes Merkmal $X$ gehen wir wieder von der geordneten Urliste $x_{(1)}, x_{(2)}, \dots, x_{(n)}$ aus. Da die Liste geordnet ist, sind mindestens $i$ Werte kleiner oder gleich $x_{(i)}$. Somit ist $x_{(i)}$ nichts anderes als das $i/n$-Quantil der Verteilung. Zu diesem $i/n$-Quantil bestimmt man nun den Wert $z_i$ als zugehöriges Quantil der Standardnormalverteilung. Diese Wertepaare werden als Punkte in einem $zx$-Koordinatensystem aufgetragen. Dabei muss man ein bisschen aufpassen: Das 1-Quantil der Standardnormalverteilung liegt im Unendlichen, für den letzten Wert $x_{(n)}$ würden wir daher keinen zugehörigen Wert $z_n$ auftragen können. Daher werden die Quantile der Standardnormalverteilung nicht für $i/n$ sondern für $(i - 0.5)/n$ berechnet (Stetigkeitskorrektur). Die gesamte Vorgehensweise ist in @fig-nq-plot bildhaft erläutert.
+
+```{r}
+#| fig-asp: 1
+#| label: fig-nq-plot
+#| fig-cap: |
+#|  Entstehung des Normal-Quantil-Plots: Die roten Punkte sind die empirisch erhobenen
+#|  Werte $x_{(i)}$. Zu jedem Wert kann man das zugehörige $p_i$ (den Anteil der Werte,
+#|  die kleiner gleich $x_{(i)}$ sind) aus der empirischen Verteilungsfunktion ablesen.
+#|  Nun wird für jedes $p_i$ das zugehörige Quantil $z_{p_i}$ der
+#|  Standardnormalverteilung bestimmt. Das sind die blauen Punkte. Die Lage der roten
+#|  und blauen Punkte auf der $x$-Achse und der $z$-Achse bestimmt die Lage der Punkte
+#|  im Normal-Quantil-Plot
+
+p_nq_idee()
+```
+
+Mit dem Normal-Quantil-Plot wird also veranschaulicht, inwieweit die Verteilung eines Merkmals mit der theoretischen Standardnormalverteilung übereinstimmt. Je besser die Verteilungen übereinstimmen, desto näher liegen die Punkte $(z_i, x_{(i)})$ an der Geraden $x = \bar{x}+ \tilde{s} \cdot z$. Für vier verschiedene Merkmale ist dieser Zusammenhang in @fig-nq-beispiel-plots dargestellt.
+
+```{r}
+#| fig-asp: 1.5
+#| label: fig-nq-beispiel-plots
+#| fig-cap: |
+#|  Verteilungen von Beobachtungen (oben) und zugehörige NQ-Plots (unten). Für das
+#|  näherungsweise normalverteilte Merkmal liegen die Punkte fast auf einer Geraden,
+#|  für die Gleichverteilung ober- und unterhalb der Geraden. Die asymmetrischen
+#|  Verteilungen ergeben eine konvexe (linkssteile Verteilung) beziehungsweise eine
+#|  konkave (rechtssteile Verteilung) Anordnung der Punkte im NQ-Plot
+
+p1 <- p_nq_beispiele_histogramme() + labs(title = "Verteilungen")
+p2 <- p_nq_beispiele_qq() + labs(title = "Normal-Quantil-Plots")
+p1 / p2
+```
+
+::: {#exm-geschwindigkeitsmessung-fortsetzung-2}
+## Geschwindigkeitsmessung (Fortsetzung)
+
+Für die Geschwindigkeitsmessung an der Universitätsstraße stellt die Normalverteilung nur eine unzureichende Approximation der wirklichen Verteilung dar. Das sieht man auch an dem NQ-Plot in @fig-unistrasse-nq.
+:::
+
+```{r}
+#| label: fig-unistrasse-nq
+#| fig-cap: |
+#|  NQ-Plot zur Geschwindigkeitsmessung. Da die wirkliche Verteilung steilere Flanken
+#|  besitzt als die angepasste Normalverteilung (@fig-normalverteilung-angepasst)
+#|  ergibt sich der hierfür charakteristische Verlauf der Punkte: Kleine Werte
+#|  liegen unterhalb der Geraden, große Werte oberhalb
+
+p_unistrasse_nq()
+```
+
+## Approximation von Dichtekurven {#sec-approximation-dichtekurven}
+
+Häufig lässt sich die Verteilung eines Merkmals nicht sinnvoll durch eine Normalverteilung darstellen. Allerdings ist es für eine kontinuierliche Variable trotzdem häufig wünschenswert, die Verteilung durch eine Dichtekurve darzustellen. Hierfür sprechen folgende Gründe:
+
+- Die willkürlich zu wählende Klassenbreite beeinflusst den optischen Eindruck
+
+- Der Verlauf eines Histogramms kann sehr unregelmäßig sein
+
+- Eine eigentlich stetige Funktion wird durch eine Treppenkurve dargestellt
+
+Diese Nachteile lassen sich vermeiden, wenn man die Dichtekurve geeignet durch eine stetige Funktion approximiert.
+
+Ausgangspunkt hierfür ist eine Kernfunktion $K : \mathbb{R} \to \mathbb{R}$, mit den Eigenschaften einer Dichtekurve, siehe @def-dichtekurve. Diese Kernfunktion wird über die Datenpunkte geschoben und dabei die Längen der Linien von den Beobachtungen $x_i$ bis zum Graphen der Kernfunktion bestimmt. Die Summe der Längen geteilt durch die Anzahl der Werte $n$ ist der Funktionswert der approximierten Dichtekurve (siehe @fig-approximation-dichtekurve).
+
+```{r}
+#| label: fig-approximation-dichtekurve
+#| fig-cap: "Approximation einer Dichtekurve"
+p_kerndichteschaetzer()
+```
+
+Gebräuchlich sind die Kerne mit den Funktionsgleichungen
+$$
+\begin{aligned}
+K(u)
+& = 
+\begin{cases}
+\displaystyle \frac{3}{4}(1 - u^2) & \text{für} \quad -1 \leq u \leq 1 \\[1ex]
+0 & \text{sonst}
+\end{cases}
+&& \text{Epanechnikov-Kern,} 
+\\[1em]
+K(u)
+& =
+\begin{cases}
+\displaystyle \frac{15}{16}(1 - u^2)^2 & \text{für} \quad -1 \leq u \leq 1 \\[1ex]
+0 & \text{sonst}
+\end{cases}    
+&& 
+\text{Bisquare-Kern,} 
+\\[1em]
+K(u) & = \frac{1}{\sqrt{2\pi}}\exp\left(-\frac{u^2}{2}\right)
+&& 
+\text{Gauß-Kern.}
+\end{aligned}
+$$ 
+Eine Darstellung der Graphen der Kernfunktionen ist in @fig-kernfunktionen zu sehen.
+
+```{r}
+#| fig-asp: 0.4
+#| label: fig-kernfunktionen
+#| fig-cap: "Gebräuchliche Kernfunktionen"
+
+p_kernfunktionen()
+```
+
+Damit können wir den sogenannten Kerndichteschätzer definieren.
+
+::: {#def-kerndichteschaetzer}
+## Kerndichteschätzer
+
+Zu einer Kernfunktion $K : \mathbb{R} \to \mathbb{R}$ und gegebenen
+Daten $x_1, x_2, \dots, x_n$ ist die Funktion $\hat f : \mathbb{R} \to \mathbb{R}$ mit
+$$
+\hat f(x) = \frac{1}{nh} \sum_{i=1}^n  K \left(\frac{x - x_i}{h}\right)
+$$
+ein [Kerndichteschätzer]{.neuerbegriff} für die unbekannte Dichtekurve $f$. Dabei legt der Parameter $h$ die Breite des Kerns fest. Da $K$ eine Dichtekurve ist, lässt sich leicht zeigen, dass $\hat f$ ebenfalls eine Dichtekurve sein muss.
+:::
+
+Die Wahl der Kernbreite $h$ hat großen Einfluss auf das Ergebnis.
+
+::: {#exm-kerndichteschaetzer}
+## Geschwindigkeitsmessung mit Epanechnikov-Kern
+
+Für 200 simulierte Geschwindigkeiten, die ähnlich verteilt sind wie an der Universitätsstraße, ist in @fig-kerndichteschaetzer-breiten der Kerndichteschätzer mit dem Epanechnikov-Kern für drei verschiedene Kernbreiten dargestellt. Die Striche unter den Histogrammen markieren die einzelnen Werte.
+
+```{r}
+#| fig-asp: 0.35
+#| label: fig-kerndichteschaetzer-breiten
+#| fig-cap: Kerndichteschätzer mit Epanechnikov-Kern für drei Kernbreiten
+
+p_kerndichteschaetzer_breiten()
+```
+
+Mit der Kernbreite $h = 2\,\mathrm{km/h}$ ist die Kurve unruhig und zeigt Buckel bei einzelnen Werten. Mit $h = 6\,\mathrm{km/h}$ ergibt sich eine glatte Kurve, die dem Histogramm gut folgt. Mit $h = 15\,\mathrm{km/h}$ ist die Kurve zu stark geglättet: Der Gipfel fällt zu flach aus, die Flanken werden zu breit. Ist $h$ zu klein, zeigt die Kurve also Zacken, ist $h$ zu groß, gehen Details der Verteilung verloren.
+:::
+
+Wie sich die Wahl des Kerns und der Breite $h$ auf den Kerndichteschätzer auswirkt, lässt sich mit der [Demo-App](https://bausteine-der-datenanalyse.github.io/bcd-modul-bo-mathematik-b/lernpfad/weitere-unterlagen/c/kern-dichteschaetzer-app.zip) nachvollziehen. Sie benötigen dazu den kostenlosen [Wolfram Player](https://www.wolfram.com/player/).

@@ -1,0 +1,510 @@
+# Untersuchung einzelner Merkmale {#sec-m-einzelne-merkmale}
+
+```{r}
+#| include: false
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+source("01-daten/einzelne-merkmale.R")
+```
+
+In diesem Abschnitt geht es darum, wie sich für eine Erhebung die Verteilung einzelner Merkmale bestimmen und darstellen lassen. Man kann dabei zunächst einfach zählen, wie oft bestimmte Werte vorkommen und erhält daraus Häufigkeiten und Häufigkeitsverteilungen. Gibt es eine große Zahl verschiedener Ausprägungen, dann ist es übersichtlicher, die Werte in Klassen einzuteilen und ein Histogramm zu erzeugen. Darüber hinaus können Verteilungen (als Häufigkeitsverteilung oder Histogramm) hinsichtlich ihrer Modalität und Schiefe klassifiziert werden. Schließlich erhalten wir mit der empirischen Verteilungsfunktion noch eine alternative Sicht auf die Verteilung der Werte.
+
+Die Beschränkung auf ein einzelnes Merkmal bedeutet, dass wir uns nun aus einem Datensatz vom Umfang $n$ ein einzelnes Merkmal $X$ mit den Werten $x_1, x_2, \dots, x_n$ herausgreifen. Diese Werte heißen [Urliste]{.neuerbegriff} oder [Stichprobe]{.neuerbegriff}, wir verwenden meistens den Begriff Stichprobe. Es ist klar, dass es sehr schwer ist, aus diesen Rohdaten unmittelbar etwas abzulesen, sobald es sich um mehr als eine Handvoll Werte handelt.
+
+## Häufigkeitsverteilung
+
+In vielen Fällen ergibt sich ein guter Eindruck über ein Merkmal, wenn gezählt wird, wie oft einzelne Ausprägungen in den Werten zu finden sind. Das Ergebnis dieser Zählung ist die Häufigkeitsverteilung.
+
+Um die Häufigkeitsverteilung zu bestimmen, muss zunächst geschaut werden, welche Ausprägungen in den Rohdaten überhaupt vorkommen. Wir bezeichnen die Elemente dieser Menge mit $a_1, a_2, \dots, a_k$ und halten fest, dass $k \leq n$ gelten muss. In der Regel werden die Werte nach einem geeigneten Kriterium sortiert (Zahlenwert, Anfangsbuchstabe, Wochentag etc.).
+
+Als absolute Häufigkeit der Ausprägung $a_j$ bezeichnen wir nun die Anzahl der Werte aus der Urliste $x_1, x_2, \dots, x_n$, die mit $a_j$ übereinstimmen. Wird die absolute Häufigkeit durch den Stichprobenumfang $n$ geteilt, dann ergibt sich die relative Häufigkeit.
+
+::: {#def-absolute-und-relative-häufigkeit}
+## Absolute und relative Häufigkeit
+
+Für die Werte eines Merkmals $x_1, x_2, \dots, x_n$ mit den unterschiedlichen Ausprägungen $a_1, a_2, \dots, a_k$ verwenden wir die Bezeichnungen
+
+$h(a_j)$:
+
+: Absolute Häufigkeit der Ausprägung $a_j$. Der Wert $h(a_j)$ gibt an, wie oft die Ausprägung $a_j$ in den Werten $x_1, x_2, \dots, x_n$ vorkommt,
+
+$f(a_j) = h(a_j)/n$:
+
+: Relative Häufigkeit der Ausprägung $a_j$.
+
+Mit den Abkürzungen $h_j = h(a_j)$ und $f_j = f(a_j)$ heißen die Zahlenfolgen
+
+$h_1, h_2, \dots, h_k$:
+
+: [Absolute Häufigkeitsverteilung]{.neuerbegriff},
+
+$f_1, f_2, \dots, f_k$:
+
+: [Relative Häufigkeitsverteilung]{.neuerbegriff},
+
+wobei $k$ die Anzahl unterschiedlicher Ausprägungen ist.
+:::
+
+### Grafische Darstellung von Häufigkeitsverteilungen
+
+Die Häufigkeitsverteilungen lassen sich natürlich tabellarisch aufbereiten, häufig ist aber eine grafische Darstellung besser geeignet. Die gebräuchlichsten Darstellungsformen sind Stab-, Säulen-, Balken- und Kreisdiagramme. Als Alternative zu Kreisdiagrammen werden häufig auch Ringdiagramme verwendet. In @fig-diagrammtypen sind diese Diagrammtypen beispielhaft dargestellt.
+
+```{r}
+#| fig-asp: 1.3
+#| label: fig-diagrammtypen
+#| fig-cap: |
+#|  Gebräuchliche Diagrammtypen (Stab-, Säulen-, Balken-, Kreis- und Ringdiagramm)
+#|  zur Darstellung von Verteilungen (Energieträger Bundesrepublik Deutschland 2017,
+#|  Datenquelle: BMWI)
+
+d <- import_energietrager("A21:AC30") |> filter(Jahr == 2017)
+
+p_col <- ggplot(data = d) +
+  geom_col(
+    mapping = aes(x = Energieträger, y = Wert),
+    width = 0.125
+  ) +
+  labs(
+    x = NULL,
+    y = "Anteil in Prozent"
+  )
+
+p_bar <- ggplot(data = d) +
+  geom_col(
+    mapping = aes(x = Energieträger, y = Wert, fill = Energieträger),
+    show.legend = FALSE
+  ) +
+  scale_fill_manual(
+    values = c_energietraeger
+  ) +
+  labs(
+    x = NULL,
+    y = "Anteil in Prozent"
+  )
+
+p_pie <- ggplot(data = d) +
+  geom_col(
+    mapping = aes(x = 2, y = Wert, fill = Energieträger),
+    width = 1
+  ) +
+  coord_polar(
+    start = 0,
+    theta = "y"
+  ) +
+  scale_fill_manual(
+    values = c_energietraeger
+  ) +
+  theme_void()
+
+p1 <- p_col + theme(axis.text.x = element_text(angle = 25, hjust = 1))
+p2 <- p_bar + theme(axis.text.x = element_text(angle = 25, hjust = 1))
+p3 <- p_bar + coord_flip()
+p4 <- p_pie
+p5 <- p_pie + xlim(0.125, 2.5)
+
+free(p1 + p2 + plot_layout(axes = "collect")) /
+  free(p3) /
+  (p4 + p5 + plot_layout(guides = "collect"))
+```
+
+Die Eigenschaften der Diagramme sind in der folgenden Definition zusammengefasst.
+
+::: {#def-diagrammtypen}
+## Diagrammtypen
+
+Stabdiagramm:
+
+: Zahlenwerte für $h_1, h_2, \dots, h_k$ (oder $f_1, f_2, \dots, f_k$) werden mit einem senkrechten Strich angetragen.
+
+Säulendiagramm:
+
+: Wie das Stabdiagramm aber mit Rechtecken anstatt Strichen.
+
+Balkendiagramm:
+
+: Das Säulendiagramm um 90° gedreht.
+
+Kreisdiagramm:
+
+: Der vom $j$-ten Kreissektor eingeschlossene Winkel beträgt $\alpha_j = f_j \cdot 360°$. Die Flächen der Kreissektoren sind damit proportional zu den Häufigkeiten.
+:::
+
+#### Kritik an Kreisdiagrammen
+
+Obwohl Kreisdiagramme in der Praxis sehr häufig verwendet werden, sind sie nicht ganz unproblematisch. Das hat mehrere Gründe:
+
+- Die Diagramme werden für viele Merkmalsausprägungen schnell unübersichtlich.
+
+- Wenn Verteilungen verglichen werden sollen, dann müssen zwei Kreisdiagramme erstellt werden.
+
+- Die Darstellung der zeitlichen Entwicklung einer Verteilung wie in @fig-diagramm-balken-jahre ist nicht möglich.
+
+- Längen sind leichter zu unterscheiden als Winkel (siehe @fig-pie-or-bar).
+
+Letztlich ist die Entscheidung für oder gegen ein Kreis- oder Ringdiagramm aber immer abhängig vom Kontext zu entscheiden.
+
+```{r}
+#| label: fig-diagramm-balken-jahre
+#| fig-cap: |
+#|  Zeitliche Entwicklung einer Verteilung in einem Säulendiagramm
+#|  (Energieträger Bundesrepublik Deutschland 1990 - 2017, Quelle: BMWI)
+
+ggplot(data = import_energietrager("A8:AC17")) +
+  geom_col(mapping = aes(x = Jahr, y = Wert, fill = Energieträger)) +
+  scale_fill_manual(values = c_energietraeger) +
+  scale_x_discrete(breaks = seq(1990, 2100, by = 5)) +
+  labs(x = NULL, y = "Verbrauch in PJ", fill = NULL) +
+  theme(legend.position = "top")
+```
+
+```{r}
+#| label: fig-pie-or-bar
+#| fig-cap: |
+#|  Drei Verteilungen jeweils in einem Kreis- und einem Säulendiagramm dargestellt.
+#|  Die Kreisdiagramme unterscheiden sich auf den ersten Blick nur unwesentlich,
+#|  die Eigenschaften der Verteilungen sind am Säulendiagramm besser ablesbar
+
+set.seed(1)
+d <- tibble(n = LETTERS[4:1], x1 = c(16, 17.5, 19, 21.5), x2 = sample(x1), x3 = rev(x1))
+
+plot_pie <- function(v) {
+  ggplot(data = d, mapping = aes(x = "", y = {{ v }}, fill = n, label = n)) +
+    geom_col(show.legend = FALSE) +
+    geom_text(position = position_stack(vjust = 0.5)) +
+    coord_polar(theta = "y") +
+    scale_fill_brewer() +
+    theme_void()
+}
+
+plot_col <- function(v) {
+  ggplot(data = d, mapping = aes(x = n, y = {{ v }}, fill = n)) +
+    geom_col(show.legend = FALSE) +
+    scale_y_continuous(labels = NULL, breaks = NULL) +
+    scale_fill_brewer() +
+    labs(x = NULL, y = NULL)
+}
+
+plot_pie(x1) + plot_pie(x2) + plot_pie(x3) + plot_col(x1) + plot_col(x2) + plot_col(x3)
+```
+
+## Histogramme
+
+Wenn ein Merkmal viele verschiedene Ausprägungen besitzt, das heißt, wenn die meisten Ausprägungen nur ein oder zwei mal vorkommen, dann ist die Darstellung einer Verteilung nicht informativ. Das ist zum Beispiel fast immer dann der Fall, wenn es sich um stetige oder quasi-stetige Merkmale handelt.
+
+::: {#exm-klausurergebnisse}
+## Klausurergebnisse
+
+Wir betrachten die Ergebnisse einer Klausur im Fach Mathematik mit 129 Teilnehmer:innen. Die erreichten Prozentpunkte bilden die Urliste
+
+$$
+x_1 = 28.17,\; x_2 = 12.32,\; x_3 = 59.58,\; x_4 = 55.02, \dots,\; x_{129} = 87.34.
+$$
+
+mit der nachfolgend dargestellten Häufigkeitsverteilung.
+
+```{r}
+#| fig-asp: 0.45
+
+ggplot(data = d_klausur) +
+  geom_bar(mapping = aes(x = prozent), width = 0.01) +
+  labs(x = "Prozentpunkte", y = "Anzahl")
+```
+
+Es ist zu erkennen, dass einzelne Werte zwei- oder dreimal vorkommen und dass es eine Häufung um $50\%$ herum gibt. Darüber hinaus ist das Diagramm nicht informativ.
+:::
+
+Um Merkmale mit einer großen Zahl an verschiedenen Ausprägungen übersichtlich darzustellen, werden die Daten zunächst in Gruppen zusammengefasst. Für die Gruppen wird dann eine Häufigkeitsverteilung ermittelt und in einem so genannten [Histogramm]{.neuerbegriff} grafisch dargestellt.
+
+Ein Histogramm entsteht in drei Schritten. Wir gehen dabei davon aus, dass es sich um ein quantitatives Merkmal handelt.
+
+1. Für die [Gruppierung]{.neuerbegriff} der Daten wählen wir als [Klassen]{.neuerbegriff} die $k$ benachbarten Intervalle 
+$$
+[c_0, c_1), [c_1, c_2), \dots, [c_{k-1}, c_k) \quad \text{mit} \quad c_j < c_{j+1},
+$$ 
+die auf einer Seite geschlossen und auf der anderen Seite offen sind, so dass jeder Wert $x_j$ in genau einer Klasse enthalten ist. Wichtig ist, dass $c_0$ kleiner gleich der kleinsten Ausprägung und $c_k$ größer als die größte Ausprägung des betrachteten Merkmals ist. Die Intervalle hätten wir genauso gut in der Form $(c_j, c_{j+1}]$ (also linksoffen) wählen können, das macht keinen grundlegenden Unterschied.
+
+**Hinweis**:
+Eine eckige Klammer zeigt ein geschlossenes Intervall und eine runde Klammer ein offenes Intervall an.
+
+1. Wir zählen für jede Klasse, wie viele Ausprägungen sie enthält und erhalten die absolute Häufigkeitsverteilung $h_1, h_2, \dots, h_k$. Die Werte können natürlich auch noch auf den Umfang der Stichprobe bezogen werden, dann ist $f_j = h_j / n$ die relative Häufigkeitsverteilung der Klassen.
+
+1. Die Zahlenwerte werden in einem Säulendiagramm dargestellt. Am einfachsten wäre es jetzt, die Höhe der Säulen proportional zu $h_j$ beziehungsweise $f_j$ anzutragen. Allerdings würde das zu einer verzerrten Wahrnehmung der Daten führen, falls die Klassen nicht alle gleich breit sind. Das liegt daran, dass unser Auge für ein Rechteck primär die Fläche und nicht die Höhe wahrnimmt. Wir wählen daher die Höhe des Rechtecks so, dass die Fläche der Säule proportional zur jeweiligen Häufigkeit ist. Aus der Beziehung "Fläche = Breite $\times$ Höhe'' und mit der Klassenbreite $d_j = c_j - c_{j-1}$ entspricht die Höhe dann dem Wert $h_j / d_j$ oder $f_j / d_j$. Damit ist das Histogramm nach dem [Prinzip der Flächentreue]{.neuerbegriff} konstruiert.
+
+Das Prinzip der Flächentreue wird an einem Beispiel verdeutlicht.
+
+::: {#exm-flaechentreue}
+## Flächentreue
+
+Wir betrachten einen Datensatz
+$$
+x_1 = 3,\; x_2 = 4,\; x_3 = 6, \; \dots \;, x_{20} = 27
+$$
+mit insgesamt $n = 20$ Beobachtungen. Ein Histogramm teilt den Wertebereich in Klassen (Intervalle) ein und stellt die Häufigkeiten als Balkenflächen dar. Die folgenden drei Histogramme zeigen dieselben Daten mit unterschiedlichen Klasseneinteilungen. Die Punkte am unteren Rand markieren die einzelnen Beobachtungen. Auf der y-Achse ist die **Häufigkeitsdichte** (= relative Häufigkeit / Klassenbreite) abgetragen.
+
+```{r}
+#| fig-asp: 0.3
+
+d_pdf_beispiel <- tibble(
+  x = c(
+    3, 4, 6, 7, 7, 9, 10, 11, 12, 12,
+    13, 14, 15, 16, 17, 18, 19, 22, 24, 27
+  )
+)
+
+p1 <- ggplot(d_pdf_beispiel, mapping = aes(x = x)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 5, boundary = 0,
+    color = "black", closed = "left"
+  ) +
+  geom_point(mapping = aes(y = 0), color = "red") +
+  labs(title = "Klassenbreite 5", y = "Häufigkeitsdichte", x = NULL)
+
+p2 <- ggplot(d_pdf_beispiel, mapping = aes(x = x)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    binwidth = 10, boundary = 0,
+    color = "black", closed = "left"
+  ) +
+  geom_point(mapping = aes(y = 0), color = "red") +
+  labs(title = "Klassenbreite 10", y = NULL, x = NULL)
+
+p3 <- ggplot(d_pdf_beispiel, mapping = aes(x = x)) +
+  geom_histogram(
+    aes(y = after_stat(density)),
+    breaks = c(0, 10, 15, 30),
+    color = "black", closed = "left"
+  ) +
+  geom_point(mapping = aes(y = 0), color = "red") +
+  labs(title = "Ungleiche Klassenbreiten", y = NULL, x = NULL)
+
+p1 + p2 + p3
+```
+
+Obwohl die drei Histogramme unterschiedlich aussehen, stellen sie dieselben Daten dar. Das **Prinzip der Flächentreue** sorgt dafür, dass die **Fläche** (nicht die Höhe!) eines Balkens der relativen Häufigkeit der jeweiligen Klasse entspricht. Das ist besonders bei ungleichen Klassenbreiten wichtig: Ein breiterer Balken muss eine geringere Höhe haben, damit seine Fläche die richtige Häufigkeit widerspiegelt.
+
+Wir prüfen dies am Intervall $[0, 10)$, in das 6 der 20 Beobachtungen fallen (relative Häufigkeit: $6/20 = 0.3$):
+
+| Klasseneinteilung | Klassen in $[0, 10)$   | Fläche                              |
+|-------------------|------------------------|-------------------------------------|
+| Breite 5          | $[0, 5)$ und $[5, 10)$ | $5 \cdot 0.02 + 5 \cdot 0.04 = 0.3$ |
+| Breite 10         | $[0, 10)$              | $10 \cdot 0.03 = 0.3$               |
+| Ungleich          | $[0, 10)$              | $10 \cdot 0.03 = 0.3$               |
+
+Unabhängig von der Klasseneinteilung ergibt die Fläche über $[0, 10)$ stets $0.3$ — die relative Häufigkeit bleibt erhalten.
+:::
+
+Für die Wahl der Klassen gibt es keine festen Vorgaben, letztlich geht es einfach darum, dass die Eigenschaften der Daten anhand des Diagramms möglichst gut zu erkennen sind. In der Regel wird man versuchen, die Klassenbreiten $d_j$ gleich groß zu wählen. Für die Anzahl der Klassen gibt es die Faustregeln
+$$
+k \approx \sqrt{n} \quad \text{oder} \quad k \approx 10 \log_{10} n,
+$$
+aber letztlich entscheidet der subjektive Eindruck.
+
+::: {#exm-klausurergebnisse-fortsetzung}
+## Klausurergebnisse (Fortsetzung)
+
+Mit den Klassen 
+$$
+[0, 5), [5, 10), \dots, [95, 100)
+$$ 
+ergibt sich für die Mathematikklausur folgendes Histogramm:
+
+```{r}
+ggplot(data = d_klausur) +
+  geom_histogram(
+    mapping = aes(x = note, fill = bestanden),
+    binwidth = 5,
+    boundary = 0,
+    closed = "left",
+    show.legend = FALSE
+  ) +
+  labs(x = "Erreichte Prozentpunkte", y = "Anzahl")
+```
+
+Die Notenverteilung ist jetzt am Histogramm deutlich abzulesen.
+:::
+
+## Grobe Charakterisierung von Häufigkeitsverteilung
+
+Für die Charakterisierung der Häufigkeitsverteilung von Merkmalen gibt es zwei wichtige Kriterien. Man spricht von unimodalen oder multimodalen Verteilungen und von symmetrischen oder schiefen Verteilungen. Die Begriffe sind sowohl für Häufigkeitsverteilungen als auch für Histogramme üblich.
+
+#### Unimodale und multimodale Verteilungen 
+
+Eine Verteilung, die einen Gipfel aufweist, von dem die Häufigkeiten zu den Randbereichen hin abfallen, ohne dass ein weiterer deutlich ausgeprägter Gipfel hervortritt, heißt unimodal (Eingipfelig). Treten weitere Gipfel deutlich hervor, so spricht man von einer multimodalen Verteilung. Sind es genau zwei Gipfel, dann nennt man die Verteilung bimodal (siehe @fig-modalitaet).
+
+```{r}
+#| layout-ncol: 3
+#| label: fig-modalitaet
+#| fig-cap: "Modalität von Verteilungen"
+#| fig-subcap:
+#|   - "Unimodal"
+#|   - "Bimodal"
+#|   - "Multimodal"
+#| fig-alt: "Unimodale, bimodale und multimodale Verteilungen"
+
+set.seed(432)
+rnorm(15000) |> p_histogram()
+c(rnorm(3500), rnorm(1500, 4)) |> p_histogram()
+c(rnorm(3500), rnorm(1500, 4), rnorm(2500, 10)) |> p_histogram()
+```
+
+**Symmetrische und schiefe Verteilungen.** Gibt es für eine Verteilung eine Symmetrieachse, so dass der Verlauf links und rechts von dieser Achse annähernd gleich ist, dann handelt es sich um eine [symmetrische Verteilung]{.neuerbegriff}. Wichtig ist dabei, dass die Verteilung nicht exakt symmetrisch verlaufen muss, um als symmetrisch zu gelten. Ist die Verteilung deutlich unsymmetrisch, dann handelt es sich um eine [schiefe Verteilung]{.neuerbegriff}. Eine unimodale Verteilung, die nach links hin sehr steil abfällt, wird [linkssteil]{.neuerbegriff} (oder [rechtsschief]{.neuerbegriff}) genannt. Entsprechend heißt eine Verteilung, die nach rechts hin steil abfällt [rechtssteil]{.neuerbegriff} (oder [linksschief]{.neuerbegriff}) (vergleiche @fig-schiefe).
+
+```{r}
+#| layout-ncol: 3
+#| label: fig-schiefe
+#| fig-cap: "Schiefe von Verteilungen"
+#| fig-subcap:
+#|   - "Linkssteil bzw. rechtsschief"
+#|   - "Symmetrisch"
+#|   - "Rechtssteil bzw. linksschief"
+#| fig-alt: |
+#|  Gegenüberstellung einer linkssteilen, einer symmetrischen und einer rechtssteilen Verteilung
+
+rlnorm(10000) |> p_histogram(q = 0.95)
+rnorm(10000) |> p_histogram()
+rlnorm(10000) |> p_histogram(q = 0.95) + scale_x_reverse()
+```
+
+## Kumulierte Häufigkeitsverteilung und empirische Verteilungsfunktion
+
+An der empirischen Verteilungsfunktion eines Merkmals lässt sich zu einem gegebenen Wert ermitteln, welcher Anteil der Ausprägungen kleiner oder gleich diesem Wert ist. Grundlage für diese Funktion bildet die absolute kumulierte Häufigkeitsverteilung.
+
+**Absolute kumulierte Häufigkeitsverteilung.** Häufig stellt sich für ein bestimmtes Merkmal einer Erhebung die Frage, wie viele der Werte $x_1, x_2, \dots, x_n$ kleiner oder gleich einem bestimmten Grenzwert $x$ sind. So kann man zum Beispiel bei einer Klausur fragen, wie viele Studierende durchgefallen sind, das heißt in der Prüfung $49$ oder weniger Prozentpunkte erreicht haben. Selbstverständlich könnte man die entsprechenden Werte einfach zählen, einen bildhaften Eindruck liefert jedoch eine Darstellung der absoluten kumulierten Häufigkeitsverteilung des Merkmals. Es handelt sich dabei um eine Funktion, die üblicherweise mit $H$ bezeichnet wird. Am einfachsten ist das an einem Beispiel zu sehen.
+
+:::: {#exm-haeufigkeitsverteilung}
+## Häufigkeitsverteilung
+Wir betrachten ein Merkmal mit den Werten
+$$
+x_1 = 1.1, x_2 = 1.3, x_3 = 1.9, x_4 = 2.5, x_5 = 2.1, x_6 = 1.3, x_7 = 4.
+$$
+Aus der tabellarischen Zusammenstellung der Häufigkeiten und der kumulierten Häufigkeiten
+
+```{r}
+d1 <- tibble(a = c(1.1, 1.3, 1.9, 2.5, 2.1, 1.3, 4)) |>
+  arrange(a) |>
+  group_by(a) |>
+  summarize(h = n()) |>
+  mutate(
+    i = row_number(),
+    H = cumsum(h)
+  )
+
+d1 |>
+  gt(rowname_col = "i") |>
+  cols_label(
+    a = md("Ausprägung $a_i$"),
+    h = md("Häufigkeit $h_i$"),
+    H = md("Kumulierte Häufigkeit $H_i$")
+  ) |>
+  cols_align("center") |>
+  tab_stubhead(label = md("$i$")) |>
+  tab_options(latex.use_longtable = TRUE)
+```
+
+lässt sich sofort die Zuordnungsvorschrift der absoluten kumulierten Häufigkeitsverteilung
+$$
+H(x) = \begin{cases}
+\; 0 & \text{für} \quad x < 1.1 \\
+\; 1 & \text{für} \quad 1.1 \leq x < 1.3 \\
+\; 3 & \text{für} \quad 1.3 \leq x < 1.9 \\
+\; 4 & \text{für} \quad 1.9 \leq x < 2.1 \\
+\; 5 & \text{für} \quad 2.1 \leq x < 2.5 \\
+\; 6 & \text{für} \quad 2.5 \leq x < 4 \\
+\; 7 & \text{für} \quad x \geq 4
+\end{cases}
+$$
+angeben. Sie sagt uns zu jeder Zahl $x$, wie viele Ausprägungen kleiner oder gleich diesem Wert sind. In der folgenden Grafik sind die Häufigkeitsverteilung sowie der Graph der absoluten kumulierten Häufigkeitsverteilung $H$ dargestellt.
+
+```{r}
+d2 <- d1 |>
+  rename(start = a) |>
+  add_row(start = 0.8, H = 0, .before = 1) |>
+  mutate(end = lead(start, default = 4.3))
+
+sx <- scale_x_continuous(
+  breaks = pull(d1, a),
+  limit = c(min(pull(d2, start)), max(pull(d2, end))),
+  minor_breaks = NULL
+)
+
+p1 <- ggplot(data = d1) +
+  geom_col(mapping = aes(x = a, y = h)) +
+  sx +
+  scale_y_continuous(breaks = 0:2, minor_breaks = NULL) +
+  labs(x = NULL, y = NULL)
+
+p2 <- ggplot() +
+  geom_segment(data = d2, mapping = aes(x = start, xend = end, y = H)) +
+  geom_point(data = d2 |> tail(n = -1), mapping = aes(x = start, y = H)) +
+  geom_point(data = d2 |> head(n = -1), mapping = aes(x = end, y = H), shape = 21) +
+  sx +
+  scale_y_continuous(breaks = 0:7, minor_breaks = NULL) +
+  labs(x = NULL, y = NULL)
+
+p1 / p2 + plot_layout(axes = "collect")
+```
+
+Am Graphen von $H$ lässt sich nun unmittelbar ablesen, dass es (zum Beispiel) 4 Werte gibt, die kleiner oder gleich 1.9 sind. Gleichzeitig erkennt man, dass die Höhe der Balken in dem oberen Diagramm genau der Höhe der Sprünge im Graphen von $H$ entspricht.
+::::
+
+Wie wir an dem Beispiel gesehen haben, ist die absolute kumulierte Häufigkeitsverteilung $H : \mathbb{R} \to \mathbb{N}$ also eine Funktion mit der Zuordnungsvorschrift
+$$
+H(x) = \text{'Anzahl der Werte $x_i$ mit $x_i \leq x$'}
+$$
+beziehungsweise in mathematischer Schreibweise
+$$
+H(x) = h(a_1) + h(a_2) + \dots + h(a_j) = \sum_{i: \; a_i \leq x} h(a_i).
+$$
+Dabei ist $a_j$ die größte Ausprägung mit $a_j \leq x$.
+
+**Empirische Verteilungsfunktion.** In der Praxis wird meistens mit der [empirischen Verteilungsfunktion]{.neuerbegriff} oder der [relative kumulierte Häufigkeitsverteilung]{.neuerbegriff} gearbeitet. Diese Funktion wird mit $F$ bezeichnet und gibt nicht die Anzahl der Ausprägungen an, die kleiner gleich dem Wert $x$ sind, sondern den Anteil dieser Werte an der gesamten Stichprobe. Der Funktionswert ist daher
+$$
+F(x) = \text{'Anteil der Werte $x_i$ mit $x_i \leq x$' = H(x) / n}
+$$
+beziehungsweise
+$$
+F(x) = f(a_1) + f(a_2) + \dots + f(a_j) = \sum_{i: \; a_i \leq x} f(a_i)
+$$
+wobei $a_j$ wieder die größte Ausprägung mit $a_j \leq x$ ist.
+
+::: {#exm-klausurergebnisse-fortsetzung-2}
+## Klausurergebnisse (Fortsetzung)
+
+Für die Mathematikklausur erhalten wir (mit den auf ganze Zahlen gerundeten Prozentpunkten) folgende empirische Verteilungsfunktion:
+
+```{r}
+#| fig-alt: |
+#|  Treppenfunktion der erreichten Prozentpunkte. Der Funktionswert $F(49)$
+#|  entspricht den 32% der Teilnehmenden, die nicht bestanden haben.
+
+f <- ecdf(pull(d_klausur, note))
+pp <- tibble(x = c(0, 49), y = c(f(49), 0))
+
+p_ecdf_exakt(pull(d_klausur, note), linewidth = 0.5, size = 1) +
+  geom_step(data = pp, mapping = aes(x = x, y = y), linewidth = 1, color = "hotpink1") +
+  scale_x_continuous(breaks = c(0, 25, 50, 75, 100), minor_breaks = -10:110) +
+  scale_y_continuous(breaks = c(0, round(f(49), 2), 1), minor_breaks = NULL) +
+  labs(x = "Erreichte Prozentpunkte", y = "F(x)")
+```
+
+Der Graph von $F$ ist eine Treppenfunktion. An jeder Sprungstelle markiert der ausgefüllte Punkt den Funktionswert, der offene Kreis das Ende der vorherigen Stufe.
+
+Die Durchfallquote bei der Klausur entspricht damit genau dem Funktionswert von $F$ für $x = 49$. Der Wert lässt sich mit dem Programm R einfach berechnen, es ist
+$$
+F(49) = `r round(f(49), 2)`
+$$
+und die Durchfallquote beträgt 32%.
+:::
+
+**Eigenschaften der Funktionen.** Die Funktionen $H$ und $F$ haben folgende Eigenschaften:
+
+- Beide Funktionen sind monoton wachsend.
+
+- Für $x < a_1$ ist der Funktionswert gleich null, es gilt also
+$$
+H(x) = F(x) = 0 \quad \text{für} \quad x < a_1.
+$$
+
+- Für $x \geq a_k$ ist der Funktionswert von $H$ gleich der Anzahl der Beobachtungen und für $F$ gleich eins, so dass $$H(x) = n  \quad \text{beziehungsweise} \quad F(x) = 1 \quad \text{für} \quad x \geq a_k$$ gilt.
+
+- Die Funktionen springen an den Stellen $a_j$ jeweils um $h_j$ beziehungsweise $f_j$.

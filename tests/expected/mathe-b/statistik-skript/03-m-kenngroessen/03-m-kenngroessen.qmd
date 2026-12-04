@@ -1,0 +1,1170 @@
+# Kenngrößen und Beschreibung von Verteilungen {#sec-m-kenngroessen}
+
+```{r}
+#| include: false
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+source("01-daten/kenngroessen.R")
+```
+
+::: {.content-hidden}
+{{< include /_bcd-setup.qmd >}}
+:::
+
+## Lagemaße
+
+Ein Lagemaß ist eine Zahl, die etwas darüber aussagt, wo das Zentrum einer Verteilung auf der Zahlengeraden liegt. Es gibt verschiedene Lagemaße. Welches von diesen Maßen in einem konkreten Fall sinnvoll anzuwenden ist, hängt vom Kontext und dem Skalenniveau ab.
+
+### Arithmetisches Mittel
+
+Das geläufigste Lagemaß ist das arithmetische Mittel oder kurz der Mittelwert. Es ist nichts anderes als die Summe aller beobachteten Werte geteilt durch die Anzahl der Beobachtungen. Dementsprechend kann man das arithmetische Mittel nur für metrische Merkmale berechnen (also für Merkmale, die mindestens intervallskaliert sind).
+
+::: {#def-arithmetisches-mittel}
+## Arithmetisches Mittel
+
+Für die $n$ Zahlen $x_1, x_2, \dots, x_n$ wird der Wert
+$$
+\bar{x} = \frac{1}{n}\left(x_1 + x_2 + \dots + x_n\right) = \frac{1}{n} \sum_{i=1}^n x_i
+$$
+[arithmetisches Mittel]{.neuerbegriff} oder kurz [Mittelwert]{.neuerbegriff} genannt.
+:::
+
+Das arithmetische Mittel $\bar{x}$ besitzt zwei wichtige Eigenschaften:
+
+1. Das arithmetische Mittel minimiert die Summe der quadrierten Abstände $(x_i - a)^2,\; i = 1, \dots, n$, es gilt daher
+$$
+\bar{x} = \underset{a}{\operatorname{argmin}}  \sum_{i=1}^n (x_i - a)^2.
+$$
+
+1. Wenn man sich vorstellt, dass jedem Wert $x_i$ eine Kugel entspricht, die an der Stelle $x_i$ an eine gewichtslose Stange gehängt wird, dann ist $\bar{x}$ die Stelle, an der man die Stange auf einem Finger balancieren kann (also der Schwerpunkt).
+
+```{r}
+#| fig-asp: 0.2
+#| fig-alt: "Arithmetisches Mittels als Schwerpunkt von Kugeln an einer Stange"
+
+p_mittelwert_schwerpunkt()
+```
+
+::: {#exm-arithmetisches-mittel}
+## Arithmetisches Mittel
+
+Wir betrachten einen Datensatz mit $n = 17$ Beobachtungen der zwei Merkmale $X$ und $Y$ mit den Werten
+
+```{r}
+d_bsp_mittelwert |>
+  transpose_df() |>
+  gt(rowname_col = "name") |>
+  tab_options(
+    column_labels.hidden = TRUE,
+    quarto.disable_processing = TRUE,
+    table.width = pct(90)
+  )
+```
+
+Obwohl sich die beiden Datensätze nur in einem Wert unterscheiden, weichen die arithmetischen Mittelwerte
+$$
+\begin{aligned}
+\bar{x} & = \frac{1}{17}(1 + 2 + 6 + \dots + \phantom{1}2 + \dots + 2) = 2.588\dots \\[1em]
+\bar{y} & = \frac{1}{17}(1 + 2 + 6 + \dots + 21 + \dots + 2) = 3.705\dots
+\end{aligned}
+$$
+deutlich voneinander ab, was auch an der graphischen Darstellung gut ablesbar ist.
+
+```{r}
+#| fig-asp: 0.5
+
+mtitle <- function(l) {
+  annotate(geom = "text", label = l, x = 21, y = 1, hjust = "right", vjust = "top")
+}
+
+p1 <- p_mittelwert(d_bsp_mittelwert, X) + mtitle("Merkmal X")
+p2 <- p_mittelwert(d_bsp_mittelwert, Y) + mtitle("Merkmal Y")
+p1 / p2 + plot_layout(axes = "collect")
+```
+
+Anhand der beiden oben festgehaltenen Eigenschaften des arithmetischen Mittels lässt sich das auf zwei Arten verstehen:
+
+1. Der Abstand $(21 - a)$ geht quadratisch in die zu minimierende Summe ein
+
+1. Der Hebelarm der Kugel zum Wert $y_{13} = 21$ ist vergleichsweise groß
+
+Für den Wert $y_{13} = 21$ könnte man vermuten, dass es sich um einen Eingabefehler handelt: Es wurden aus Versehen die nebeneinanderliegenden Tasten 2 und 1 anstatt nur der Taste 2 gedrückt. In diesem Fall verzerrt der einzelne falsche Wert den Mittelwert stark.
+:::
+
+**Ausreißer.** Der Wert $y_{13} = 21$ im Beispiel zum arithmetischen Mittel fällt aus dem Wertebereich der anderen Beobachtungen heraus. Man spricht bei einer solchen extremen Beobachtung von einem [Ausreißer]{.neuerbegriff}. Bei solchen Ausreißern kann es sich um wichtige Informationen handeln. Genauso gut können sie aber auch auf Grund von Übertragungsfehlern oder fehlerhaften Messungen vorkommen. Ob es sich bei einem Ausreißer um einen zwar extremen, aber doch richtigen Wert oder aber um eine fehlerhafte Größe handelt, ist im Einzelfall sorgfältig zu prüfen.
+
+::: {#exm-ozonloch}
+## Ozonloch
+
+Über die Entdeckung des Ozonlochs kursiert folgende Geschichte: Vom Wettersatelliten Nimbus 7 wurden seit November 1978 extrem geringe Ozonwerte über der Antarktis gemeldet. Allerdings wurden diese Werte bei der automatischen Auswertung der Daten als Messfehler ausgesondert und nicht weiter beachtet. Erst 1984 wurde von Forschungsstationen die Existenz des Ozonlochs durch Beobachtungen belegt. Daraufhin zeigte eine Neuauswertung der Satellitendaten das gesamte Ausmaß des Problems. [@ludwig2006]
+
+Anmerkung: In Wirklichkeit war es wohl komplizierter, siehe [@pukelsheim1990].
+:::
+
+**Empfindliche und robuste Lagemaße.** Das arithmetische Mittel ist ein Lagemaß, das gegenüber Ausreißern sehr empfindlich ist: Einzelne fehlerhafte Werte können den Mittelwert stark verfälschen. Lagemaße hingegen, die wenig anfällig gegenüber Extremwerten sind, heißen [resistent]{.neuerbegriff} oder [robust]{.neuerbegriff}.
+
+### Median
+
+Der [Median]{.neuerbegriff} ist ein solches robustes Lagemaß. Der Median wird (grob gesprochen) so platziert, dass die eine Hälfte der Daten unterhalb und die andere Hälfte der Daten oberhalb des Medians liegen.
+
+Um den Median für die Urliste $x_1, x_2, \dots, x_n$ formal zu definieren, sortieren wir zunächst die Werte der Größe nach. Es ergibt sich die [geordnete Urliste]{.neuerbegriff} $x_{(1)}, x_{(2)}, \dots, x_{(n)}$. Dabei sollen die in Klammern gesetzten Indizes deutlich machen, dass nun
+
+$$
+x_{(1)} \leq x_{(2)} \leq \dots \leq x_{(i)} \leq \dots \leq x_{(n)}
+$$
+
+gelten soll. Für eine ungerade Anzahl an Beobachtungen ist der Median $x_\mathrm{med}$ nun der Wert, der in der geordneten Urliste in der Mitte steht; ist die Anzahl gerade, dann ist es der Mittelwert der beiden in der Mitte stehenden Werte. Entsprechend definieren wir den Median für mindestens intervallskalierte Merkmale.
+
+::: {#def-median}
+## Median
+
+Der Median $x_\mathrm{med}$ einer geordneten Urliste $x_{(1)}, \dots, x_{(n)}$ ist
+$$
+x_\mathrm{med} = \begin{cases}
+  x_{\left(\frac{n+1}{2}\right)} & \text{für ungerades $n$} \\[1em]
+  \frac{1}{2}\left(x_{\left(\frac{n}{2}  \right)} + x_{\left(\frac{n}{2}+1\right)}\right) & \text{für gerades $n$}
+\end{cases}.
+$$
+Um den Median auf diese Weise berechnen zu können, muss es sich um ein kardinalskaliertes Merkmal handeln.
+:::
+
+Darüber hinaus besitzt der Median $x_\mathrm{med}$ folgende Eigenschaften:
+
+1. Der Median minimiert die Summe der Beträge der Abstände: $$x_\mathrm{med}= \underset{a}{\operatorname{argmin}}  \sum_{i=1}^n |x_i - a|$$
+
+1. Mindestens 50% der Daten sind kleiner oder gleich dem Median $x_\mathrm{med}$ und mindestens 50% der Daten sind größer oder gleich dem Median $x_\mathrm{med}$.
+
+An der ersten Eigenschaft ist nochmals zu erkennen, dass der Median im Vergleich zum arithmetischen Mittel ein resistentes Lagemaß darstellt: In die Summe der Beträge der Abweichungen geht ein extrem großer Wert wesentlich weniger stark ein als in die Summe der quadrierten Abweichungen — denn das Quadrieren verstärkt große Abweichungen überproportional.
+
+Anders als das arithmetische Mittel kann der Median auch für ordinalskalierte Merkmale angegeben werden. Bei einer geraden Anzahl von Beobachtungen liegt der Median dann gegebenenfalls zwischen zwei Ausprägungen.
+
+::: {#exm-gueteklasse}
+## Güteklasse
+
+Die Erhebung eines Merkmals "Güteklasse" ergibt
+
+```{r}
+d_bsp_median |>
+  transpose_df() |>
+  gt(rowname_col = "name") |>
+  tab_options(
+    quarto.disable_processing = TRUE,
+    table.width = pct(90)
+  )
+```
+
+mit dem Umfang $n = 12$. Der Median liegt daher zwischen $x_{(6)} = \text{B}$ und $x_{(7)} = \text{B}$. Beide Werte sind gleich, also ist $x_\mathrm{med} = \text{B}$.
+:::
+
+### Modus
+
+Ein weiteres Lagemaß ist der Modus, der angibt, welche Ausprägung am häufigsten vorkommt.
+
+::: {#def-modus}
+## Modus
+
+Der [Modus]{.neuerbegriff} $x_\mathrm{mod}$ ist diejenige Ausprägung eines Merkmals, die am häufigsten vorkommt. Der Modus ist nur dann eindeutig bestimmt, wenn die Verteilung ein eindeutiges Maximum besitzt.
+:::
+
+Der Modus lässt sich für alle Arten von Merkmalen bestimmen, auch wenn es sich nur um eine nominalskalierte Größe handelt. In der Darstellung durch ein Stab- oder Säulendiagramm entspricht der Modus der Ausprägung mit dem höchsten Stab bzw. der höchsten Säule.
+
+### Lageregeln
+
+Falls es sich um eine unimodale Verteilung handelt, kann aus den Zahlenwerten von arithmetischem Mittel, Median und Modus auf die Schiefe der Verteilung geschlossen werden. Hierzu zunächst ein Beispiel aus @fahrmeir_statistik_2016.
+
+::: {#exm-lageregeln}
+## Lageregeln
+
+Wir betrachten drei Verteilungen, für die bereits die drei oben besprochenen Lagemaße bestimmt wurden.
+
+```{r}
+mmean <- function(d) mean(rep(1:9, d))
+mmed <- function(d) median(rep(1:9, d))
+mmod <- function(d) modes(rep(1:9, d))
+
+d_bsp_lageregeln |>
+  gt(rowname_col = "a") |>
+  tab_stubhead(md("$a_i$")) |>
+  tab_spanner(label = "Stichprobe I", columns = I) |>
+  tab_spanner(label = "Stichprobe II", columns = II) |>
+  tab_spanner(label = "Stichprobe III", columns = III) |>
+  cols_label(everything() ~ md("$h(a_i)$")) |>
+  cols_align(
+    align = "center",
+    columns = c(I, II, III)
+  ) |>
+  cols_align(
+    align = "left",
+    columns = a
+  ) |>
+  grand_summary_rows(
+    fns = list(
+      list(label = md("$\\bar{x}$"), fn = "mmean"),
+      list(label = md("$x_\\mathrm{med}$"), fn = "mmed"),
+      list(label = md("$x_\\mathrm{mod}$"), fn = "mmod")
+    ),
+    fmt = ~ fmt_number(., drop_trailing_zeros = TRUE)
+  ) |>
+  tab_options(table.width = pct(90))
+```
+
+```{r}
+#| fig-asp: 0.3
+p1 <- p_lageregeln(d_bsp_lageregeln, I)
+p2 <- p_lageregeln(d_bsp_lageregeln, II)
+p3 <- p_lageregeln(d_bsp_lageregeln, III)
+p1 + p2 + p3 + plot_layout(axes = "collect", guides = "collect")
+```
+
+Offensichtlich besteht hier folgender Zusammenhang zwischen der Form der Verteilung und den Größen der drei Lagemaße:
+
+| Stichprobe | Form der Verteilung |                  Lagemaße                   |
+|:----------:|:-------------------:|:-------------------------------------------:|
+|    I       |     linkssteil      | $\bar{x} > x_\mathrm{med} > x_\mathrm{mod}$ |
+|    II      |     symmetrisch     | $\bar{x} = x_\mathrm{med} = x_\mathrm{mod}$ |
+|    III     |     rechtssteil     | $\bar{x} < x_\mathrm{med} < x_\mathrm{mod}$ |
+
+Außerdem halten wir fest, dass alle Verteilungen unimodal sind.
+:::
+
+Muss der im Beispiel beobachtete Zusammenhang zwischen Symmetrie und Steilheit und den Größen der Lagemaße immer gelten? Wir überlegen uns hierzu:
+
+- Für eine schiefe Verteilung zieht der "Hebelarm" der flach auslaufenden Seite das arithmetische Mittel in die Richtung der Schiefe.
+
+- Typischerweise sind auf der steilen Seite des Modus weniger als die Hälfte der Werte angesiedelt. Der Median liegt daher bei einer schiefen Verteilung zwischen Modus und arithmetischem Mittel.
+
+- Bei einer symmetrischen Verteilung liegt der höchste Punkt in der Mitte, ebenso das arithmetische Mittel sowie der Median. Allerdings sind reale Verteilungen selten exakt symmetrisch, so dass wir nur die ungefähre Gleichheit der drei Lagemaße fordern können.
+
+Wir halten also die folgenden Lageregeln fest.
+
+::: {#def-lageregeln}
+## Lageregeln
+
+Für eine unimodale Verteilung gilt meistens
+$$
+\begin{aligned}
+\text{linkssteil} & \iff \bar{x} > x_\mathrm{med} > x_\mathrm{mod} \\
+\text{symmetrisch} & \iff \bar{x} \approx x_\mathrm{med} \approx x_\mathrm{mod} \\
+\text{rechtssteil} & \iff \bar{x} < x_\mathrm{med} < x_\mathrm{mod}
+\end{aligned}
+$$
+:::
+
+Beachten Sie dabei, dass die Verwendung der Begriffe unimodal, linkssteil, symmetrisch und rechtssteil immer einen gewissen Ermessensspielraum beinhaltet und die Lageregeln daher in erster Linie als Interpretationshilfen zu verstehen sind.
+
+### Das geometrische Mittel
+
+Das [geometrische Mittel]{.neuerbegriff} wird verwendet, wenn es sich bei den Werten eines Merkmals um Wachstumsfaktoren handelt.
+
+::: {#exm-wasserreservoir}
+## Wasserreservoir
+
+Wir betrachten ein Wasserreservoir mit den Wasserständen $W_i$ an den Tagen $i = 0, \dots, 6$:
+
+```{r}
+d_reservoir_w |>
+  transpose_df(col = "Tag") |>
+  gt(rowname_col = "name") |>
+  tab_stubhead("Tag") |>
+  fmt_number() |>
+  cols_align(
+    align = "center",
+    columns = everything()
+  ) |>
+  tab_options(
+    quarto.disable_processing = TRUE,
+    table.width = pct(75)
+  )
+```
+
+Der Wachstumsfaktor $x_i$ ist das Verhältnis der Wasserstände an zwei aufeinanderfolgenden Tagen $i-1$ und $i$, also
+$$
+x_i = \frac{W_i}{W_{i-1}},
+$$
+wobei $i = 1, \dots, 6$ den Zeitraum zwischen zwei Tagen bezeichnet. In unserem konkreten Beispiel erhalten wir die Werte
+
+```{r}
+d_reservoir_x |>
+  transpose_df(col = "Zeitraum") |>
+  gt(rowname_col = "name") |>
+  tab_stubhead(md("Zeitraum")) |>
+  fmt_number() |>
+  cols_align(
+    align = "center",
+    columns = everything()
+  ) |>
+  tab_options(
+    quarto.disable_processing = TRUE,
+    table.width = pct(75)
+  )
+```
+
+Grafisch stellt sich die Situation so dar:
+
+```{r}
+#| fig-asp: 0.45
+
+ggplot(data = d_reservoir_w, mapping = aes(x = Tag, y = Wasserstand)) +
+  geom_col(
+    data = d_reservoir_x,
+    mapping = aes(x = Zeitraum - 0.5, y = Wachstumsfaktor, fill = Wachstumsfaktor >= 1),
+    alpha = 0.5,
+    show.legend = FALSE
+  ) +
+  geom_line(
+    linewidth = 1.15
+  ) +
+  geom_point(
+    size = 3
+  ) +
+  scale_x_continuous(
+    breaks = 0:nrow(d_reservoir_w), minor_breaks = NULL
+  ) +
+  annotate(
+    "text", x = 2.0, y = 3, label = "Wachstumsfaktor", hjust = "right", vjust = "top"
+  ) +
+  annotate(
+    "text", x = 2.8, y = 4.5, label = "Wasserstand", hjust = "right"
+  ) +
+  labs(
+    x = "Tag", y = NULL
+  )
+```
+
+Die Definition des Wachstumsfaktors stellen wir zu $W_i = x_i W_{i-1}$ um. Mit den Wachstumsfaktoren $x_i$ und dem Wasserstand $W_0 = 1$ können wir also den Verlauf des Wasserstandes für die betrachteten Tage folgendermaßen rekonstruieren:
+$$
+\begin{aligned}
+W_1  
+& = 
+x_1 \cdot W_0 
+& = && \,\, 
+2.00 \cdot 1.0 
+& = 2.0 
+& = &&
+x_1 \cdot W_0 \\
+W_2  
+& = x_2 \cdot W_1 
+& = &&      
+0.75 \cdot 2.0 
+& = 1.5 
+& = &&
+x_2 \cdot x_1 \cdot W_0 \\
+W_3  
+& = x_3 \cdot W_2 
+& = &&      3.00 \cdot 1.5 
+& = 4.5 
+& = &&
+x_3 \cdot x_2 \cdot x_1 \cdot W_0 \\
+&&&&&& \vdots \\
+W_6  
+& = 
+x_6 \cdot W_5 
+& = &&      
+1.11 \cdot 4.5 
+& = 5.0 
+& = && \,\,
+x_6 \cdot x_5 \cdot x_4 \cdot x_3 \cdot x_2 \cdot x_1 \cdot W_0 \\
+\end{aligned}
+$$
+Für einen mittleren Wachstumsfaktor $z$ möchten wir dasselbe Ergebnis erhalten, wenn wir sechs Tage lang diesen Wachstumsfaktor ansetzen. Es muss daher
+$$
+W_6 = z \cdot z \cdot z \cdot z \cdot z \cdot z \cdot W_0 = z^6 \cdot W_0
+$$
+gelten, so dass wir zunächst
+$$
+z^6 \cdot W_0 = x_6 \cdot x_5 \cdot x_4 \cdot x_3 \cdot x_2 \cdot x_1 \cdot W_0
+$$
+und daraus den mittleren Wachstumsfaktor
+$$
+\begin{aligned}
+z & = \sqrt[6]{x_6 \cdot x_5 \cdot x_4 \cdot x_3 \cdot x_2 \cdot x_1} \\
+& = \sqrt[6]{ 2.00 \cdot 0.75 \cdot 3.00 \cdot 0.50 \cdot 2.00 \cdot 1.11} \\
+& = \sqrt[6]{5} \\
+& = 1.307\dots
+\end{aligned}
+$$
+für den Wasserstand berechnen. Hier nochmals die Situation mit dem mittleren Wachstum.
+
+```{r}
+#| fig-asp: 0.45
+
+w0 <- pluck(d_reservoir_w, "Wasserstand", 1)
+xm <- pull(d_reservoir_x, "Wachstumsfaktor") |> mean_geom()
+
+d_reservoir_w |>
+  mutate(Wasserstand = w0 * xm^Tag) |>
+  ggplot(mapping = aes(x = Tag, y = Wasserstand)) +
+  geom_col(
+    data = d_reservoir_x,
+    mapping = aes(x = Zeitraum - 0.5, y = xm, fill = TRUE),
+    alpha = 0.5,
+    show.legend = FALSE
+  ) +
+  geom_line(
+    data = d_reservoir_w,
+    linewidth = 1.15,
+    alpha = 0.2
+  ) +
+  geom_line(
+    linewidth = 1.15
+  ) +
+  geom_point(
+    size = 3
+  ) +
+  scale_x_continuous(
+    breaks = 0:nrow(d_reservoir_w),
+    minor_breaks = NULL
+  ) +
+  scale_fill_discrete(
+    palette = scales::hue_pal(direction = -1)(2)
+  ) +
+  annotate(
+    "text",
+    x = 6,
+    y = 1.5,
+    label = "Mittlerer Wachstumsfaktor",
+    hjust = "right",
+    vjust = "bottom"
+  ) +
+  annotate(
+    "text",
+    x = 6,
+    y = 3.5,
+    label = "Wasserstand",
+    hjust = "right",
+    vjust = "top"
+  ) +
+  labs(
+    x = "Tag",
+    y = NULL
+  )
+```
+:::
+
+Entsprechend der Überlegung im Beispiel definieren wir
+
+::: {#def-geometrisches-mittel}
+## Geometrisches Mittel
+
+Das [geometrische Mittel]{.neuerbegriff} zu den positiven Faktoren $x_1, x_2, \dots, x_n$ ist die $n$-te Wurzel aus dem Produkt der Faktoren, also 
+$$ 
+\bar{x}_\mathrm{geom} = \sqrt[n]{x_1 \cdot x_2 \cdot \dots \cdot x_n}.
+$$
+:::
+
+Daraus erhält man für einen Bestand $B_0, B_1, \dots, B_n$ mit den Wachstumsfaktoren $x_i = B_i / B_{i-1}, \quad i = 1, \dots, n$ den Zusammenhang
+$$ 
+B_n 
+= 
+\underbrace{\bar{x}_\mathrm{geom} \cdot \; \dots \; \cdot \bar{x}_\mathrm{geom}}_{n-\text{mal}} \cdot B_0 
+= 
+(\bar{x}_\mathrm{geom})^n B_0.
+$$ 
+Mit $\bar{x}_\mathrm{geom}$ als mittlerem Wachstumsfaktor für alle Perioden ermittelt man also denselben Bestand $B_n$, der sich auch mit den tatsächlichen Wachstumsfaktoren $x_1, \dots, x_n$ ergibt. In diesem Sinn ist $\bar{x}_\mathrm{geom}$ die adäquate Mittelung der Wachstumsfaktoren.
+
+### Das harmonische Mittel
+
+Als letztes Lagemaß betrachten wir das harmonische Mittel. Es wird für Verhältnisgrößen verwendet, wenn die Zählergröße für alle Werte gleich ist, zum Beispiel für die mittlere Geschwindigkeit (Weg/Zeit) auf gleich langen Teilstrecken.
+
+::: {#exm-autofahrt}
+## Autofahrt
+
+Bei einer Autofahrt werden zunächst $\SI{10}{km}$ mit einer Geschwindigkeit von $\SI{50}{km/h}$ zurückgelegt, danach weitere $\SI{60}{km}$ bei $\SI{110}{km/h}$. Wie groß ist die Durchschnittsgeschwindigkeit?
+
+Zunächst bestimmen wir hierzu die Gesamtstrecke und die gesamte Fahrzeit:
+$$    
+S = 10 + 60 = \SI{70}{km}
+\quad \text{und} \quad
+T = 10 \cdot \frac{1}{50} + 60 \cdot \frac{1}{110} = \SI{0.7455}{h}
+$$
+und somit die Durchschnittsgeschwindigkeit
+$$
+\bar{v} 
+= 
+\frac{S}{T} 
+= 
+\frac{10 + 60}{10 \cdot \frac{1}{50} + 60 \cdot \frac{1}{110}} 
+= 
+\frac{70}{0.7455} 
+= 
+\SI{93.9}{km/h}.
+$$
+Verallgemeinerungsfähig wird das dann, wenn wir die Situation etwas anders formulieren: Es liegen für die Fahrstrecke $70$ Beobachtungen über die Geschwindigkeit vor, eine für jeden gefahrenen Kilometer. Dabei haben $10$ Beobachtungen einen Wert von $\SI{50}{km/h}$ und $60$ einen Wert von $\SI{110}{km/h}$. Damit entspricht die Durchschnittsgeschwindigkeit dem Bruch
+$$
+\bar{v} 
+= 
+\frac{70}{
+\displaystyle 
+\underbrace{\frac{1}{50} + \dots + \frac{1}{50}}_{10 - \mathrm{mal}}
++
+\underbrace{\frac{1}{110} + \dots + \frac{1}{110}}_{60 - \mathrm{mal}}
+}.
+$$
+:::
+
+Wir haben damit die Definition des harmonischen Mittels gefunden.
+
+::: {#def-harmonisches-mittel}
+## Harmonisches Mittel
+
+Für die positiven Werte $x_1, \dots, x_n$ heißt die Zahl
+$$
+\bar{x}_\mathrm{har} = \frac{n}{\displaystyle \sum_{i=1}^n\frac{1}{x_i}}
+$$ 
+harmonisches Mittel.
+:::
+
+## Maße der Variabilität
+
+Mit den verschiedenen Lagemaßen lässt sich die ungefähre Lage der Werte auf dem Zahlenstrahl angeben. Allerdings können zwei sehr unterschiedliche Stichproben ein und dasselbe Lagemaß aufweisen. Wir überlegen uns nun, wie wir die Variabilität eines Merkmals messen können.
+
+Welche Eigenschaften soll nun ein solches Variabilitätsmaß haben? Es ist naheliegend zu erwarten, dass wir eine Variabilität von null erhalten, wenn alle betrachteten Werte identisch sind. Demzufolge wächst die Zahl mit zunehmender Variabilität an, so dass eine negative Variabilität keinen Sinn ergibt. Darüber hinaus soll das Maß für die Variabilität nicht vom Umfang der Stichprobe abhängen. Das soll an einem Beispiel verdeutlicht werden.
+
+::: {#exm-niederschlaege-in-bochum-2008-und-2010}
+## Niederschläge in Bochum 2008 und 2010
+
+Im Jahr 2010 titelte der Spiegel ["So verrückt war dieser Sommer"](http://www.spiegel.de/wissenschaft/natur/extremwetter-so-verrueckt-war-dieser-sommer-a-714629.html): Noch nie hat es seit Beginn der Aufzeichnungen 1881 im August so viel geregnet. Demgegenüber war es im Juli noch sehr trocken. Einen Vergleich aus der Stadt Dresden zeigen die folgenden Bilder (Quelle: spiegel.de). Die Elbe führt im Juli fast kein Wasser (links), nur um kurz darauf im August über die Ufer zu treten (rechts). 
+
+![](00-bilder/sommer-2010.svg){fig-alt="Elbe mit sehr niedrigem Wasserstand und Elbe bei Hochwasser (Dresden)"}
+
+Wie war es in diesem Jahr 2010 in Bochum und wie verhält es sich im Vergleich dazu in einem "normalen" Jahr? Wir betrachten hierzu die Monatssumme der täglichen Niederschlagshöhe in Bochum für die Jahre 2008 und 2010 (Quelle: Deutscher Wetterdienst). Die Werte sind in Millimetern angegeben.
+
+```{r}
+d_ns_bo_2008_2010_monat |>
+  filter(Monat <= month(6, label = TRUE)) |>
+  tab_niederschlag()
+```
+
+```{r}
+d_ns_bo_2008_2010_monat |>
+  filter(Monat >= month(7, label = TRUE)) |>
+  tab_niederschlag()
+```
+
+```{r}
+#| fig-alt: |
+#|  Monatliche Niederschläge in Bochum für die Jahre 2008 und 2010.
+#|  Die Mittelwerte unterscheiden sich nur geringfügig.
+
+p_niederschlag_monate()
+```
+
+Trotz des extremen Wetters im Jahr 2010 liegen die arithmetischen Mittelwerte der Niederschläge in beiden Jahren mit
+$$
+\begin{aligned}
+\bar{x}_{2008} 
+& = 
+\frac{1}{12}(91.8 + 48.9 + \cdots + 43.9) =
+\SI{`r pluck(d_niederschlag_kenngroessen, "Mittelwert", 1)`}{mm} \\
+\bar{x}_{2010} 
+& = 
+\frac{1}{12}(48.6 + 73.0 + \cdots + 84.8) = 
+\SI{`r pluck(d_niederschlag_kenngroessen, "Mittelwert", 2)`}{mm}
+\end{aligned}
+$$
+sehr nah beieinander (horizontale Linien im Plot). In der Summe hat es in beiden Jahren ungefähr gleich viel geregnet. Allerdings waren 2010 die Monate April und Juni sehr trocken, während es im August extrem viel geregnet hat. Im Vergleich dazu liegen die monatlichen Werte im Jahr 2008 insgesamt deutlich näher am Mittelwert.
+:::
+
+Mithilfe von Streuungsmaßen versucht man, die Variabilität in beobachteten Werten zu erfassen.
+
+### Spannweite
+
+Das einfachste Streuungsmaß ist die Spannweite.
+
+::: {#def-spannweite}
+## Spannweite
+
+Die [Spannweite]{.neuerbegriff} $R$ einer Stichprobe (englisch: [range]{.eng}) gibt an, wie weit der größte und der kleinste Wert auseinanderliegen:
+$$
+R = \max x_i - \min x_i.
+$$
+:::
+
+Die Spannweite ist zwar einfach zu berechnen, allerdings hat sie den Nachteil, dass sie allein von zwei Werten abhängt und daher kein robustes Maß darstellt.
+
+::: {#exm-kenngroessen-8}
+Für die Niederschläge der Jahre 2008 und 2010 betragen die Spannweiten der monatlichen Niederschläge
+
+$$
+R_{2008} 
+= 
+`r pluck(d_niederschlag_kenngroessen, "Max", 1)`
+- 
+`r pluck(d_niederschlag_kenngroessen, "Min", 1)`
+= 
+\SI{`r pluck(d_niederschlag_kenngroessen, "Spannweite", 1)`}{mm}
+$$
+
+und 
+
+$$
+R_{2010} 
+= 
+`r pluck(d_niederschlag_kenngroessen, "Max", 2)`
+- 
+`r pluck(d_niederschlag_kenngroessen, "Min", 2)`
+= 
+\SI{`r pluck(d_niederschlag_kenngroessen, "Spannweite", 2)`}{mm}.
+$$
+
+Wie erwartet ergibt sich für die beiden Jahre ein deutlicher Unterschied.
+:::
+
+
+### AD-Streuung, Varianz und Standardabweichung
+
+Um zu einem aussagekräftigeren Maß für die Variabilität der Daten zu gelangen, müssen wir alle Werte in die Berechnung einbeziehen. Als Grundlage hierfür dient die Abweichung der einzelnen Beobachtungen vom arithmetischen Mittel, also die Zahlenwerte $(x_i - \bar{x}), \;\; i = 1, \dots, n$. Streuungsmaße auf Basis des Medians sind nicht üblich.
+
+::: {#exm-kenngroessen-9}
+Für die Situation in Bochum bestimmen wir also zunächst die Abweichungen der monatlichen Niederschläge vom Mittelwert.
+
+```{r}
+d_niederschlag_am |>
+  filter(Monat <= month(6, label = TRUE)) |>
+  tab_niederschlag()
+```
+
+```{r}
+d_niederschlag_am |>
+  filter(Monat >= month(7, label = TRUE)) |>
+  tab_niederschlag()
+```
+
+```{r}
+#| fig-alt: "Abweichung der monatlichen Niederschläge vom Mittelwert"
+
+p_abweichungen_mittelwert()
+```
+:::
+
+Man könnte nun auf die Idee kommen, die Abweichungen $(x_i - \bar{x})$ einfach aufzuaddieren. Eine kurze Überschlagsrechnung im Kopf zeigt jedoch für unser Beispiel, dass die Summen für beide Jahre nahe bei null liegen. Dass sie sogar exakt null sein müssen, wird sofort klar, wenn man sich überlegt, was da eigentlich addiert wird:
+
+$$
+\sum_{i=1}^n(x_i - \bar{x})
+=
+\sum_{i=1}^n x_i - n \cdot \bar{x}
+=
+n\bigg(\underbrace{\frac{1}{n}\sum_{i=1}^n x_i}_{\bar{x}} - \bar{x} \bigg) = 0.
+$$
+
+Die Summe der Abweichungen vom Mittelwert ist also keinesfalls ein geeignetes Maß für Variabilität.
+
+Das Problem der sich aufhebenden Summanden lässt sich natürlich dadurch umgehen, dass wir die Beträge der Abweichungen $x_i - \bar{x}$ addieren. Wir erhalten damit die [AD-Streuung]{.neuerbegriff} (englisch: [average deviation]{.eng})
+
+$$
+AD 
+=
+\frac{1}{n} \left( |x_1 - \bar{x}| + \dots + |x_n - \bar{x}| \right) 
+=
+\frac{1}{n} \cdot \sum_{i=1}^n |x_i - \bar{x}|
+$$
+
+mit den gewünschten Eigenschaften. Allerdings sind die Betragsstriche in der Handhabung umständlich, zum Beispiel wenn Ableitungen berechnet werden sollen (Fallunterscheidung!). Die AD-Streuung wird daher nur äußerst selten verwendet.
+
+Eine weitere Möglichkeit besteht darin, die Summanden $x_i - \bar{x}$ zu quadrieren, um sicherzustellen, dass nur positive Zahlen aufsummiert werden. Dieser Gedanke führt uns auf die empirische Varianz. Zieht man daraus noch die Wurzel, ergibt sich die empirische Standardabweichung.
+
+::: {#def-varianz}
+## Empirische Varianz und Standardabweichung
+
+Das arithmetische Mittel der quadrierten Abweichungen
+$$
+\tilde{s}^2
+=
+\frac{1}{n} \left( (x_1 - \bar{x})^2 + \dots + (x_n - \bar{x})^2 \right)
+=
+\frac{1}{n} \cdot \sum_{i=1}^n (x_i - \bar{x})^2
+$$
+heißt [empirische Varianz]{.neuerbegriff}, die Wurzel
+$$
+\tilde{s} = \sqrt{\tilde{s}^2} = \sqrt{\frac{1}{n} \cdot \sum_{i=1}^n (x_i - \bar{x})^2}
+$$
+wird [empirische Standardabweichung]{.neuerbegriff} genannt.
+:::
+
+Die empirische Varianz ist klein, wenn die Werte nahe am Mittelwert angesiedelt sind. Infolge des Quadrierens hat $\tilde{s}^2$ nicht die gleiche Maßeinheit wie die Werte $x_i$. Die Einheit der Standardabweichung stimmt dagegen wieder mit der Einheit des Merkmals überein.
+
+::: {#exm-kenngroessen-10}
+Für die Niederschläge in den Jahren 2008 und 2010 in Bochum erhalten wir die empirischen Varianzen
+
+$$
+\begin{aligned}
+\tilde{s}^2_{2008}  
+& = 
+\frac{1}{12}\left(19.35^2 + (-23.55)^2 + \dots + (-28.55)^2 \right) 
+=
+\SI{453.17}{mm^2} \\[1em]
+\tilde{s}^2_{2010}  
+& = 
+\frac{1}{12}\left( (-24.45)^2 + (-0.05)^2 + \dots + 11.75^2 \right) 
+= 
+\SI{2000.32}{mm^2}
+\end{aligned}
+$$
+sowie die Standardabweichungen
+$$
+\begin{aligned}
+\tilde{s}_{2008} & = \sqrt{453.17} = \SI{21.29}{mm} \\[1em]
+\tilde{s}_{2010} & = \sqrt{2000.32} = \SI{44.72}{mm}.
+\end{aligned}
+$$
+Die unterschiedliche Niederschlagscharakteristik der beiden Jahre kommt in diesen Streuungsmaßen deutlich zum Ausdruck. Die Standardabweichung ist dabei einfacher zu interpretieren, da sie im selben Wertebereich wie die Beobachtungen liegt.
+:::
+
+In der schließenden Statistik wird die empirische Varianz in einer leicht veränderten Form verwendet: Man dividiert durch $n-1$ und erhält die [Stichprobenvarianz]{.neuerbegriff}
+$$
+s^2 = \frac{1}{n - 1} \cdot \sum_{i=1}^n (x_i - \bar{x})^2  \text{,}
+$$
+für die hier auf die einschlägige Literatur verwiesen wird. Für größere Werte von $n$ ist der Unterschied zwischen $\tilde{s}^2$ und $s^2$ vernachlässigbar.
+
+### Variationskoeffizient
+
+Bei nichtnegativen Werten kann die Standardabweichung noch auf den Mittelwert bezogen werden.
+
+::: {#def-variationskoeffizient}
+## Variationskoeffizient
+
+Für eine Stichprobe $x_1, \dots, x_n$ mit nichtnegativen Werten und einem Mittelwert $\bar{x} > 0$ heißt die dimensionslose Zahl
+$$
+v = \frac{\tilde{s}}{\bar{x}}
+$$
+[Variationskoeffizient]{.neuerbegriff}.
+:::
+
+Der Variationskoeffizient gibt an, wie groß die Variabilität im Verhältnis zum Mittelwert ist.
+
+::: {#exm-kenngroessen-11}
+Für die Niederschlagsmengen erhalten wir
+$$
+v_{2008} \approx \frac{21.29}{72.45} \approx 0.29
+\quad \text{und} \quad
+v_{2010} \approx \frac{44.72}{73.05} \approx 0.61  \text{.}
+$$
+:::
+
+### Zusammenfassung
+
+Abschließend werden die oben eingeführten Streuungsmaße nochmal zusammengefasst.
+
+::: {#def-streuungsmaße}
+## Streuungsmaße
+
+$$
+\begin{aligned}
+R = \max x_i - \min x_i &: \text{Spannweite} \\
+AD = \frac{1}{n} \cdot \sum_{i=1}^n |x_i - \bar{x}| &: \text{AD-Streuung} \\
+\tilde{s}^2 = \frac{1}{n} \cdot \sum_{i=1}^n (x_i - \bar{x})^2 
+&: \text{Empirische Varianz} \\
+\tilde{s} = \sqrt{\tilde{s}^2} &: \text{Empirische Standardabweichung} \\
+v = \frac{\tilde{s}}{\bar{x}} &: \text{Variationskoeffizient} \\
+s^2 = \frac{1}{n - 1} \cdot \sum_{i=1}^n (x_i - \bar{x})^2 &: \text{Stichprobenvarianz} \\
+\end{aligned}
+$$
+:::
+
+## Quantile und Box-Plots
+
+Mit den Lage- und Variabilitätsmaßen haben wir nun die Möglichkeit, eine Verteilung mithilfe von zwei Zahlen zusammenzufassen. Eine umfassendere, aber immer noch sehr kompakte Charakterisierung von Verteilungen erhält man, wenn zusätzlich die sogenannten Quartilwerte hinzugenommen werden. Man erhält mit diesen Werten die Basis für die sogenannte Fünf-Punkte-Zusammenfassung und den Box-Plot.
+
+### Quantile
+
+Die oben genannten Quartile sind, wie auch der Median, spezielle Quantilwerte. Sie erinnern sich: Der Median $x_\mathrm{med}$ war so gewählt, dass die eine Hälfte (also 50%) der Werte kleiner gleich $x_\mathrm{med}$ sind und die andere Hälfte (also ebenfalls 50%) der Werte größer gleich $x_\mathrm{med}$. Für die Stichprobe mit 20 Werten
+
+```{r}
+#| fig-asp: 0.15
+
+x <- pull(d_random_sample, X)
+p_stichprobe() |>
+  p_stichprobe_marker(median(x), "x[med]", py = 0.05)
+```
+
+liegt der Median demnach in der Mitte zwischen dem zehnten und dem elften Wert.
+
+Die Quantile verallgemeinern die Idee des Medians nun dahingehend, dass die Stichprobe in zwei unterschiedlich große Gruppen unterteilt wird. Das $p$-Quantil $x_p$ mit $0 < p < 1$ trennt die Daten so, dass $p \cdot \SI{100}{\%}$ der Werte kleiner oder gleich $x_p$ und $(1 - p) \cdot \SI{100}{\%}$ größer oder gleich $x_p$ sind.
+
+Für unsere zwanzig Werte können wir beispielhaft die Lage der folgenden $p$-Quantile bestimmen: 
+
++-----+-----------------------+-----------------------------+------------------------------------+
+| $p$ | kleiner gleich $x_p$  | größer gleich $x_p$         | Lage von $x_p$                     |
++=====+=======================+=============================+====================================+
+| 5%  | $0.05 \cdot 20 = 1$   | $(1 - 0.05)\cdot 20 = 19$   | zwischen $x_{(1)}$ und $x_{(2)}$   |
++-----+-----------------------+-----------------------------+------------------------------------+
+| 33% | $0.33 \cdot 20 = 6.6$ | $(1 - 0.33)\cdot 20 = 13.4$ | bei $x_{(7)}$                      |
++-----+-----------------------+-----------------------------+------------------------------------+
+| 75% | $0.75 \cdot 20 = 15$  | $(1 - 0.75)\cdot 20 = 5$    | zwischen $x_{(15)}$ und $x_{(16)}$ |
++-----+-----------------------+-----------------------------+------------------------------------+
+
+Deutlich erkennt man das in der folgenden grafischen Darstellung.
+
+```{r}
+#| fig-asp: 0.15
+
+x <- pull(d_random_sample, X)
+p_stichprobe() |>
+  p_stichprobe_marker(quantile(x, 0.05, type = 2), "x[0.05]", py = 0.05) |>
+  p_stichprobe_marker(quantile(x, 0.33, type = 2), "x[0.33]", py = 0.05) |>
+  p_stichprobe_marker(quantile(x, 0.75, type = 2), "x[0.75]", py = 0.05)
+```
+
+Wir sehen, dass wir die eingangs formulierte Idee noch etwas präzisieren müssen, um die Lage des Quantils eindeutig festlegen zu können.
+
+::: {#def-quantil}
+## Quantil
+
+Die Zahl $x_p$ mit $0 < p < 1$ heißt $p$-Quantil einer Stichprobe, wenn mindestens ein Anteil von $p \cdot$ 100% der Werte kleiner-gleich $x_p$ und mindestens ein Anteil von $(1-p) \cdot$ 100% größer-gleich $x_p$ ist. Es muss für $x_p$ also
+$$
+\frac{\text{Anzahl} (\text{Werte} \leq x_p)}{n} \geq p
+\quad \text{und} \quad
+\frac{\text{Anzahl} (\text{Werte} \geq x_p)}{n} \geq 1 - p
+$$
+gelten. Fällt der Quantilwert zwischen zwei Werte, dann wird häufig (aber nicht immer) der Mittelwert verwendet. Damit erhalten wir mit der geordneten Urliste $x_{(1)}, x_{(2)}, \dots, x_{(n)}$ für das Quantil $x_p$ die Rechenvorschrift
+$$
+x_p 
+=
+\begin{cases}
+x_{(\lfloor pn \rfloor + 1)} & \text{falls} \; p \cdot n \; \text{nicht ganzzahlig} \\[1em]
+\frac{1}{2} \cdot \left(x_{(pn)} + x_{(pn + 1)}\right) & \text{falls} \; p \cdot n \; \text{ganzzahlig} 
+\end{cases}.
+$$
+Dabei ist $\lfloor pn \rfloor$ der auf eine ganze Zahl abgerundete Wert von $p \cdot n$.
+:::
+
+Eine andere Möglichkeit, Quantile anschaulich zu interpretieren, erhalten wir mithilfe der empirischen Verteilungsfunktion $F$, die uns zu einer Zahl $x$ sagt, welcher Anteil der Werte kleiner oder gleich $x$ ist. Geben wir also ein $p$-Quantil vor, dann können wir den Wert $x_p$ aus dem Graphen von $F$ ablesen.
+
+```{r}
+#| fig-alt: "Quantilwerte und empirische Verteilungsfunktion"
+
+p_quantile_verteilungsfunktion()
+```
+
+### Quartile und Fünf-Punkte-Zusammenfassung {#sec-quantile-5punkt}
+
+Zwei bestimmte Quantilwerte werden immer wieder verwendet und haben daher eigene Namen:
+
+- das 25%-Quantil $x_{0.25}$ heißt [unteres Quartil]{.neuerbegriff},
+
+- das 75%-Quantil $x_{0.75}$ heißt [oberes Quartil]{.neuerbegriff}.
+
+Der Abstand zwischen diesen beiden Werten
+$$
+d_{\mathrm{Q}} = x_{0.75} - x_{0.25}
+$$
+heißt Interquartilsabstand. Zusammen mit den Extremwerten und dem Median erhalten wir die [Fünf-Punkte-Zusammenfassung]{.neuerbegriff} einer Verteilung
+$$
+x_{\mathrm{min}}, \; x_{0.25}, \; x_\mathrm{med}, \; x_{0.75}, \; x_{\mathrm{max}},
+$$
+mit der man die Verteilung in vier Bereiche aufteilt, die jeweils etwa ein Viertel der Werte enthalten. Dabei werden Werte, die auf einem Quartilwert liegen, jeweils mitgezählt. Im Beispiel 
+
+```{r}
+#| fig-asp: 0.15
+
+p_fuenfpunkt_zusammenfassung(d_random_sample, py = 0.05)
+```
+
+sind in jedem Abschnitt fünf Werte enthalten.
+
+### Box-Plot
+
+Mit einem Box-Plot wird die Fünf-Punkte-Zusammenfassung graphisch dargestellt. Dabei wird unterschieden, ob es sich bei den Beobachtungen um "normale" Werte oder um vermutete Ausreißer handelt. Der Boxplot ist eine komprimierte Zusammenfassung, an der man einfach ablesen kann, wo die Verteilung liegt, wie stark sie streut, ob sie schief oder symmetrisch ist und ob es in dem Datensatz Ausreißer gibt.
+
+```{r}
+#| fig-asp: 0.3
+
+p_boxplot(py = 0.11)
+```
+
+Ein Box-Plot entsteht in fünf Schritten:
+
+1. Ein Rechteck (englisch: [*box*]{.eng}) liegt zwischen den Quartilen $x_{0.25}$ und $x_{0.75}$.
+
+1. Ein Strich in dem Rechteck markiert die Lage des Medians $x_\mathrm{med}$.
+
+1. Alle Werte im Intervall $[x_{0.25} - 1.5 d_\mathrm{Q}, x_{0.75} + 1.5 d_\mathrm{Q}]$ werden als normale Beobachtungen angesehen.
+
+1. Zwei Linien (die [*whiskers*]{.eng}) gehen bis zur kleinsten und bis zur größten normalen Beobachtung. Manchmal werden diese Linien durch einen kurzen Querstrich abgeschlossen.
+
+1. Alle Werte außerhalb des Intervalls der normalen Beobachtungen (Ausreißer) werden als Punkte eingezeichnet.
+
+Die hier beschriebene Art von Box-Plots wird manchmal auch als modifizierter Box-Plot bezeichnet.
+
+::: {#exm-kenngroessen-12}
+Unten dargestellt sind die Box-Plots der monatlichen Niederschläge in Bochum für die Jahre 2008 und 2010. Um zu verdeutlichen, wie die Box-Plots entstehen, sind seitlich jeweils noch die Niederschlagsmengen für die einzelnen Monate als Punkte dargestellt.
+
+```{r}
+p_boxplot_monatlich()
+```
+
+Einen genaueren Einblick in die Niederschläge der beiden Jahre erhalten wir auf Grundlage der täglichen Niederschläge. Die Charakteristik jedes Monats lässt sich dann wieder kompakt in einem Box-Plot zusammenfassen.
+
+```{r}
+#| fig-asp: 0.45
+
+p_boxplot_taeglich()
+```
+:::
+
+## Konzentrationsmaß: Der Gini-Koeffizient
+
+Für eine gegebene Stichprobe kann man sich neben der Lage und der Streuung auch noch fragen, in welchem Maß einzelne Werte zur Summe aller Werte beitragen. Wir betrachten das am Beispiel von Niederschlägen. 
+
+::: {#exm-kenngroessen-13}
+In der Abbildung unten sind die monatlichen Niederschläge des Jahres 2008 in Bochum und des Jahres 2015 in Nha Trang (Vietnam) zu sehen. Insgesamt sind in Bochum $\SI{869}{mm}$ und in Nha Trang $\SI{`r sum(pull(d_ns_nt_2015_monat, Niederschlag))`}{mm}$ Niederschläge gefallen. Allerdings konzentrieren sich die Niederschläge in Vietnam auf drei Monate, in allen anderen Monaten regnet es sogar weniger als in Bochum. Eine solche Konzentration von großen Beiträgen zu einer Gesamtsumme auf wenige Merkmalsträger wird mithilfe eines Konzentrationsmaßes quantifiziert.
+
+```{r}
+#| fig-asp: 0.45
+
+ggplot(d_ns_bo_nt) +
+  geom_col(
+    mapping = aes(x = Monat, y = Niederschlag, fill = Ort),
+    position = "dodge",
+    color = "black"
+  ) +
+  labs(fill = NULL, x = NULL, y = NULL)
+```
+:::
+
+Das gebräuchlichste Konzentrationsmaß ist der Gini-Koeffizient, ein statistisches Maß, das vom italienischen Statistiker Corrado Gini (1884 -- 1965) zur Darstellung der Ungleichverteilung von Einkommen in einer Volkswirtschaft entwickelt wurde. Zum Beispiel veröffentlicht die Weltbank Daten über die Verteilung des Wohlstandes in Ländern der Welt (siehe @fig-gini-world). Der Gini-Koeffizient wird mithilfe der Lorenzkurve bestimmt.
+
+```{r}
+#| fig-asp: 0.5
+#| label: fig-gini-world
+#| fig-cap: |
+#|  Gini-Koeffizient der Einkommen
+#|  (Daten: [Weltbank](https://data.worldbank.org/indicator/SI.POV.GINI))
+
+p_gini_welt(legend_position = "bottom")
+```
+
+### Lorenzkurve
+
+In der Lorenzkurve wird dargestellt, wie viel jeder einzelne Wert einer Stichprobe zur Summe der Werte beiträgt. Dabei werden die Beiträge ihrer Größe nach geordnet und in dieser Reihenfolge in einem $uv$-Koordinatensystem aufgetragen. Die Lorenzkurve verbindet diese Punkte zu einem Polygonzug. Um zu einer Darstellung zu gelangen, die nicht von der Anzahl der Beobachtungen und der Größe der Werte abhängt, werden die Daten in den Bereich von 0 bis 1 skaliert. Das folgende Beispiel illustriert die Vorgehensweise.
+
+::: {#exm-kenngroessen-14}
+Wir betrachten den Datensatz
+
+```{r}
+gt(d_bsp_lorenzkurve) |>
+  cols_width(everything() ~ px(50)) |>
+  cols_align("center") |>
+  tab_options(table.width = pct(50))
+```
+
+mit den Merkmalen $A$, $B$ und $C$ sowie die zugehörigen Lorenzkurven
+
+```{r}
+#| fig-asp: 0.425
+
+p1 <- p_lorenzkurve(d_bsp_lorenzkurve, "A", mb = seq(0, 1, by = 0.05))
+p2 <- p_lorenzkurve(d_bsp_lorenzkurve, "B", mb = seq(0, 1, by = 0.05))
+p3 <- p_lorenzkurve(d_bsp_lorenzkurve, "C", mb = seq(0, 1, by = 0.05))
+
+p1 + p2 + p3 + plot_layout(axes = "collect")
+```
+:::
+
+Da die Beiträge sortiert sind, ist die Lorenzkurve wachsend. Dabei nimmt die Steigung der Liniensegmente nach rechts hin zu oder bleibt gleich, die Lorenzkurve verläuft daher nie oberhalb der Diagonalen. Sind alle Werte des Merkmals gleich groß, dann ist die Lorenzkurve die Winkelhalbierende zwischen den Koordinatenachsen. Je stärker sich die Werte unterscheiden, umso größer wird der "Bauch" der Kurve.
+
+Aus dem Beispiel oben können wir die Rechenvorschrift für die Punkte der Lorenzkurve ableiten und in der folgenden Definition festhalten.
+
+::: {#def-lorenzkurve}
+## Lorenzkurve
+
+Für die geordnete Urliste $x_{(1)}, x_{(2)}, \dots, x_{(n)}$ ist die [Lorenzkurve]{.neuerbegriff} der Polygonzug durch die Punkte
+$$
+(0, 0), (u_1, v_1), (u_2, v_2), \dots, (u_n, v_n)
+$$
+mit den Koordinaten
+$$
+u_j = \frac{1}{n} \cdot j
+\quad \text{und} \quad
+v_j = \frac{1}{s} \cdot \sum_{i=1}^j x_{(i)}
+\quad \text{wobei} \quad
+s = \sum_{i=1}^n x_i \text{.}
+$$
+Damit ist auch klar, dass $u_n = v_n = 1$ gelten muss.
+:::
+
+::: {#exm-kenngroessen-15}
+Für die Niederschläge in Bochum und Nha Trang erhalten wir mit den sortierten Monatswerten
+
+```{r}
+d <- d_ns_bo_nt |>
+  group_by(Ort) |>
+  arrange(Ort, Niederschlag) |>
+  mutate(Rang = row_number())
+
+d |>
+  filter(Rang <= 6) |>
+  tab_niederschlag_sortiert()
+```
+
+```{r}
+d |>
+  filter(Rang >= 7) |>
+  tab_niederschlag_sortiert()
+```
+
+die beiden Lorenzkurven
+
+```{r}
+#| fig-asp: 0.55
+#| fig-alt: |
+#|  Lorenzkurven für die Niederschläge in Bochum und Nha Trang. Der Bauch der Kurve ist für
+#|  Nha Trang deutlich größer als für Bochum.
+
+p1 <- p_lorenzkurve(d_ns_bo_2008_monat, "Niederschlag", "Bochum")
+p2 <- p_lorenzkurve(d_ns_nt_2015_monat, "Niederschlag", "Nha Trang")
+
+p1 + p2 + plot_layout(axes = "collect")
+```
+
+Die starke Konzentration der Jahresniederschläge in Nha Trang ist an dem Verlauf der zugehörigen Lorenzkurve abzulesen: In neun Monaten fallen weniger als 1/6 der Jahresniederschläge.
+:::
+
+### Der Gini-Koeffizient
+
+Die Stärke der Konzentration drückt sich in der Entfernung der Lorenzkurve von der Diagonalen aus. Es ist daher naheliegend, die Fläche zwischen der Diagonalen und der Lorenzkurve als Maß für die Konzentration des Merkmals zu verwenden. Diese Fläche wird noch auf die Fläche des Dreiecks unter der Winkelhalbierenden bezogen.
+
+::: {#def-gini-koeffizient}
+## Gini-Koeffizient
+
+Der [Gini-Koeffizient]{.neuerbegriff} ist
+$$
+\begin{aligned}
+G  & = \frac{
+\text{Fläche zwischen Diagonale und Lorenzkurve}
+}{
+\text{Fläche zwischen Diagonale und $u$-Achse}
+} \\[1em]
+& = 2 \cdot \text{Fläche zwischen Diagonale und Lorenzkurve}.
+\end{aligned}
+$$
+:::
+
+Für den Gini-Koeffizienten gibt es zwei Extremfälle:
+
+```{r}
+#| fig-asp: 0.55
+#| fig-alt: |
+#|  Grenzfälle für den Gini-Koeffizienten:
+#|  Links sind alle Werte gleich, rechts nur ein Wert ungleich null.
+
+p1 <- p_lorenzkurve(d_bsp_gini_grenzfaelle, "A", "")
+p2 <- p_lorenzkurve(d_bsp_gini_grenzfaelle, "B", "")
+
+p1 + p2 + plot_layout(axes = "collect")
+```
+
+Extremfall 1 (links): Alle Werte in der Stichprobe sind gleich. Dann ist die Lorenzkurve gleich der Diagonalen und der Gini-Koeffizient wird minimal: 
+$$
+G_{min}  = 0.
+$$
+Extremfall 2 (rechts): Nur ein Wert ist ungleich Null. Hier verläuft die Lorenzkurve bis zum vorletzten Punkt auf der horizontalen Achse. Da der horizontale Abstand zwischen den Punkten $1/n$ beträgt, ergibt sich der maximale Gini-Koeffizient 
+$$
+G_{max}  = 2 \cdot (1 / 2 - 1 / 2 \cdot 1 \cdot 1 / n) = (n - 1) / n.
+$$
+Wir sehen, dass der maximale Gini-Koeffizient von der Anzahl der Beobachtungen abhängt. Dieser unerwünschte Effekt wird mit dem normierten Gini-Koeffizienten umgangen.
+
+::: {#def-gini-koeffizient-normiert}
+## Normierter Gini-Koeffizient oder Lorenz-Münzer-Koeffizient
+
+Der Gini-Koeffizient wird mit dem Faktor $n / (n - 1)$ multipliziert und wir erhalten den [normierten Gini-Koeffizienten]{.neuerbegriff}
+$$
+G^* = \frac{n}{n-1} G
+$$
+mit dem Wertebereich $G^* \in [0, 1]$, der manchmal auch als [Lorenz-Münzer-Koeffizient]{.neuerbegriff} bezeichnet wird.
+:::
+
+::: {#exm-kenngroessen-16}
+Für die Jahresniederschläge aus dem einleitenden Beispiel erhalten wir die Zahlenwerte der normierten Gini-Koeffizienten für
+$$
+\begin{aligned}
+\text{Bochum:} \quad G^*  = 0.18, \\
+\text{Nha Trang:} \quad G^*  = 0.79.
+\end{aligned}
+$$
+Hier ist an einer Zahl unmittelbar zu erkennen, dass die Niederschläge in Bochum sehr viel gleichmäßiger über das Jahr verteilt gefallen sind als in Nha Trang.
+:::
+
+**Informationsverlust**. Wie bei allen Maßzahlen für Verteilungen stellt auch der Gini-Koeffizient eine Vereinfachung dar, die mit einem Verlust an Informationen verbunden ist. Insbesondere können zwei völlig unterschiedliche Verteilungen zum selben Gini-Koeffizienten führen.
+
+::: {#exm-kenngroessen-17}
+Wir betrachten hierzu als Beispiel zwei Gruppen von je zehn Personen, die jeweils den angegebenen Betrag im Geldbeutel haben.
+
+```{r}
+d_bsp_gini_reduktion |>
+  transpose_df() |>
+  gt(rowname_col = "name") |>
+  tab_options(
+    quarto.disable_processing = TRUE,
+    table.width = pct(75)
+  )
+```
+
+Die Summe der Beträge beläuft sich auf $5 \cdot 9 + 5 \cdot 81 = 9 \cdot 25 + 225 = 450$. Damit liegt folgende Situation vor:
+
+- In Gruppe A haben die ärmeren fünf Personen insgesamt $5 \cdot 9 / 450 \cdot$ 100% = 10% des gesamten Geldes in der Tasche. Die anderen fünf Personen teilen sich die verbleibenden 90%.
+
+- In Gruppe B haben neun Personen die eine Hälfte des Geldes, eine weitere Person besitzt die andere Hälfte.
+
+Mit diesen Überlegungen ist klar, dass die Lorenzkurven (links Gruppe A, rechts Gruppe B) der beiden Verteilungen folgendermaßen aussehen müssen:
+
+```{r}
+#| fig-asp: 0.575
+#| warning: false
+
+sx <- scale_x_continuous(breaks = c(0, 0.5, 1), minor_breaks = NULL)
+sy <- scale_y_continuous(breaks = c(0, 0.1, 0.5, 1), minor_breaks = NULL)
+
+p1 <- p_lorenzkurve(d_bsp_gini_reduktion, "A", "") + sx + sy
+p2 <- p_lorenzkurve(d_bsp_gini_reduktion, "B", "") + sx + sy
+
+p1 + p2 + plot_layout(axes = "collect")
+```
+
+Die zugehörigen normierten Gini-Koeffizienten bestimmen wir elementar-geometrisch
+$$
+\text{Gruppe A:} 
+\quad
+G^*  
+= 
+\frac{10}{9} \cdot 2 \cdot 
+\left(
+\frac{1}{2}
+- 
+\left( 
+\frac{1}{2} \cdot \frac{1}{2} \cdot \frac{1}{10} 
++
+\frac{1}{2} \cdot \frac{1}{2} \cdot
+\left(
+\frac{1}{10} + 1 
+\right) 
+\right) 
+\right) 
+= 
+\frac{4}{9}
+$$
+
+$$
+\text{Gruppe B:} 
+\quad
+G^*  
+= 
+\frac{10}{9} \cdot 2 \cdot 
+\left(
+\frac{1}{2}
+- 
+\left( 
+\frac{1}{2} \cdot \frac{9}{10} \cdot \frac{1}{2} 
++
+\frac{1}{2} \cdot \frac{1}{10} \cdot
+\left(
+\frac{1}{2} + 1
+\right) 
+\right) 
+\right) 
+= 
+\frac{4}{9}
+$$
+und stellen fest, dass sich jeweils derselbe Wert ergibt. Wenn man sich die beiden Lorenzkurven genauer anschaut, ist dieses Ergebnis nicht überraschend: Die jeweils andere Kurve ergibt sich aus einer Spiegelung an der Geraden $v = 1 - u$. Somit ist die eingeschlossene Fläche natürlich gleich.
+
+Auch dieses Beispiel macht nochmal deutlich, dass es wichtig ist, stets die gesamte Verteilung im Blick zu behalten und sich nicht ausschließlich auf einzelne Kenngrößen zu verlassen.
+:::

@@ -1,0 +1,26 @@
+book:
+  chapters:
+    - index.qmd
+    - part: Beschreibende Statistik
+      chapters:
+        - c/01-m-statistische-daten/01-m-statistische-daten.qmd
+        - c/02-m-einzelne-merkmale/02-m-einzelne-merkmale.qmd
+        - c/03-m-kenngroessen/03-m-kenngroessen.qmd
+        - >-
+          c/04-m-dichtekurven-und-normalverteilung/04-m-dichtekurven-und-normalverteilung.qmd
+        - c/05-m-zwei-merkmale/05-m-zwei-merkmale.qmd
+    - part: Wahrscheinlichkeitstheorie
+      chapters:
+        - >-
+          c/06-m-grundbegriffe-wahrscheinlichkeitsrechnung/06-m-grundbegriffe-wahrscheinlichkeitsrechnung.qmd
+        - c/07-m-wahrscheinlichkeit/07-m-wahrscheinlichkeit.qmd
+        - c/08-m-kombinatorik/08-m-kombinatorik.qmd
+        - >-
+          c/09-m-rechnen-mit-wahrscheinlichkeiten/09-m-rechnen-mit-wahrscheinlichkeiten.qmd
+        - c/10-m-zufallsvariablen/10-m-zufallsvariablen.qmd
+        - >-
+          c/11-m-zuverlaessigkeit-von-tragwerken/11-m-zuverlaessigkeit-von-tragwerken.qmd
+    - part: Schließende Statistik
+      chapters:
+        - c/12-m-schliessende-statistik/12-m-schliessende-statistik.qmd
+    - literatur.qmd

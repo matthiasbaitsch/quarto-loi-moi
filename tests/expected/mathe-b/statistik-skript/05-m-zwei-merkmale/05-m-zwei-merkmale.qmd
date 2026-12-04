@@ -1,0 +1,530 @@
+# Untersuchung von zwei Merkmalen {#sec-m-zwei-merkmale}
+
+```{r}
+#| include: false
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+source("01-daten/zwei-merkmale.R")
+```
+
+Eine wichtige Anwendung statistischer Methoden besteht darin zu untersuchen, wie zwei Merkmale zusammenhängen. Zum Beispiel kann man sich fragen:
+
+- Jedes Jahr geben Expert:innen eine Prognose über das erwartete Wirtschaftswachstum im kommenden Jahr ab. Wie gut passen Prognose und Wirklichkeit zusammen?
+
+- Die mittlere Lebenserwartung von Menschen variiert in den Ländern der Welt deutlich. Gibt es einen Zusammenhang mit wirtschaftlichen Kenngrößen? 
+
+Im folgenden Abschnitt werden wir Methoden kennenlernen, mit denen solche Zusammenhänge dargestellt und berechnet werden können. Wir konzentrieren uns dabei auf metrische Merkmale und den zweidimensionalen Fall. Das heißt, wir betrachten Datensätze der Form $(x_i, y_i), \; i = 1, \dots, n$ wobei $x_i, y_i \in \mathbb{R}$ vorliegende Zahlenwerte sind.
+
+::: {#exm-prognose-des-sachverstaendigenrats}
+## Prognose des Sachverständigenrats
+
+Der am Statistischen Bundesamt angesiedelte Sachverständigenrat zur Begutachtung der gesamtwirtschaftlichen Entwicklung (die fünf Wirtschaftsweisen) veröffentlicht seit 1963 jährlich eine Prognose zum Wirtschaftswachstum des nächsten Jahres. Die Prognosen und das tatsächliche Wachstum sind für die Jahre 1975 bis 1997 in der folgenden Tabelle zusammengestellt.
+
+```{r}
+tab_wirtschaftswachstum(1975, 1983)
+```
+
+```{r}
+tab_wirtschaftswachstum(1983, 1991)
+```
+
+```{r}
+tab_wirtschaftswachstum(1991, 2000)
+```
+
+Es liegt in der Natur von Prognosen, dass sie von der später beobachteten Wirklichkeit abweichen. Interessant ist es jedoch zu fragen, in welchem Grad die Vorhersagen zutreffen. Ein Stück weit lässt sich bereits an der Tabelle ablesen, dass die Prognosen in vielen Fällen die wirtschaftliche Entwicklung gut vorhergesagt haben. Es gibt aber auch Vorhersagen, die weit danebenlagen, zum Beispiel in den Jahren 1975 oder 1982.
+:::
+
+::: {#exm-mittlere-lebenserwartung}
+## Mittlere Lebenserwartung
+
+Mit den Daten der Weltbank betrachten wir den Zusammenhang zwischen der mittleren Lebenserwartung in einem Land und
+
+- dem Bruttoinlandsprodukt (BIP) pro Kopf,
+
+- den Ausgaben für das Gesundheitswesen (in % des BIP),
+
+- den Ausgaben für Bildung (in % des BIP) sowie
+
+- dem Gini-Koeffizienten der Einkommensverteilung.
+
+Hier kann man fragen, welcher dieser Indikatoren am stärksten mit der Lebenserwartung zusammenhängt.
+:::
+
+## Graphische Darstellung
+
+### Streudiagramm
+
+Die einfachste Möglichkeit zwei gemeinsame Messwerte $(x_i, y_i), i = 1, \dots, n$ darzustellen ist das so genannte Streudiagramm, das gegebenenfalls zu einem Blasendiagramm erweitert werden kann.
+
+::: {#def-streudiagramm}
+## Streudiagramm
+
+Die Darstellung der Wertepaare $(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)$ durch geometrische Objekte (Punkte, Kreise) in einem $xy$-Koordinatensystem heißt [Streudiagramm]{.neuerbegriff}. Werden die Symbole nach einem dritten Merkmal skaliert, dann spricht man von einem [Blasendiagramm]{.neuerbegriff}.
+:::
+
+#### Sachverständigenrat
+
+Unten dargestellt ist das Streudiagramm des tatsächlichen Wirtschaftswachstums geplottet über die Vorhersagen des Sachverständigenrats. Dabei sind auf den jeweiligen Achsen noch durch kurze Striche die Lage der einzelnen Werte angedeutet. Könnte der Sachverständigenrat in die Zukunft sehen, lägen alle Punkte auf der eingezeichneten Winkelhalbierenden. In der Wirklichkeit ist das nicht der Fall und je schlechter die Prognose war, umso weiter sind die Punkte von dieser Diagonale entfernt.
+
+```{r}
+p_sachverstaendigenrat()
+```
+
+#### Lebenserwartung
+
+In den folgenden Plots ist die mittlere Lebenserwartung über
+verschiedene andere Indikatoren geplottet. Beachten Sie, dass im Plot
+über das Bruttoinlandsprodukt eine logarithmische Skala verwendet wird.
+
+```{r}
+#| fig-asp: 1.1
+
+p_lebenserwartung()
+```
+
+Eine erweiterte Sicht lässt sich gewinnen, wenn in dem Plot der Lebenserwartung über die prozentualen Ausgaben im Gesundheitswesen noch das BIP pro Kopf berücksichtigt wird. Dies führt zu dem dargestellten Blasendiagramm, in dem die Wirtschaftsleistung der Länder auf Größe und Farbe der Kreise abgebildet ist.
+
+```{r}
+p_blasendiagramm()
+```
+
+### Zweidimensionale Histogramme und Dichten
+
+Insbesondere wenn es sich um umfangreiche Datensätze handelt, überdecken
+sich in einem Streuplot häufig die Punkte. Diese Problematik lässt sich
+mithilfe von zweidimensionalen Histogrammen oder
+zweidimensionalen Kerndichteschätzern umgehen.
+
+Für das zweidimensionale Histogramm definiert man Klassen für
+beide zu betrachtende Merkmale $X$ und $Y$ 
+$$
+  [c^x_0, c^x_1), [c^x_1, c^x_2), \dots, [c^x_{k-1}, c^x_k) 
+  \quad \text{und} \quad
+  [c^y_0, c^y_1), [c^y_1, c^y_2), \dots, [c^y_{m-1}, c^y_m) 
+$$ 
+und zählt für jedes Rechteck
+$[c^x_{i-1}, c^x_{i}) \times [c^y_{j-1}, c^y_{j})$ die Punkte, die in
+diesem Rechteck liegen. Damit ergeben sich die Klassenhäufigkeiten
+$h_{ij}$. Über jedem Rechteck $ij$ wird dann ein Quader angeordnet,
+dessen Volumen gleich der zugehörigen Häufigkeit $h_{ij}$
+beziehungsweise der relativen Häufigkeit $h_{ij}/n$ ist.
+
+Alternativ kann auch im zweidimensionalen Fall ein Kerndichteschätzer
+verwendet werden. Dieser funktioniert im Prinzip genauso wie für eine
+Variable, nur dass wir jetzt das Produkt von zwei Kernfunktionen
+verwenden: 
+$$
+  \hat f(x, y)
+  =
+  \frac{1}{n \, h_1 h_2} 
+  \;
+  \sum_{i=1}^n  
+  K\left(\frac{x-x_i}{h_1}\right)
+  K\left(\frac{y-y_i}{h_2}\right).
+$$ 
+Die Glättungseigenschaften des Schätzers hängen von den Parametern $h_1$ und $h_2$ sowie der Wahl der Kernfunktion $K$ ab (@sec-approximation-dichtekurven).
+
+In einer zweidimensionalen Darstellung des Histogramms oder der Dichtefunktion werden die Häufigkeiten farblich kodiert, siehe @fig-zwei-merkmale-2d. Eine weitere Möglichkeit besteht in einer dreidimensionalen Darstellung wie in @fig-zwei-merkmale-3d zu sehen. Die ebene Darstellung ist mit ggplot erstellt, die räumliche Darstellung mit dem Programm Mathematica.
+
+```{r}
+#| fig-cap: Histogramm (links) und geschätzte Dichte (rechts), ebene Darstellung
+#| label: fig-zwei-merkmale-2d
+
+p_histogramm_dichte_2d()
+```
+
+![Histogramm (links) und geschätzte Dichte (rechts), räumliche Darstellung](00-bilder/weltbank-3d.svg){#fig-zwei-merkmale-3d}
+
+## Zusammenhangsmaß: Empirischer Korrelationskoeffizient von Bravais und Pearson
+
+Mit der graphischen Darstellung in einem Streudiagramm oder einer Dichteschätzung lässt sich die Anordnung von Beobachtungen zu zwei Merkmalen veranschaulichen. Ist dabei zu sehen, dass mit wachsenden Werten des einen Merkmals die Werte des anderen Merkmals ebenfalls zunehmen (oder abnehmen), dann lässt sich vermuten, dass zwischen den beiden Merkmalen ein Zusammenhang besteht. Mit dem empirischen Korrelationskoeffizienten kann gemessen werden, inwieweit es sich dabei um einen linearen Zusammenhang handelt.
+
+Es geht nun darum, für die Beobachtungen $x_1, x_2, \dots x_n$ und $y_1, y_2, \dots, y_n$ zu zwei metrischen Merkmalen $X$ und $Y$ eine Zahl $r$ zu bestimmen, mit der die Stärke des linearen Zusammenhangs zwischen zwei Merkmalen gemessen wird. Dabei soll $r$ einen positiven Wert annehmen, wenn die Punkte nahe einer Geraden mit positiver Steigung liegen. Fällt die Gerade hingegen, dann soll der Wert negativ werden. Besteht kein Zusammenhang zwischen den Merkmalen oder lässt sich der Zusammenhang nicht durch eine lineare Funktion darstellen, dann soll $r$ nahe Null liegen. Diese Eigenschaften des gesuchten Koeffizienten $r$ sind in @fig-korrelation dargestellt.
+
+```{r}
+#| warning: false
+#| label: fig-korrelation
+#| fig-cap: Mögliche Situationen für den Korrelationskoeffizienten $r$
+
+p_korrelation_beispiele()
+```
+
+Wie lässt sich nun eine solche Zahl bestimmen? Die grundlegende Idee besteht darin, dass im Streudiagramm ein Koordinatensystem in das Zentrum der Punktwolke gelegt wird. Für jeden Punkt $(x_i, y_i)$ lässt sich dann überprüfen, in welchem Quadrant des neuen Koordinatensystems der Punkt liegt. In @fig-korrelation ist dieser Zusammenhang farblich hervorgehoben.
+
+Fall A:
+
+: Die überwiegende Zahl der Punkte liegt in den Quadranten I und III
+
+Fall B:
+
+: Hier liegen die allermeisten Punkte in den Quadranten II und IV
+
+Fälle C -- F:
+
+: Die Punkte verteilen sich auf alle Quadranten
+
+Für die Lage des neuen Koordinatensystems verwenden wir die Mittelwerte $\bar{x}$ und $\bar{y}$ der Merkmale $X$ und $Y$. Damit können wir uns nun überlegen, wie der Korrelationskoeffizient bestimmt werden kann.
+
+```{r}
+p_correlation_idea()
+```
+
+Um die Lage der Punkte $(x_i, y_i)$ im jeweiligen Quadranten zu berücksichtigen, werden für $i = 1, \dots, n$ die (orientierten) Flächeninhalte der Rechtecke mit den Seitenlängen $x_i - \bar{x}$ und $y_i - \bar{y}$ zu Grunde gelegt. In der Summe ergibt sich damit, wie es sein soll, in den Fällen A und B eine positive bzw. negative Zahl. Für die Fälle C bis F werden sich die Flächeninhalte in etwa aufheben. Zusätzlich wird noch durch das Produkt der Wurzeln der Summen der Abstandsquadrate $(x_i - \bar{x})^2$ (grün) und $(y_i - \bar{y})^2$ (gelb) dividiert. Wir erhalten damit den Korrelationskoeffizienten
+$$
+  r = \frac
+  {\text{'Summe der blauen Flächen'} - \text{'Summe der roten Flächen'}}
+  {\sqrt{\text{'Summe der gelben Flächen'}} \cdot \sqrt{\text{'Summe der grünen Flächen'}}}.
+$$
+
+Den Korrelationskoeffizienten wollen wir nochmal formal festhalten.
+
+::: {#def-korrelationskoeffizient}
+## Bravais-Pearson-Korrelationskoeffizient
+
+Für die Werte $(x_i, y_i), i = 1, \dots, n$ heißt die Zahl 
+$$
+  r = \frac{
+  \displaystyle \sum_{i=1}^n (x_i - \bar{x})\cdot(y_i - \bar{y})
+  }{
+  \displaystyle \sqrt{\sum_{i=1}^n (x_i - \bar{x})^2} \cdot \sqrt{\sum_{i=1}^n (y_i - \bar{y})^2}
+  }
+$$ 
+Bravais-Pearson-[Korrelationskoeffizient]{.neuerbegriff}. Der Wertebereich ist $-1 \leq r \leq 1$.
+:::
+
+Die wichtigsten Eigenschaften des Korrelationskoeffizienten lassen sich an der Grafik und an der Formel nachvollziehen. Zunächst hängt der Korrelationskoeffizient nicht von der Einheit der untersuchten Größen ab, es handelt sich um eine dimensionslose Zahl.
+
+Je nachdem, ob der Korrelationskoeffizient positiv oder negativ ist, liegt darüber hinaus eine der folgenden Situationen vor.
+
+Falls $r > 0$:
+
+: Positive Korrelation, gleichsinniger linearer Zusammenhang. Die Werte $(x_i, y_i)$ liegen tendenziell um eine Gerade positiver Steigung.
+
+Falls $r < 0$:
+
+: Negative Korrelation, gegensinniger linearer Zusammenhang. Die Werte $(x_i, y_i)$ liegen tendenziell um eine Gerade negativer Steigung.
+
+Weiterhin kann man sich klarmachen, dass $-1 \leq r \leq 1$ gelten muss (siehe Übungsaufgabe, dort mit Hilfe der Ausgleichsgeraden aus dem Abschnitt zur linearen Regression).
+
+Schließlich ist in der Formel zu sehen, dass sich $r$ nicht ändert, wenn man $x_i$ und $y_i$ vertauscht. Der Korrelationskoeffizient gibt also keine Auskunft darüber, in welcher Richtung eine mögliche Beeinflussung zwischen den Merkmalen stattfindet. Weitere Möglichkeiten, den Korrelationskoeffizienten zu deuten, finden sich in [@rodgers_thirteen_1988].
+
+Entsprechend dem Zahlenwert von $r$ unterscheidet man grob die Korrelationsgrade
+
+Für $r \approx 0$:
+
+: Keine Korrelation, unkorreliert, kein linearer Zusammenhang.
+
+Für $|r| < 0.5$:
+
+: Schwache Korrelation.
+
+Für $0.5 \leq |r| < 0.8$:
+
+: Mittlere Korrelation.
+
+Für $0.8 \leq |r| < 1$:
+
+: Starke Korrelation.
+
+Für $|r| = 1$:
+
+: Die Werte liegen exakt auf einer Geraden.
+
+Neben dem Korrelationskoeffizienten von Bravais und Pearson gibt es noch weitere Zusammenhangsmaße, zum Beispiel den Spearman-Korrelationskoeffizienten. Diese sind aber weniger gebräuchlich und werden hier nicht weiter diskutiert.
+
+### Korrelation und Kausalität
+
+Wie oben gesehen, sagt der Korrelationskoeffizient nichts über die Richtung einer möglichen Beeinflussung zwischen den Merkmalen aus. Der Zahlenwert von $r$ darf daher nie losgelöst von dem sachlogischen Zusammenhang betrachtet werden.
+
+Ein weiteres Problem besteht darin, dass es häufig verlockend ist, einen hohen Korrelationswert vorschnell als kausalen Zusammenhang zu interpretieren. Kausalzusammenhänge können niemals allein durch große Werte eines Zusammenhangsmaßes begründet werden. Um einen kausalen Zusammenhang zu begründen, muss vielmehr stets ein Zusammenhang zwischen Ursache und Wirkung gefunden werden, der sich ohne Bezugnahme auf die statistischen Werte begründen lässt.
+
+Die Webseite <http://tylervigen.com> (mittlerweile auch als Buch erhältlich) verdeutlicht das an einer Reihe kurioser Beispiele. Dort sind eine Vielzahl von Daten aufgelistet, die einen sehr hohen Korrelationsgrad aufweisen, aber sachlich offensichtlich nichts miteinander zu tun haben. Zum Beispiel weisen in den USA der Konsum von Mozzarella und die Anzahl von Promotionen im Bauingenieurwesen in den Jahren 2000 bis 2009 einen Korrelationskoeffizienten von $r = 0.96$ auf.
+
+![](00-bilder/chart.png)
+
+Wir merken uns:
+
+::: {#rem-korrelation-ungleich-kausalitaet}
+$$
+  \begin{aligned}
+  \text{Hohe Korrelation} & \quad \nRightarrow \quad \text{Kausaler Zusammenhang} \\
+  \text{Kausaler Zusammenhang} & \quad \nRightarrow \quad \text{Hohe Korrelation}
+  \end{aligned}
+$$
+:::
+
+Auch die Umkehrung gilt nämlich nicht: Ein kausaler Zusammenhang muss sich nicht in einem Korrelationskoeffizienten deutlich von Null zeigen. Der Korrelationskoeffizient erfasst nur lineare Zusammenhänge, ein nichtlinearer kausaler Zusammenhang kann daher wie in den Fällen E und F zu $r \approx 0$ führen. Außerdem können sich verschiedene Wirkungen einer Ursache gegenseitig aufheben, etwa wenn eine Ursache ein Merkmal $Y$ auf direktem Weg verstärkt und über einen Umweg abschwächt. Schließlich zeigt sich auch eine starke Ursache nicht in den Daten, wenn sie dort kaum variiert.
+
+Man sollte eine hohe Korrelation lediglich als Hinweis auf einen möglichen kausalen Zusammenhang verstehen, der näher zu untersuchen ist. Dazu sind stets sachlogische Überlegungen erforderlich. Zusätzlich ist immer zu bedenken, dass weitere wesentliche Merkmale unter Umständen übersehen wurden. Dies kann zu so genannten [Scheinkorrelationen]{.neuerbegriff} führen oder dazu, dass ein vorhandener Zusammenhang durch ein weiteres Merkmal überdeckt wird. Man spricht dann von einer [verdeckten Korrelation]{.neuerbegriff} [@fahrmeir_statistik_2016].
+
+::: {#exm-scheinkorrelation}
+## Scheinkorrelation
+
+In der PISA-Studie der OECD wurden im Jahr 2015 die Ergebnisse einer weltweiten Studie zu den Fähigkeiten von Schülern in verschiedenen Kompetenzbereichen veröffentlicht. Die Rohdaten der Studie stehen unter <http://www.oecd.org/pisa/data> zum Download bereit. Der Datensatz umfasst 519334 Beobachtungen von 921 Merkmalen, die entsprechende Datei ist ca. 1.5 GB groß.
+
+```{r}
+p_pisa()
+```
+
+Dargestellt sind die Ergebnisse in den Kompetenzbereichen Mathematik und Lesen. Offenbar sind die Ergebnisse für beide Kompetenzbereiche eng miteinander korreliert. Dies spiegelt sich in dem Zahlenwert von $r = 0.94$ wider. Allerdings ist die Schlussfolgerung, dass eine gute Lesekompetenz automatisch auch eine gute Kompetenz im mathematischen Bereich zur Folge hat (oder umgekehrt), sicherlich nicht die passende Erklärung. Vielmehr muss man hier nach Einflussfaktoren fragen, die im Schulsystem und im kulturellen Umfeld angesiedelt sind.
+:::
+
+## Lineare Regression
+
+Mithilfe der Korrelationsanalyse lassen sich ungerichtete Zusammenhänge zwischen zwei Merkmalen $X$ und $Y$ untersuchen. In vielen Fällen legt allerdings der untersuchte Sachverhalt nahe, dass eine der beobachteten Größen von der anderen Größe abhängt. Allerdings handelt es sich in der Regel nicht um einen rein deterministischen Zusammenhang der Form
+$$
+  Y = f(X),
+$$ 
+sondern es kommt noch eine zufällige Abweichung hinzu. Wenn wir von einem additiven Fehlerterm ausgehen, dann erhalten wir die Beziehung 
+$$
+  Y  = f(X) + \varepsilon,
+$$ 
+wobei $\varepsilon$ eine zufällige Größe ist. Ziel bei der Bestimmung der Funktion $f$ ist es
+dabei, einen möglichst großen Anteil an der Variabilität der Daten durch diese Funktion zu erklären. Eine Beziehung dieser Art wird [Regression]{.neuerbegriff} genannt, der Funktion $f$ fällt dabei die Rolle eines [Regressionsmodells]{.neuerbegriff} zu. In dieser Schreibweise verwenden wir die Großbuchstaben $X$ und $Y$ um zum Ausdruck zu bringen, dass wir über eine Eigenschaft des gesamten Datensatzes sprechen und nicht über einzelne Werte.
+
+Die einfachste Möglichkeit ist es, für die Funktion $f$ eine lineare Beziehung anzunehmen. Damit erhalten wir die Zuordnungsvorschrift 
+$$
+  f(x) = \alpha + \beta x,
+$$ 
+wobei $\alpha$ der $y$-Achsenabschnitt und $\beta$ die Steigung der Geraden sind. Der Kleinbuchstabe $x$ steht jetzt für eine beliebige Zahl. Wenn wir die Datenpaare $(x_i, y_i), i = 1, \dots, n$ in die Funktionsgleichung einsetzen, dann ergibt sich die empirische Beziehung
+$$
+  y_i = \alpha + \beta x_i + \varepsilon_i,
+$$ 
+wobei $\varepsilon_i$ den Fehler erfasst, der sich aus der Geradenanpassung ergibt. Der Zusammenhang ist in @fig-ausgleichsgerade dargestellt.
+
+![Ausgleichsgerade](00-bilder/ausgleichsgerade.svg){#fig-ausgleichsgerade width=60%}
+
+### Berechnung der Ausgleichsgeraden
+
+Es stellt sich nun die Frage, wie die Parameter $\alpha$ und $\beta$ der Ausgleichsgeraden gewählt werden sollen. Ziel ist es, die Abstände $\varepsilon_i = y_i - (\alpha + \beta x_i)$, also die Länge der grünen Linien in @fig-ausgleichsgerade insgesamt möglichst klein werden zu lassen.
+
+Natürlich könnten wir wieder wie beim Median die Beträge der Abstände summieren. Allerdings ist die Betragsfunktion in der Anwendung unhandlich und wir summieren stattdessen die Abstandsquadrate. Gesucht sind also Zahlen $\alpha$ und $\beta$, so dass die Summe
+$$
+  \sum_{i=1}^n \varepsilon_i^2 
+  = 
+  \sum_{i=1}^n (y_i - (\alpha + \beta x_i))^2
+$$
+möglichst klein wird. Die Werte von $\alpha$ und $\beta$, für die die Summe ihr Minimum annimmt, nennt man [Kleinste-Quadrate-Schätzer]{.neuerbegriff} und diese Methode zur Bestimmung der Ausgleichsgeraden die [Methode der kleinsten Quadrate]{.neuerbegriff}.
+
+Zur Bestimmung der Kleinste-Quadrate-Schätzer stellen wir die Funktion $Q : \mathbb{R}^2 \to \mathbb{R}$ mit
+$$
+  Q(\alpha, \beta) = \sum_{i=1}^n (y_i - (\alpha + \beta x_i))^2
+$$ 
+auf. Im Minimum der Funktion müssen die partiellen Ableitungen
+$$
+  \frac{\partial Q(\alpha, \beta)}{\partial \alpha} 
+  = 
+  -2 \sum_{i=1}^n (y_i - (\alpha + \beta x_i))
+$$
+und
+$$
+  \frac{\partial Q(\alpha, \beta)}{\partial \beta} 
+  = 
+  -2 \sum_{i=1}^n x_i(y_i - (\alpha + \beta x_i))
+$$
+beide gleich null sein. Wir formen die erste Gleichung um:
+$$
+  \begin{aligned}
+    -2 \sum_{i=1}^n (y_i - (\alpha + \beta x_i)) 
+    & = 0 
+    & \iff \\
+    \sum_{i=1}^n y_i - \alpha n - \beta \sum_{i=1}^n x_i 
+    & = 0 
+    & \iff \\
+    \alpha 
+    & = \bar{y} - \beta \bar{x}.
+  \end{aligned}
+$$ 
+Aus der zweiten Gleichung erhalten wir
+$$
+  \begin{aligned}
+    -2 \sum_{i=1}^n x_i(y_i - (\alpha + \beta x_i))  
+    & = 0
+    & \iff \\
+    \sum_{i=1}^n x_i y_i - \alpha \sum_{i=1}^n x_i - \beta \sum_{i=1}^n x_i^2 
+    & = 0.
+  \end{aligned}
+$$
+Einsetzen von $\alpha = \bar{y} - \beta \bar{x}$ und $\sum_{i=1}^nx_i = n \bar{x}$ liefert
+$$
+  \begin{aligned}
+    \sum_{i=1}^n
+    x_i y_i - (\bar{y} - \beta \bar{x}) n \bar{x} - \beta \sum_{i=1}^n x_i^2 
+    & = 0
+    & \iff \\
+    \sum_{i=1}^n
+    x_i y_i - n \, \bar{x} \, \bar{y}  -  \beta \left(\sum_{i=1}^n x_i^2 - \, n \, \bar{x}^2 \right) 
+    & = 0,
+  \end{aligned}
+$$
+so dass 
+$$
+  \beta 
+  \; = \;
+  \frac{
+    \displaystyle \sum_{i=1}^n x_i y_i - n \, \bar{x} \, \bar{y}
+  }{
+    \displaystyle \sum_{i=1}^n x_i^2 - \, n \, \bar{x}^2
+  }
+  \;\; = \;\;
+  \frac{
+    \displaystyle \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y})
+  }{
+    \displaystyle \sum_{i=1}^n (x_i - \bar{x})^2
+  }
+$$ 
+gelten muss. Für die letzte Umformung wurden die Beziehungen
+$$
+  \sum_{i=1}^n (x_i - \bar{x})(y_i - \bar{y}) 
+  = 
+  \sum_{i=1}^n x_i y_i - n \, \bar{x} \, \bar{y}  
+$$
+und
+$$
+  \sum_{i=1}^n (x_i - \bar{x})^2 
+  = 
+  \sum_{i=1}^n x_i^2 - \, n \, \bar{x}^2
+$$
+verwendet, die sich in einer einfachen Nebenrechnung nachweisen lassen. Zusammengefasst ergibt sich folgende Definition.
+
+::: {#def-lineare-regression}
+## Lineare Regression und Kleinste-Quadrate-Schätzer
+
+Für die Werte $(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)$ heißt der Zusammenhang
+$$
+  y_i = \alpha + \beta x_i + \varepsilon_i
+$$ 
+[lineare Einfachregression]{.neuerbegriff}. Dabei ist $\alpha$ der $y$-Achsenabschnitt, $\beta$ die Steigung und $\varepsilon_i$ der Fehler.
+
+Die Kleinste-Quadrate-Schätzer 
+$$
+  \hat \alpha = \bar{y} - \hat \beta \bar{x}
+  \quad \text{und} \quad
+  \hat \beta 
+  =
+  \frac{
+    \displaystyle \sum_{i=1}^n(x_i - \bar{x})(y_i - \bar{y})
+  }{
+    \displaystyle \sum_{i=1}^n(x_i - \bar{x})^2
+  }
+$$ 
+minimieren die Summe der Fehlerquadrate.
+:::
+
+::: {#exm-pisa-studie}
+## PISA-Studie
+
+Für die Daten zur Lesekompetenz $X$ und der mathematischen Kompetenz $Y$ aus der PISA-Studie erhalten wir mit den Mittelwerten 
+$$
+  \bar{x} = 463.0 \quad \text{und} \quad \bar{y} = 461.8
+$$ 
+die Parameter 
+$$
+  \hat \alpha = -5.14 \quad \text{und} \quad \hat \beta = 1.009
+$$ 
+der unten dargestellten Ausgleichsgeraden.
+
+```{r}
+p_pisa_regression()
+```
+:::
+
+#### Anscombes Quartett
+
+Einen Datensatz durch eine Ausgleichsgerade anzunähern ist natürlich nur dann sinnvoll, wenn für die betrachteten Werte ein linearer Zusammenhang zu Grunde liegt. Darauf, dass es immer wichtig ist, neben der Ausgleichsgeraden auch die zugrunde liegenden Daten zu betrachten, hat der Statistiker Francis J. Anscombe im Jahr 1973 hingewiesen [@anscombe_graphs_1973]. Er hat hierzu die unten dargestellten vier Datensätze verwendet, die alle zur selben Regressionsgeraden mit $\hat \alpha = 3$ und $\hat \beta = 1/2$ führen.
+
+```{r}
+anscombe |> plot_anscombe(c(3, 15))
+```
+
+Zu den vier Datensätzen halten wir fest:
+
+1. Ausgleichsgerade sinnvoll, offenbar liegt ein linearer Zusammenhang vor.
+
+1. Der Zusammenhang ist quadratisch, Ausgleichsgerade sinnlos.
+
+1. Die Ausgleichsgerade wird durch einen Ausreißer verfälscht.
+
+1. Ohne den Ausreißer könnte keine Ausgleichsgerade bestimmt werden.
+
+### Bestimmtheitsmaß
+
+Um die Güte des linearen Modells zu beurteilen, untersucht man, wie die Werte auf der Ausgleichsgeraden $\hat y_i = \hat \alpha + \hat \beta x_i$ und die ursprünglichen Werte $y_i$ um den Mittelwert $\bar{y}$ herum streuen. Hierzu werden die Differenzen zum Mittelwert quadriert und aufsummiert. Der Quotient aus den beiden Quadratsummen ist das so genannte Bestimmtheitsmaß. Je näher die Punkte an der Ausgleichsgeraden liegen, umso mehr stimmen die beiden Differenzen überein. Liegen alle Punkte exakt auf der Ausgleichsgeraden, dann ist das Bestimmtheitsmaß gleich eins.
+
+::: {#def-bestimmtheitsmass}
+## Bestimmtheitsmaß
+
+Für die Werte
+$(x_1, y_1), (x_2, y_2), \dots, (x_n, y_n)$ erfasst das Bestimmtheitsmaß
+$$
+  R^2 
+  \; = \;
+  \frac{
+    \displaystyle \sum_{i=1}^n(\hat y_i - \bar{y})^2
+  }{
+    \displaystyle \sum_{i=1}^n(y_i - \bar{y})^2
+  }
+$$ 
+mit $0 \leq R^2 \leq 1$ die Güte des linearen Modells. Dabei ist
+$$
+  \hat y_i = \hat \alpha + \hat \beta x_i.
+$$
+Es lässt sich zeigen, dass es sich bei dem Bestimmtheitsmaß um das Quadrat des Korrelationskoeffizienten $r$ handelt, es gilt also $R^2 = r^2$.
+:::
+
+Damit kann der Korrelationskoeffizient auch in Bezug auf das lineare Regressionsmodell interpretiert werden: Der quadrierte Korrelationskoeffizient entspricht dem Anteil der Gesamtstreuung, der durch das lineare Modell erklärt werden kann.
+
+::: {#exm-zwei-merkmale-4}
+Als Beispiel betrachten wir die beiden nachfolgend dargestellten Datensätze. Wir erhalten die Bestimmtheitsmaße links mit $R^2 = `r round(summary(lm(y1 ~ x, data = d_rsquare_example))$r.squared, 2)`$ und rechts mit $R^2 = `r round(summary(lm(y2 ~ x, data = d_rsquare_example))$r.squared, 2)`$. Die unterschiedliche Variabilität um die Ausgleichsgerade herum wird also sehr gut erfasst.
+
+```{r}
+#| fig-asp: 0.45
+
+p_bestimmtheitsmass_beispiel()
+```
+
+Gegenbeispiel: Für die Datensätze aus Anscombes Quartett ergeben sich in allen vier Fällen für das Bestimmtheitsmaß Werte von $R^2 = 0.67$, so dass wir hier keinerlei Aufschluss darüber erhalten, ob das lineare Modell sinnvoll ist oder nicht. Im Zweifelsfall sollte man daher immer die Residuen $\varepsilon_i$ plotten, wie das hier für das Anscombe-Quartett dargestellt ist. 
+
+```{r}
+p_anscombe_residuen()
+```
+:::
+
+Anmerkung: Der Betrag $|r|$ des Korrelationskoeffizienten und das Bestimmtheitsmaß $R^2$ liegen jeweils im Intervall $[0, 1]$. Es liegt daher nahe, die Werte als prozentuale Größen zu interpretieren. Man spricht dann zum Beispiel davon, dass eine Korrelation von 40 % besteht, oder dass eine Variabilität zu 16 % durch das lineare Modell erklärt werden kann.
+
+### Ausblick: Nichtlineare und lokale Regression
+
+Liegt den Daten ein nichtlinearer Zusammenhang zu Grunde, dann kann es sinnvoll sein, mit nichtlinearen Funktionen zu arbeiten. Zum Beispiel kann ein quadratisches Modell
+$$
+  Y = \alpha + \beta X + \gamma X^2 + \varepsilon
+$$ 
+oder ein exponentieller Ansatz 
+$$
+  Y = \alpha \exp(\beta X) + \varepsilon
+$$
+
+verwendet werden. Im quadratischen Fall bestimmen sich die Koeffizienten $\alpha, \beta, \gamma$ aus einem linearen Gleichungssystem mit drei Unbekannten. Für das exponentielle Modell ist ein nichtlineares Gleichungssystem zu lösen.
+
+Alternativ kann mit der LOESS-Methode eine Regressionskurve berechnet werden, die auch komplexere Zusammenhänge zwischen Merkmalen erfassen kann. Das Akronym LOESS steht dabei für *Locally Estimated Scatterplot Smoothing*. Unten dargestellt ist ein Datensatz mit Werten, die um eine Sinusfunktion herum streuen. Die zugehörige Regressionskurve bildet den zugrunde liegenden Zusammenhang sehr gut ab.
+
+```{r}
+p_loess()
+```
+
+## Beispiele
+
+Abschließend werden die Datensätze zu den Prognosen des Sachverständigenrats und der Lebenserwartung mit den oben diskutierten Methoden untersucht.
+
+```{r}
+plot_linear_regression(d_wirtschaftswachstum, Prognose, Wachstum, "Prognose", "Wachstum")
+```
+
+Für die Prognose des Sachverständigenrats besteht mit 64 % eine mittlere Korrelation mit dem realen Wirtschaftswachstum. Entsprechend lassen sich 40 % der Variabilität des Wachstums durch den unterstellten linearen Zusammenhang erklären.
+
+In den nachfolgend dargestellten Auswertungen zur mittleren Lebenserwartung auf Grundlage der Weltbankdaten zeigt sich, abgesehen vom BIP pro Kopf, für alle Indikatoren eine schwache Korrelation. Dabei sind die Ausgaben für das Gesundheitswesen und der Gini-Koeffizient etwa gleich stark mit der Lebenserwartung korreliert, der Zusammenhang mit den Ausgaben für Bildung ist erwartungsgemäß schwächer. Demgegenüber zeigt sich für das BIP pro Kopf (in einer logarithmischen Skalierung) mit 86 % eine starke Korrelation mit der Lebenserwartung.
+
+```{r}
+#| fig-asp: 1.2
+
+p_regression_lebenserwartung()
+```
