@@ -46,6 +46,7 @@ export class SettingsResolver {
       compartmentName,
       firstNumber: configuration.getNumber("first-number"),
       folderNamePattern: configuration.getString("folder-name"),
+      fullTitlePattern: configuration.getOptionalString("full-title"),
       linkFormat: configuration.getString("link-format"),
       namePattern: configuration.getString("name"),
       outputFolder: join(folder, outputPath),

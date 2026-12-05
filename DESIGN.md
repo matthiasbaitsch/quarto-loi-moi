@@ -347,7 +347,7 @@ classDiagram
 Remarks:
 
 - `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each entry of `products`, without them one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`.
-- `ProductSheetMaker`: the words in the collection's language and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the product's settings, otherwise from the kit), `full-title`, `title-slug`, `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`.
+- `ProductSheetMaker`: the words in the collection's language, the title pattern and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the product's settings, otherwise from the kit), `full-title` (from its pattern, otherwise both titles), `title-slug` (from `full-title`), `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`.
 - `ProductSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
 
 ### Recipe and Action classes

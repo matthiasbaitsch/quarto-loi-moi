@@ -1,1 +1,2 @@
 recipe: slides-with-notebook
+full-title: "${product-title}" # slide titles without the group title

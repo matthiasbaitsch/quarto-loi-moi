@@ -14,6 +14,7 @@ export interface CollectionSettings {
   compartmentName: string;
   firstNumber: number;
   folderNamePattern: string;
+  fullTitlePattern?: string; // without it, the group title and the product title
   linkFormat: string;
   namePattern: string;
   outputFolder: string;

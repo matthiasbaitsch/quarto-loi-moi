@@ -1,5 +1,5 @@
 ---
-title: 'Convergence: Sequences'
+title: Sequences
 ---
 
 [⬇ Notebook](01-convergence-sequences-slides.zip){download="01-convergence-sequences-slides.zip"}

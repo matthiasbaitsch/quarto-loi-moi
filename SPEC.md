@@ -587,6 +587,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `base-name`, `folder-name` | patterns for the base of the file names and the product folder | course, collection | `${folder-name}`, `${nn}-${name}` |
 | `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); error |
 | `first-number` | number of the first product | collection | `1` |
+| `full-title` | pattern for the full title of the product, e.g. `${product-title}` to leave out the group title | course, collection | `${group-title}: ${product-title}`, or `${product-title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
 | `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
@@ -607,7 +608,7 @@ All properties can be used as placeholders `${…}` in recipes and parts; some a
 | `n` | given | number of the product (`1`) | position in the list, `first-number` |
 | words (`exercises`, …), `site` | given | words in the collection's language (`aufgaben`), URL of the site | collection |
 | `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | patterns `base-name`, `folder-name` |
-| `full-title` | computed | `${group-title}: ${product-title}`, or `${product-title}` alone (`Convergence: Sequences`) | `group-title`, `product-title` |
+| `full-title` | computed | full title of the product (`Convergence: Sequences`) | pattern `full-title` |
 | `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | entry; `group-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `hash` | computed | part of names students can't guess (`2094a057`) | `nn`, `name` |
 | `name` | computed | name of the product, part of names (`convergence-sequences`) | pattern `name` |

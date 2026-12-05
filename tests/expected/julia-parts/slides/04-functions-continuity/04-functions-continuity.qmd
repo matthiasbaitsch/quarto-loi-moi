@@ -1,5 +1,5 @@
 ---
-title: 'Functions: Continuity'
+title: Continuity
 ---
 
 ## Continuity

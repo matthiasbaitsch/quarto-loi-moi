@@ -7,9 +7,10 @@ import { replacePlaceholders } from "./utilities.ts";
 // The values for one product, used as `${…}` in recipes and parts
 export type ProductSheet = Record<string, string>;
 
-// Makes the product sheets of a collection: the words in its language and the name patterns
+// Makes the product sheets of a collection: the words in its language, the title pattern and the name patterns
 export class ProductSheetMaker {
   readonly words: Record<string, string>;
+  readonly fullTitle?: string;
   readonly name: string;
   readonly folderName: string;
   readonly baseName: string;
@@ -18,6 +19,7 @@ export class ProductSheetMaker {
   constructor(collection: Collection) {
     const settings = collection.settings;
     this.words = settings.words;
+    this.fullTitle = settings.fullTitlePattern;
     this.name = settings.namePattern;
     this.folderName = settings.folderNamePattern;
     this.baseName = settings.baseNamePattern;
@@ -25,7 +27,8 @@ export class ProductSheetMaker {
   }
 
   // `k`: number of the product; name and titles in `settings` override those from the kit; without `group-title` if
-  // there is none; the patterns may use the values filled in before them
+  // there is none; `full-title` from its pattern, otherwise group and product title; the patterns may use the values
+  // filled in before them
   make(k: number, kit: SourceKit, settings: ProductSettings): ProductSheet {
     const sheet: ProductSheet = { "n": String(k), "nn": String(k).padStart(2, "0"), ...this.words };
     sheet["block-path"] = kit.blockName();
@@ -41,8 +44,8 @@ export class ProductSheetMaker {
     const groupTitle = settings.groupTitle ?? kit.groupTitle();
     if (groupTitle !== undefined) sheet["group-title"] = groupTitle;
     const titles = [groupTitle, title].filter((part) => part !== undefined);
-    sheet["full-title"] = titles.join(": ");
-    sheet["title-slug"] = slug(...titles);
+    sheet["full-title"] = this.fullTitle === undefined ? titles.join(": ") : replacePlaceholders(this.fullTitle, sheet);
+    sheet["title-slug"] = slug(sheet["full-title"]);
 
     sheet.name = replacePlaceholders(settings.name ?? this.name, sheet);
     sheet.hash = createHash("sha1").update(`87362-${sheet.nn}-${sheet.name}`).digest("hex").slice(0, 8);

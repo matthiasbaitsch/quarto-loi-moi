@@ -6,6 +6,7 @@ common-course-collection:
   name: "${block-path}"
   base-name: "${folder-name}"
   folder-name: "${nn}-${name}"
+  full-title:
   link-format: html
 
 # _loimoi.yml
