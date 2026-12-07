@@ -2,14 +2,23 @@
 
 ## Next
 
-### 1. Migrate Mathe B
+### 1. Clearer keys in `_collection.yml`
 
-- [ ] `statistik-skript` with `notes`. Open: the parts of the book (numMat takes them from `_about.yml` of group folders, Mathe B's building blocks are side by side in the submodule); `_bcd-setup.qmd`, `_bcd-setup.R` and the `.bib`.
+- [ ] Terms from the teacher's view:
+  - `products` → `items`: each item is a sheet, a slide set or a chapter. An item that is just a path means one building block; `blocks` is only for an item made of several.
+  - The patterns that apply to each item (`name`, `base-name`, `folder-name`, `full-title`) grouped under `each-item`; an item overrides the same keys.
+  - `compartment` → `folder` (the folder in each building block, e.g. `skript`). Check the name against `folder-name` and `${block-folder}`, which also say "folder".
+  - `group` → `part`, as in Quarto's book parts: `part-title` in `_about.yml`, in items and as a placeholder. `product-title` in an item → `title`.
+  - Rename the terms everywhere: SPEC, DESIGN, code (`ProductSheet`, `ProductSheetMaker`, `ProductSettings`), placeholders, examples and the three courses.
+  - Breaking change: old keys become errors. No transition period with both; each course migrated together with its `make update-extension` (about 30 small files: numMat 4 `_collection.yml`, 4 `_about.yml`, `_loimoi.yml`; numPDE 3, 2, `_loimoi.yml`; Mathe B 5 `_collection.yml`, 12 `_about.yml` in the shared submodule `bcd-bausteine-statistik`).
+
+### 2. Migrate Mathe B
+
 - [ ] `statistik-folien` (Typst). Open: the slides use `../skript/00-bilder` and `../skript/01-daten`, folders of another compartment; loi-moi copies only those of the compartment itself.
 - [ ] `weitere-unterlagen`: three zips from loose files, no Quarto document; no recipe fits yet (as Informatik's archive without a `quarto-file` action, see Later).
 - [ ] `lernpfad/_common.yml` for what all collections share (`pre-render`, `lang`, `author`), as numPDE and numMat.
 
-### 2. Clean up tinh
+### 3. Clean up tinh
 
 - [ ] Get rid of tinh's exercise part once numMat, numPDE and Mathe B are migrated to loi-moi.
 
@@ -90,3 +99,7 @@
 - [x] `lernpfad/aufgaben` in the course from `examples/mathe-b` (`_collection.yml`, recipe `exercises-with-project`); the submodules back on `main`.
 - [x] Mathe B `r-folien` with `freeze: auto`, as `r-folien-alle` (knitr's cache is lost, loi-moi clears `c/` before each render); also in the example.
 - [x] Mathe B `veranstaltung` on loi-moi: recipe `slides-with-project` as `r-folien` (`product-title: Mathematik B`, since the recipe sets the slide title; `lang: de` in `_metadata.yml`, before from the main `_quarto.yml`), in the example and the golden files; design files of the building block in `_source/`, two screenshots renamed (image paths with spaces, see Later).
+- [x] Mathe B `statistik-skript` on loi-moi: recipe `notes`, a book with the `skript` of each `m-*` building block as a chapter, `name: "${block-folder}"`; chapter heading and part from `block-title` and `group-title` in the building block's `_about.yml` (the `#` heading moved out of `skript.qmd`, the standalone pages in the submodule lose it), `_bcd-setup.R` and `_bcd-setup.qmd` as symlinks in the collection, `bibliography` pointing into the submodule, `freeze: auto`; originals in `00-bilder/_orig/` and `skript/_source/`. In the example and the golden files.
+- [x] Cell options with multi-line values (`fig-alt: |` in Mathe B's notes): `QmdCodeCell.options` kept the YAML only after trimming each line; now only `#|` and one space removed. Covered by a two-line `tbl-cap` in r-topics.
+- [x] Mathe B: all titles as `block-title` in the building blocks' `_about.yml` (`m-*`, `w-*`, `veranstaltung/einfuehrung`); `product-title` in `_collection.yml` only for four exercise sheets named differently from their slides.
+- [x] Setting `full-title`, a pattern for the course or a collection: one does not always want the composed title `${group-title}: ${product-title}` (Mathe B's sheets, whose building blocks have a group title for the parts of the notes); `title-slug` follows it. julia-parts `slides` without the group title.
