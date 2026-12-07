@@ -1,0 +1,3 @@
+recipe: exercises
+compartment: exercises
+name: "${title-slug}"   # belongs under each-item

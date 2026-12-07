@@ -188,7 +188,8 @@ Example for `learning-material/_loimoi.yml`
 
 ```yml
 site: https://teacher.github.io/calculus            # defaults to the Git remote
-name: "${title-slug}"                               # for all collections
+each-item:                                          # patterns for each item, in all collections
+  name: "${title-slug}"
 ```
 
 Example for `learning-material/exercises/_collection.yml`
@@ -213,6 +214,7 @@ Remarks:
 - Sensible defaults for all settings
 - `.qmd` files of a compartment combined in name order, compartments of a product in the given order
 - Product `name` used in file names; `product-title` and `group-title` used in titles
+- The patterns for each item (`name`, `base-name`, `folder-name`, `full-title`) under `each-item`, in `_loimoi.yml` or `_collection.yml`, merged key by key; an item overrides each of them for itself
 
 ### Quarto configuration
 
@@ -584,13 +586,13 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 
 | Property | Meaning | Set in | Default |
 |---|---|---|---|
-| `base-name`, `folder-name` | patterns for the base of the file names and the product folder | course, collection | `${folder-name}`, `${nn}-${name}` |
+| `base-name`, `folder-name` | patterns for the base of the file names and the product folder | `each-item` (course, collection), item | `${folder-name}`, `${nn}-${name}` |
 | `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); error |
 | `first-number` | number of the first product | collection | `1` |
-| `full-title` | pattern for the full title of the product, e.g. `${product-title}` to leave out the group title | course, collection | `${group-title}: ${product-title}`, or `${product-title}` alone |
+| `full-title` | pattern for the full title of the product, e.g. `${product-title}` to leave out the group title | `each-item` (course, collection), item | `${group-title}: ${product-title}`, or `${product-title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
-| `name` | pattern for the name of the product | course, collection, item | `${block-path}` |
+| `name` | pattern for the name of the product | `each-item` (course, collection), item | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
 | project type | `book`: course notes or all slides, the chapter list written | Quarto's configuration | `default` |
 | `book: title` | title of a book, its label on the teacher link pages | Quarto's configuration | name of the collection folder |

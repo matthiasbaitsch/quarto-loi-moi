@@ -1,5 +1,6 @@
 # Each exercise sheet combines the paper exercises of a topic with its programming exercises.
-name: "${block-folder}"
+each-item:
+  name: "${block-folder}"
 items:
   - blocks: [theory/sequences, programming/sequences]
     product-title: Sequences
@@ -9,6 +10,7 @@ items:
     product-title: Power series
   - blocks: [theory/continuity, programming/continuity]
     product-title: Continuity
+    full-title: "${product-title} (bonus)" # the pattern of one item
 
 recipe: exercises-with-project
 parameters:

@@ -1,5 +1,7 @@
 # Collection keys, and a common key that replaces the course's value
 link-format: html
+each-item:
+  full-title: "${product-title}"
 first-number: 3
 recipe: exercises-with-project
 parameters:

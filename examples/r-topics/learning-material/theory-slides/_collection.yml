@@ -1,7 +1,8 @@
 # A collection named other than slides: the recipe from here, the items listed
 recipe: slides
 compartment: slides
-name: "${block-folder}"
+each-item:
+  name: "${block-folder}"
 items:
   - blocks: [theory/sequences]
     product-title: Sequences

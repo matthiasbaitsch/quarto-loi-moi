@@ -30,6 +30,7 @@ export class SettingsResolver {
     const name = basename(folder);
     const configuration = Configuration.read(folder);
     const itemSettings = SettingsResolver.itemSettings(configuration.itemConfigurations());
+    const eachItem = configuration.eachItem();
     const compartmentName = configuration.getString("compartment", Conventions.compartmentName(name));
     const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
     const quarto = quartoConfig(folder);
@@ -40,16 +41,16 @@ export class SettingsResolver {
     const course = this.courseSettings();
 
     return {
-      baseNamePattern: configuration.getString("base-name"),
+      baseNamePattern: eachItem.getString("base-name"),
       book: project.type === "book",
       bookTitle: (book.title as string | undefined) ?? name,
       compartmentName,
       firstNumber: configuration.getNumber("first-number"),
-      folderNamePattern: configuration.getString("folder-name"),
-      fullTitlePattern: configuration.getOptionalString("full-title"),
+      folderNamePattern: eachItem.getString("folder-name"),
+      fullTitlePattern: eachItem.getOptionalString("full-title"),
       items: itemSettings,
       linkFormat: configuration.getString("link-format"),
-      namePattern: configuration.getString("name"),
+      namePattern: eachItem.getString("name"),
       outputFolder: join(folder, outputPath),
       recipe,
       shelfFolder: join(folder, course.shelfName),

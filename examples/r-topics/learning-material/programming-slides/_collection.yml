@@ -1,7 +1,8 @@
 # A collection named other than slides: the recipe from here, the items listed
 recipe: slides-with-project
 compartment: slides
-name: "${block-folder}"
+each-item:
+  name: "${block-folder}"
 parameters:
   add:
     - /_templates/slides/_quarto.yml

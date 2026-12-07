@@ -1,7 +1,8 @@
-# Course keys, and values of common keys for all collections; base-name and folder-name not set
+# Course keys, and values of common keys for all collections; of each-item only name
 site: https://teacher.github.io/calculus
 shelf: generated
 source-material: ../source-material
 lang: de
-name: "${title-slug}"
+each-item:
+  name: "${title-slug}"
 link-format: pdf

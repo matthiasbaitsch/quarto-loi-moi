@@ -26,9 +26,9 @@ export class ProductSheetMaker {
     this.site = settings.site;
   }
 
-  // `k`: number of the product; name and titles in `settings` override those from the kit; without `group-title` if
-  // there is none; `full-title` from its pattern, otherwise group and product title; the patterns may use the values
-  // filled in before them
+  // `k`: number of the product; titles in `settings` override those from the kit, its patterns those of the
+  // collection; without `group-title` if there is none; `full-title` from its pattern, otherwise group and product
+  // title; the patterns may use the values filled in before them
   make(k: number, kit: SourceKit, settings: ItemSettings): ProductSheet {
     const sheet: ProductSheet = { "n": String(k), "nn": String(k).padStart(2, "0"), ...this.words };
     sheet["block-path"] = kit.blockName();
@@ -44,13 +44,14 @@ export class ProductSheetMaker {
     const groupTitle = settings.groupTitle ?? kit.groupTitle();
     if (groupTitle !== undefined) sheet["group-title"] = groupTitle;
     const titles = [groupTitle, title].filter((part) => part !== undefined);
-    sheet["full-title"] = this.fullTitle === undefined ? titles.join(": ") : replacePlaceholders(this.fullTitle, sheet);
+    const fullTitle = settings.fullTitle ?? this.fullTitle;
+    sheet["full-title"] = fullTitle === undefined ? titles.join(": ") : replacePlaceholders(fullTitle, sheet);
     sheet["title-slug"] = slug(sheet["full-title"]);
 
     sheet.name = replacePlaceholders(settings.name ?? this.name, sheet);
     sheet.hash = createHash("sha1").update(`87362-${sheet.nn}-${sheet.name}`).digest("hex").slice(0, 8);
-    sheet["folder-name"] = replacePlaceholders(this.folderName, sheet);
-    sheet["base-name"] = replacePlaceholders(this.baseName, sheet);
+    sheet["folder-name"] = replacePlaceholders(settings.folderName ?? this.folderName, sheet);
+    sheet["base-name"] = replacePlaceholders(settings.baseName ?? this.baseName, sheet);
     sheet.site = this.site;
     return sheet;
   }

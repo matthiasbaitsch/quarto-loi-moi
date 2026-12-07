@@ -1,6 +1,6 @@
 ---
 title: Problem set 8
-subtitle: Continuity
+subtitle: Continuity (bonus)
 ---
 
 ## Part 1: On paper

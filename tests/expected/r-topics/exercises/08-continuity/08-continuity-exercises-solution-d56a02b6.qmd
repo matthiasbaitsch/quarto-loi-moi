@@ -2,7 +2,7 @@
 filters:
   - loimoi
 title: Solutions to problem set 8
-subtitle: Continuity
+subtitle: Continuity (bonus)
 ---
 
 ::: {#exr-piecewise}

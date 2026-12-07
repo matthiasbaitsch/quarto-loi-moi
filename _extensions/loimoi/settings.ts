@@ -26,14 +26,21 @@ export interface CollectionSettings {
   words: Record<string, string>;
 }
 
+// An item; the patterns override those of `each-item`
 export class ItemSettings {
+  readonly baseName?: string;
   readonly blocks: string[];
+  readonly folderName?: string;
+  readonly fullTitle?: string;
   readonly groupTitle?: string;
   readonly name?: string;
   readonly productTitle?: string;
 
   constructor(configuration: Configuration) {
+    this.baseName = configuration.getOptionalString("base-name");
     this.blocks = configuration.getStrings("blocks");
+    this.folderName = configuration.getOptionalString("folder-name");
+    this.fullTitle = configuration.getOptionalString("full-title");
     this.groupTitle = configuration.getOptionalString("group-title");
     this.name = configuration.getOptionalString("name");
     this.productTitle = configuration.getOptionalString("product-title");

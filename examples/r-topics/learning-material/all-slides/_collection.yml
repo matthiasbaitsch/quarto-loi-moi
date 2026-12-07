@@ -1,7 +1,8 @@
 # The theory slides in one book, each slide set a chapter; the items as in theory-slides
 recipe: slides-book
 compartment: slides
-name: "${block-folder}"
+each-item:
+  name: "${block-folder}"
 items:
   - blocks: [theory/sequences]
     product-title: Sequences
