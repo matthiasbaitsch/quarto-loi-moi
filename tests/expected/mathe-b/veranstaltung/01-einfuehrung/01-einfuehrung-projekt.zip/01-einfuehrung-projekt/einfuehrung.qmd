@@ -729,7 +729,7 @@ ggplot(data = df) +
 - R und Positron installieren (Anleitung auf Moodle)
 
 - Folien herunterladen und in Positron öffnen
-  - Zip-Datei [01-erste-schritte.zip](../../r-folien/c/01-erste-schritte.zip) herunterladen
+  - Zip-Datei [01-erste-schritte-projekt.zip](../../../r-folien/c/01-erste-schritte/01-erste-schritte-projekt.zip) herunterladen
   - In Ordner `studium/mathematik-b/r-folien/` entpacken
   - Datei erste-schritte.code-workspace in Positron öffnen
   - Datei `erste-schritte.qmd` in Positron anschauen
