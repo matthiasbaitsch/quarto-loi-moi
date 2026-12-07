@@ -413,7 +413,7 @@ classDiagram
 Remarks:
 
 - `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set, `heading` as the first line; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
-- `QuartoFileAction` copies the folders in the subfolders next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.`, `…_files` and `…_cache` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
+- `QuartoFileAction` copies the folders in the subfolders next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.`, `…_files` and `…_cache`, following symlinks under the link's name (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
 - `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without code cells in `from` (`true` for every other action)
 - `ItemFolder`: all writing into the folder of the item; error if a file of the same name differs (possible when an item has several building blocks); `ArchiveAction` zips a folder an earlier action filled

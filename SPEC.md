@@ -162,7 +162,7 @@ Remarks:
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
 - Subfolder names in English or German, e.g. `exercises/` or `aufgaben/`
 - Folders and files starting with `_` or `.` ignored, also the folders `…_files` and `…_cache` of Quarto and knitr; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
-- Folders in a subfolder (e.g. `images/`, `data/`) copied into the folder of the item (a zipped notebook contains only the notebook); error if two subfolders of the item have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
+- Folders in a subfolder (e.g. `images/`, `data/`) copied into the folder of the item (a zipped notebook contains only the notebook); a symlink followed, its content copied under the link's name (e.g. `folien/00-bilder → ../skript/00-bilder`, slides using the images of the notes); error if two subfolders of the item have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
 
 ## Learning material
 
