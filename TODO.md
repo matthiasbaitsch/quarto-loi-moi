@@ -2,14 +2,6 @@
 
 ## Next
 
-### 1. Migrate Mathe B
-
-- [ ] `lernpfad/_common.yml` for what all collections share (`pre-render`, `lang`, `author`), as numPDE and numMat.
-
-### 2. Clean up tinh
-
-- [ ] Get rid of tinh's exercise part once numMat, numPDE and Mathe B are migrated to loi-moi.
-
 ## Later
 
 - [ ] Subtitles in assignment papers
@@ -95,3 +87,5 @@
 - [x] Clearer keys in `_collection.yml`, terms from the teacher's view; breaking, old keys are errors: `products` → `items` (an item may be just a path, `blocks` only for several building blocks); the patterns `name`, `base-name`, `folder-name`, `full-title` under `each-item` (course and collection merged key by key), an item may override all four; `compartment` → `subfolder` (not `folder`, which would clash with `folder-name` and `${block-folder}`); `group-title` → `part-title`, `product-title` → `title`; `_about.yml` only `block-title`, `part-title` and `standalone`; "product" → "item" everywhere (`ItemSheet`, `ItemSheetMaker`, `ItemSettings`, …), TODO and ANALYSIS keep "product" as history; numMat, numPDE and Mathe B migrated with the current extension.
 - [x] Mathe B `statistik-folien` on loi-moi: recipe `slides` (Typst, `link-format: pdf`), the `folien` of the five `m-*` building blocks, `name: "${title-slug}"`, `full-title: "${title}"`; images and data of the notes through symlinks in `folien/` (`00-bilder`, `01-daten`), which loi-moi now follows (`studentFiles`), the slides without `../skript` and `withr::with_dir`; `_bcd-setup.R` as a symlink in the collection, `freeze: auto`. In the example and the golden files.
 - [x] Mathe B `weitere-unterlagen`: not a loi-moi collection, three zips from loose files with no Quarto document (two student projects from `bcd-bausteine-r`, a Mathematica app); `make render-weitere-unterlagen` zips them directly, same URLs as before. May become a collection once a recipe with an archive only exists (Informatik, see Later). With it `collect-content.R` is gone from Mathe B, submodule `bcd-bausteine-montieren` removed.
+- [x] Mathe B `lernpfad/_common.yml`: not done, the collections share only `pre-render` and `lang`, and these files rarely change.
+- [x] tinh without its exercise part: solution and scaffold (`solution-scaffold.lua` in `tinh-common`, `tinh-target`, `.tinh-solution`, `.tinh-scaffold`, `.tinh-work`) and the extension `tinh-notebook` removed, loi-moi does both; `tinh-common` 0.5.0, `tinh-assignments` 0.7.0; numMat, numPDE and Mathe B (with its submodules) updated, the leftover `tinh-notebook` folders deleted by hand (`quarto update` keeps them, and Quarto fails on their missing filter).
