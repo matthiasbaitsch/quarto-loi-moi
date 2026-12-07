@@ -4,7 +4,6 @@
 
 ### 1. Migrate Mathe B
 
-- [ ] `weitere-unterlagen`: three zips from loose files, no Quarto document; no recipe fits yet (as Informatik's archive without a `quarto-file` action, see Later).
 - [ ] `lernpfad/_common.yml` for what all collections share (`pre-render`, `lang`, `author`), as numPDE and numMat.
 
 ### 2. Clean up tinh
@@ -95,3 +94,4 @@
 - [x] Setting `full-title`, a pattern for the course or a collection: one does not always want the composed title `${group-title}: ${product-title}` (Mathe B's sheets, whose building blocks have a group title for the parts of the notes); `title-slug` follows it. julia-parts `slides` without the group title.
 - [x] Clearer keys in `_collection.yml`, terms from the teacher's view; breaking, old keys are errors: `products` → `items` (an item may be just a path, `blocks` only for several building blocks); the patterns `name`, `base-name`, `folder-name`, `full-title` under `each-item` (course and collection merged key by key), an item may override all four; `compartment` → `subfolder` (not `folder`, which would clash with `folder-name` and `${block-folder}`); `group-title` → `part-title`, `product-title` → `title`; `_about.yml` only `block-title`, `part-title` and `standalone`; "product" → "item" everywhere (`ItemSheet`, `ItemSheetMaker`, `ItemSettings`, …), TODO and ANALYSIS keep "product" as history; numMat, numPDE and Mathe B migrated with the current extension.
 - [x] Mathe B `statistik-folien` on loi-moi: recipe `slides` (Typst, `link-format: pdf`), the `folien` of the five `m-*` building blocks, `name: "${title-slug}"`, `full-title: "${title}"`; images and data of the notes through symlinks in `folien/` (`00-bilder`, `01-daten`), which loi-moi now follows (`studentFiles`), the slides without `../skript` and `withr::with_dir`; `_bcd-setup.R` as a symlink in the collection, `freeze: auto`. In the example and the golden files.
+- [x] Mathe B `weitere-unterlagen`: not a loi-moi collection, three zips from loose files with no Quarto document (two student projects from `bcd-bausteine-r`, a Mathematica app); `make render-weitere-unterlagen` zips them directly, same URLs as before. May become a collection once a recipe with an archive only exists (Informatik, see Later). With it `collect-content.R` is gone from Mathe B, submodule `bcd-bausteine-montieren` removed.
