@@ -3,7 +3,7 @@ import { basename, join } from "jsr:@std/path@1";
 import { Configuration } from "./configuration.ts";
 import { Conventions } from "./conventions.ts";
 import { Recipe } from "./recipe.ts";
-import { CollectionSettings, CourseSettings, ProductSettings } from "./settings.ts";
+import { CollectionSettings, CourseSettings, ItemSettings } from "./settings.ts";
 import { ancestors, builtInConfigFile, configFile, readYaml, Yaml } from "./utilities.ts";
 
 export class SettingsResolver {
@@ -29,7 +29,7 @@ export class SettingsResolver {
   collectionSettings(folder: string): CollectionSettings {
     const name = basename(folder);
     const configuration = Configuration.read(folder);
-    const productSettings = SettingsResolver.productSettings(configuration.productConfigurations());
+    const itemSettings = SettingsResolver.itemSettings(configuration.itemConfigurations());
     const compartmentName = configuration.getString("compartment", Conventions.compartmentName(name));
     const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
     const quarto = quartoConfig(folder);
@@ -47,10 +47,10 @@ export class SettingsResolver {
       firstNumber: configuration.getNumber("first-number"),
       folderNamePattern: configuration.getString("folder-name"),
       fullTitlePattern: configuration.getOptionalString("full-title"),
+      items: itemSettings,
       linkFormat: configuration.getString("link-format"),
       namePattern: configuration.getString("name"),
       outputFolder: join(folder, outputPath),
-      products: productSettings,
       recipe,
       shelfFolder: join(folder, course.shelfName),
       site: course.site,
@@ -70,8 +70,8 @@ export class SettingsResolver {
   }
 
   // The settings of each product, undefined without products
-  private static productSettings(configurations: Configuration[] | undefined): ProductSettings[] | undefined {
-    return configurations?.map((configuration) => new ProductSettings(configuration));
+  private static itemSettings(configurations: Configuration[] | undefined): ItemSettings[] | undefined {
+    return configurations?.map((configuration) => new ItemSettings(configuration));
   }
 }
 

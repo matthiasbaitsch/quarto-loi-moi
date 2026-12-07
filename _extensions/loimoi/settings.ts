@@ -15,10 +15,10 @@ export interface CollectionSettings {
   firstNumber: number;
   folderNamePattern: string;
   fullTitlePattern?: string; // without it, the group title and the product title
+  items?: ItemSettings[];
   linkFormat: string;
   namePattern: string;
   outputFolder: string;
-  products?: ProductSettings[];
   recipe: Recipe;
   shelfFolder: string;
   site: string;
@@ -26,7 +26,7 @@ export interface CollectionSettings {
   words: Record<string, string>;
 }
 
-export class ProductSettings {
+export class ItemSettings {
   readonly blocks: string[];
   readonly groupTitle?: string;
   readonly name?: string;

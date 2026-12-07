@@ -1,5 +1,5 @@
 recipe: exercises
 compartment: exercises
-products:
+items:
   - blocks: [sequences]
     product-titel: Sequences   # misspelled

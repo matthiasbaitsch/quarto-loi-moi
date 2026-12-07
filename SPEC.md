@@ -196,9 +196,9 @@ Example for `learning-material/exercises/_collection.yml`
 ```yml
 recipe: exercises-with-notebook                     # recipe that makes the products
 first-number: 1                                     # number of the first product
-products:                                           # one entry per product
-  - blocks: [10-convergence/10-sequences]           # name and titles from the building block
-  - blocks: [10-convergence/20-series]
+items:                                              # one item per product
+  - 10-convergence/10-sequences                     # one building block, name and titles from it
+  - 10-convergence/20-series
   - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
     name: functions-power-series-continuity         # name and titles set
     product-title: Power series and continuity
@@ -590,12 +590,12 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `full-title` | pattern for the full title of the product, e.g. `${product-title}` to leave out the group title | course, collection | `${group-title}: ${product-title}`, or `${product-title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
-| `name` | pattern for the name of the product | course, collection, entry | `${block-path}` |
+| `name` | pattern for the name of the product | course, collection, item | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
 | project type | `book`: course notes or all slides, the chapter list written | Quarto's configuration | `default` |
 | `book: title` | title of a book, its label on the teacher link pages | Quarto's configuration | name of the collection folder |
 | `parameters` | values of the parameters of the recipe | collection | recipe |
-| `products` | the products, one entry each | collection | from building blocks |
+| `items` | the products, one item each: a path (one building block) or `blocks` with keys of its own | collection | from building blocks |
 | `recipe` | recipe that makes the products | collection | required |
 
 #### Properties of the product (product sheet)
@@ -609,7 +609,7 @@ All properties can be used as placeholders `${…}` in recipes and parts; some a
 | words (`exercises`, …), `site` | given | words in the collection's language (`aufgaben`), URL of the site | collection |
 | `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | patterns `base-name`, `folder-name` |
 | `full-title` | computed | full title of the product (`Convergence: Sequences`) | pattern `full-title` |
-| `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | entry; `group-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
+| `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | item; `group-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `hash` | computed | part of names students can't guess (`2094a057`) | `nn`, `name` |
 | `name` | computed | name of the product, part of names (`convergence-sequences`) | pattern `name` |
 | `nn` | computed | `${n}` with two digits (`01`) | `n` |

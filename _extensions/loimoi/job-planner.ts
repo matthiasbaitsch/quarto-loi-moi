@@ -22,14 +22,14 @@ export class JobPlanner {
     this.sheetMaker = new ProductSheetMaker(collection);
   }
 
-  // A job for each entry of `products`, without them one per building block that has the compartment
+  // A job for each item, without items one per building block that has the compartment
   jobs(): Job[] {
     const settings = this.collection.settings;
-    const products = settings.products ??
+    const items = settings.items ??
       this.sourceMaterial.defaultBlocks(settings.compartmentName).map((block) => ({ blocks: [block] }));
-    return products.map((product, i) => {
-      const kit = this.sourceMaterial.kit(product.blocks.map((block) => join(block, settings.compartmentName)));
-      return { kit, sheet: this.sheetMaker.make(settings.firstNumber + i, kit, product) };
+    return items.map((item, i) => {
+      const kit = this.sourceMaterial.kit(item.blocks.map((block) => join(block, settings.compartmentName)));
+      return { kit, sheet: this.sheetMaker.make(settings.firstNumber + i, kit, item) };
     });
   }
 }

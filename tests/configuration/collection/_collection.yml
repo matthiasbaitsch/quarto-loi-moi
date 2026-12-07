@@ -5,8 +5,8 @@ recipe: exercises-with-project
 parameters:
   add: []
 compartment: aufgaben
-products:
-  - blocks: [10-convergence/10-sequences]
+items:
+  - 10-convergence/10-sequences
   - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
     name: functions-power-series-continuity
     product-title: Power series and continuity

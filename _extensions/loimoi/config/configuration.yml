@@ -21,10 +21,10 @@ collection:
   recipe:
   parameters: {}
   compartment:
-  products:
+  items:
 
-# product entry in _collection.yml
-product:
+# an item in _collection.yml; an item that is just a path stands for `blocks: [path]`
+item:
   name:
   blocks:
   group-title:

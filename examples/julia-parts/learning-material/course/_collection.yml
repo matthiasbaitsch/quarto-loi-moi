@@ -1,6 +1,6 @@
-# Course slides: standalone building blocks (course/_about.yml), so the products are listed
+# Course slides: standalone building blocks (course/_about.yml), so the items are listed
 recipe: slides
 compartment: slides
 name: "${block-folder}"
-products:
-  - blocks: [course/folder-setup]
+items:
+  - course/folder-setup

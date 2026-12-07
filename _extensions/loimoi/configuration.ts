@@ -50,10 +50,13 @@ export class Configuration {
     return this.get(key) as Yaml;
   }
 
-  // A configuration for each entry of `products`, undefined without
-  productConfigurations(): Configuration[] | undefined {
-    const entries = this.get("products") as Yaml[] | undefined;
-    return entries?.map((entry) => new Configuration(parts.product, entry, `an entry of products in ${this.where}`));
+  // A configuration for each entry of `items`, undefined without; an item that is just a path is one building block
+  itemConfigurations(): Configuration[] | undefined {
+    const items = this.get("items") as (Yaml | string)[] | undefined;
+    return items?.map((item) => {
+      const values = typeof item === "string" ? { blocks: [item] } : item;
+      return new Configuration(parts.item, values, `an item in ${this.where}`);
+    });
   }
 
   // The value of `key`, `otherwise` if it has none

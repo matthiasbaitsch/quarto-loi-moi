@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import type { Collection } from "./collection.ts";
-import type { ProductSettings } from "./settings.ts";
+import type { ItemSettings } from "./settings.ts";
 import { SourceKit } from "./source-kit.ts";
 import { replacePlaceholders } from "./utilities.ts";
 
@@ -29,7 +29,7 @@ export class ProductSheetMaker {
   // `k`: number of the product; name and titles in `settings` override those from the kit; without `group-title` if
   // there is none; `full-title` from its pattern, otherwise group and product title; the patterns may use the values
   // filled in before them
-  make(k: number, kit: SourceKit, settings: ProductSettings): ProductSheet {
+  make(k: number, kit: SourceKit, settings: ItemSettings): ProductSheet {
     const sheet: ProductSheet = { "n": String(k), "nn": String(k).padStart(2, "0"), ...this.words };
     sheet["block-path"] = kit.blockName();
     sheet["block-folder"] = kit.blockName({ full: false });
