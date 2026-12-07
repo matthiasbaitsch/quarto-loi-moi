@@ -2,29 +2,19 @@
 
 ## Next
 
-### 1. Clearer keys in `_collection.yml`
+### 1. Migrate Mathe B
 
-- [ ] Terms from the teacher's view:
-  - `products` → `items`: each item is a sheet, a slide set or a chapter. An item that is just a path means one building block; `blocks` is only for an item made of several.
-  - The patterns that apply to each item (`name`, `base-name`, `folder-name`, `full-title`) grouped under `each-item`; an item overrides the same keys.
-  - `compartment` → `folder` (the folder in each building block, e.g. `skript`). Check the name against `folder-name` and `${block-folder}`, which also say "folder".
-  - `group` → `part`, as in Quarto's book parts: `part-title` in `_about.yml`, in items and as a placeholder. `product-title` in an item → `title`.
-  - Rename the terms everywhere: SPEC, DESIGN, code (`ProductSheet`, `ProductSheetMaker`, `ProductSettings`), placeholders, examples and the three courses.
-  - Breaking change: old keys become errors. No transition period with both; each course migrated together with its `make update-extension` (about 30 small files: numMat 4 `_collection.yml`, 4 `_about.yml`, `_loimoi.yml`; numPDE 3, 2, `_loimoi.yml`; Mathe B 5 `_collection.yml`, 12 `_about.yml` in the shared submodule `bcd-bausteine-statistik`).
-
-### 2. Migrate Mathe B
-
-- [ ] `statistik-folien` (Typst). Open: the slides use `../skript/00-bilder` and `../skript/01-daten`, folders of another compartment; loi-moi copies only those of the compartment itself.
 - [ ] `weitere-unterlagen`: three zips from loose files, no Quarto document; no recipe fits yet (as Informatik's archive without a `quarto-file` action, see Later).
 - [ ] `lernpfad/_common.yml` for what all collections share (`pre-render`, `lang`, `author`), as numPDE and numMat.
 
-### 3. Clean up tinh
+### 2. Clean up tinh
 
 - [ ] Get rid of tinh's exercise part once numMat, numPDE and Mathe B are migrated to loi-moi.
 
 ## Later
 
 - [ ] Subtitles in assignment papers
+- [ ] Slides and notes of a building block sharing things (images, data, helper scripts), a common case. Mathe B's statistics slides use symlinks in `folien/` (`00-bilder → ../skript/00-bilder`, `01-daten → ../skript/01-daten`), which loi-moi follows. Find a way without symlinks (Windows checkouts, shared submodules), e.g. folders on the level of the building block used by all its subfolders.
 - [ ] Selection of building blocks by subtree, products in folder order, so no product list is needed (e.g. `folien-r-alle` only the R building blocks of Mathe B; r-topics `theory-slides` and `programming-slides`). Not needed yet: Mathe B, the only course with several subtrees, lists its products by hand.
 - [ ] Try to simplify recipes. Parameters stay: filled into each recipe that has the slot, they are clear, and setting them is preferred over writing recipes of one's own.
 - [ ] Recipes for all slides; Informatik (C#). Its projects (C# solution for the slides, start code, sample solution) are folders of the building block, not derived from the `.qmd`: recipes `slides-with-code` and `exercises-with-code` (`-with-notebook`, `-with-project`: the document itself in another form), each an `archive` without a `quarto-file` action, the sample solution as `${base-name}-musterloesung-${hash}` without `provides`. Missing:
@@ -103,3 +93,5 @@
 - [x] Cell options with multi-line values (`fig-alt: |` in Mathe B's notes): `QmdCodeCell.options` kept the YAML only after trimming each line; now only `#|` and one space removed. Covered by a two-line `tbl-cap` in r-topics.
 - [x] Mathe B: all titles as `block-title` in the building blocks' `_about.yml` (`m-*`, `w-*`, `veranstaltung/einfuehrung`); `product-title` in `_collection.yml` only for four exercise sheets named differently from their slides.
 - [x] Setting `full-title`, a pattern for the course or a collection: one does not always want the composed title `${group-title}: ${product-title}` (Mathe B's sheets, whose building blocks have a group title for the parts of the notes); `title-slug` follows it. julia-parts `slides` without the group title.
+- [x] Clearer keys in `_collection.yml`, terms from the teacher's view; breaking, old keys are errors: `products` → `items` (an item may be just a path, `blocks` only for several building blocks); the patterns `name`, `base-name`, `folder-name`, `full-title` under `each-item` (course and collection merged key by key), an item may override all four; `compartment` → `subfolder` (not `folder`, which would clash with `folder-name` and `${block-folder}`); `group-title` → `part-title`, `product-title` → `title`; `_about.yml` only `block-title`, `part-title` and `standalone`; "product" → "item" everywhere (`ItemSheet`, `ItemSheetMaker`, `ItemSettings`, …), TODO and ANALYSIS keep "product" as history; numMat, numPDE and Mathe B migrated with the current extension.
+- [x] Mathe B `statistik-folien` on loi-moi: recipe `slides` (Typst, `link-format: pdf`), the `folien` of the five `m-*` building blocks, `name: "${title-slug}"`, `full-title: "${title}"`; images and data of the notes through symlinks in `folien/` (`00-bilder`, `01-daten`), which loi-moi now follows (`studentFiles`), the slides without `../skript` and `withr::with_dir`; `_bcd-setup.R` as a symlink in the collection, `freeze: auto`. In the example and the golden files.

@@ -31,7 +31,7 @@ export const snapshots: Record<string, Snapshot> = {
   },
   "mathe-b": {
     learningMaterial: "lernpfad",
-    collections: ["aufgaben", "r-folien", "r-folien-alle", "statistik-skript", "veranstaltung"],
+    collections: ["aufgaben", "r-folien", "r-folien-alle", "statistik-folien", "statistik-skript", "veranstaltung"],
   },
   "nummat": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "skript", "veranstaltung"] },
   "numpde": { learningMaterial: "lernpfad", collections: ["aufgaben", "folien", "veranstaltung"] },
