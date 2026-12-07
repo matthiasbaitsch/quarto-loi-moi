@@ -23,14 +23,14 @@ source-material/                                     learning-material/
 │   ├── _about.yml                                   ├── exercises/       collection
 │   ├── 10-sequences/                building block  │   ├── _collection.yml
 │   │   ├── _about.yml                               │   ├── _quarto.yml
-│   │   ├── exercises/               compartment     │   └── …
+│   │   ├── exercises/               subfolder       │   └── …
 │   │   │   ├── 10-golden-ratio.qmd                  ├── slides/          collection
 │   │   │   ├── 20-fibonacci.qmd                     │   └── …
 │   │   │   ├── images/sequence.svg                  └── …
 │   │   │   └── src/
 │   │   │       ├── fibonacci.jl
 │   │   │       └── …
-│   │   ├── slides/                  compartment
+│   │   ├── slides/                  subfolder
 │   │   │   └── …
 │   │   └── …
 │   └── 20-series/                   building block
@@ -88,8 +88,8 @@ Remarks:
 ### Source material (crafted by the teacher)
 
 - **Source material** (`source-material/`): folder containing building blocks for one course
-- **Building block** (`10-sequences/`): folder for one topic, with one compartment per kind of parts
-- **Compartment** (`exercises/`): folder in a building block containing parts of one kind, usable for certain kinds of products
+- **Building block** (`10-sequences/`): folder for one topic, with one subfolder per kind of parts
+- **Subfolder** (`exercises/`): folder in a building block containing parts of one kind, usable for certain kinds of products
 - **Part title** (`part-title`): title shared by several related building blocks, as Quarto's book parts
 
 Remarks:
@@ -106,7 +106,7 @@ Remarks:
 
 ### Making products
 
-- **Source kit**: the parts for one product, from the matching compartment of each of its building blocks; provides default values for name and titles
+- **Source kit**: the parts for one product, from the matching subfolder of each of its building blocks; provides default values for name and titles
 - **Recipe** (`exercises.yml`): parameters and a procedure, the sequence of actions that make a product from its source kit; may include another recipe
 - **Action**: performs one specific task
 - **Product sheet**: the values for one product (number, name, titles, …), from k, the source kit and the collection; used in recipes and parts as `${…}`
@@ -160,9 +160,9 @@ Remarks:
 - Titles in `_about.yml` (merged along path, optional); its keys `block-title`, `part-title` and `standalone` (`true`: not part of a series, e.g. course slides, only in items that name it), any other key an error
 - Building blocks identified by their path in the source material, with numbers (e.g. `10-convergence/10-sequences`)
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
-- Compartment names in English or German, e.g. `exercises/` or `aufgaben/`
+- Subfolder names in English or German, e.g. `exercises/` or `aufgaben/`
 - Folders and files starting with `_` or `.` ignored, also the folders `…_files` and `…_cache` of Quarto and knitr; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
-- Folders of a compartment (e.g. `images/`, `data/`) copied into the folder of the product (a zipped notebook contains only the notebook); error if two compartments of the product have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
+- Folders in a subfolder (e.g. `images/`, `data/`) copied into the folder of the product (a zipped notebook contains only the notebook); error if two subfolders of the product have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
 
 ## Learning material
 
@@ -171,7 +171,7 @@ Examples for folder layout
 ```         
 learning-material/
 ├── _loimoi.yml             settings for the course (optional)
-├── exercises/              collection, compartment by convention
+├── exercises/              collection, subfolder by convention
 │   ├── _collection.yml     only the recipe
 │   ├── _quarto.yml
 │   └── c/                  shelf
@@ -212,7 +212,7 @@ Remarks:
 - A collection is a folder with a `_collection.yml`, which names its recipe
 - Settings for the course in `_loimoi.yml`, for a collection in `_collection.yml`; some may be in both, then the collection's value applies (see the appendix)
 - Sensible defaults for all settings
-- `.qmd` files of a compartment combined in name order, compartments of a product in the given order
+- `.qmd` files of a subfolder combined in name order, subfolders of a product in the given order
 - Product `name` used in file names; `title` and `part-title` used in titles
 - The patterns for each item (`name`, `base-name`, `folder-name`, `full-title`) under `each-item`, in `_loimoi.yml` or `_collection.yml`, merged key by key; an item overrides each of them for itself
 
@@ -279,7 +279,7 @@ Remarks:
 - Parameters filled in when the recipe is read, the value from `parameters` in `_collection.yml`, otherwise the default; placeholders of the product sheet in their values (e.g. `${name}`) filled in for each product
 - A parameter of an included recipe comes along; on the same name, the including recipe's default wins
 - Own files (`recipes/`, `words/`) in `_loimoi/`, the first one found upward from the collection folder; an own recipe replaces the built-in one, own words override the built-in ones word by word
-- Compartment of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the compartments `aufgaben/`)
+- Subfolder of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the subfolders `aufgaben/`)
 - Source material folder set with `source-material` in `_loimoi.yml`, otherwise found upward from the learning material folder, named after one of the names in `conventions.yml` (`source-material/` or `bausteine/`); error if there is none, or several in the same folder
 - Predefined recipes come with loi-moi; own recipes in `_loimoi/recipes/` override them by name
 
@@ -323,7 +323,7 @@ learning-material/exercises/c/
 │   ├── 01-convergence-sequences-exercises.zip                       work files
 │   ├── 01-convergence-sequences-exercises-solution-2094a057.qmd     reference solution
 │   ├── 01-convergence-sequences-exercises-preview-2094a057.qmd      preview for the teacher
-│   └── images/sequence.svg                                          folders of the compartments
+│   └── images/sequence.svg                                          folders in the subfolders
 ├── 02-convergence-series/                                           product
 │   └── …
 └── …
@@ -422,7 +422,7 @@ procedure:
 
 E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`. The `links` stand right after the header, on page 2 of the slides; a link whose file still has a placeholder (no such file for this product) is left out.
 
-`slides-with-notebook.yml`, a notebook for the slides, filled in in class, from the `.qmd` files in the folder `_notebook/` of the compartment (e.g. `slides/_notebook/notebook.qmd`): the scaffold and the final state, e.g. `01-convergence-sequences-slides.zip` and `01-convergence-sequences-slides-solution-2094a057.zip`; nothing for a building block without `_notebook/`:
+`slides-with-notebook.yml`, a notebook for the slides, filled in in class, from the `.qmd` files in the folder `_notebook/` of the subfolder (e.g. `slides/_notebook/notebook.qmd`): the scaffold and the final state, e.g. `01-convergence-sequences-slides.zip` and `01-convergence-sequences-slides-solution-2094a057.zip`; nothing for a building block without `_notebook/`:
 
 ```yml
 include: slides
@@ -476,7 +476,7 @@ book:
 
 ### All slides
 
-The collection is a Quarto book as for course notes, its products and compartment as in the collection of the slides (e.g. `compartment: slides`). The predefined recipe `slides-book.yml`, the title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
+The collection is a Quarto book as for course notes, its products and subfolder as in the collection of the slides (e.g. `subfolder: slides`). The predefined recipe `slides-book.yml`, the title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
 
 ```yml
 procedure:
@@ -507,7 +507,7 @@ Keys of every action:
 | `name` | file written, relative to the product folder, without extension, with placeholders | required |
 | `provides` | placeholder filled with the URL of the file, e.g. `work-files` | – |
 
-`quarto-file` and `notebook` combine the `.qmd` files of the compartments and run the processing steps:
+`quarto-file` and `notebook` combine the `.qmd` files of the subfolders and run the processing steps:
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -515,7 +515,7 @@ Keys of every action:
 | `heading` | first line of the text, e.g. the heading of a chapter, with placeholders | none |
 | `process` | processing steps, in this order | none |
 
-`quarto-file`: writes a Quarto file; the folders of the compartments are copied next to it.
+`quarto-file`: writes a Quarto file; the folders in the subfolders are copied next to it.
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -526,7 +526,7 @@ Keys of every action:
 
 | Key | Meaning | Default |
 |---|---|---|
-| `from` | folder of the compartments to read from (e.g. `_notebook`) | the compartments |
+| `from` | folder in the subfolders to read from (e.g. `_notebook`) | the subfolders |
 
 `archive`: copies the files of `add` into the folder `name`, which an earlier action wrote, zips it and deletes the folder.
 
@@ -536,7 +536,7 @@ Keys of every action:
 
 Entries of `add`:
 
-- `path`: relative to the compartments of the product, taken from every compartment that has it
+- `path`: relative to the subfolders of the product, taken from every subfolder that has it
 - `/path`: relative to the source material folder, for files shared by all products (e.g. `/_templates/…`)
 - `path: new-name`: copied under a new name
 
@@ -587,7 +587,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | Property | Meaning | Set in | Default |
 |---|---|---|---|
 | `base-name`, `folder-name` | patterns for the base of the file names and the product folder | `each-item` (course, collection), item | `${folder-name}`, `${nn}-${name}` |
-| `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); error |
+| `subfolder` | subfolder used in each building block (e.g. `slides`) | collection | convention(folder); error |
 | `first-number` | number of the first product | collection | `1` |
 | `full-title` | pattern for the full title of the product, e.g. `${title}` to leave out the part title | `each-item` (course, collection), item | `${part-title}: ${title}`, or `${title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |

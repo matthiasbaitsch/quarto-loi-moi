@@ -1,6 +1,6 @@
 # The theory slides in one book, each slide set a chapter; the items as in theory-slides
 recipe: slides-book
-compartment: slides
+subfolder: slides
 each-item:
   name: "${block-folder}"
 items:

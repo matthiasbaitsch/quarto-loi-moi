@@ -1,5 +1,5 @@
 recipe: exercises
-compartment: exercises
+subfolder: exercises
 items:
   - blocks: [sequences]
     product-titel: Sequences   # misspelled

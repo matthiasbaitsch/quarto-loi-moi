@@ -1,6 +1,6 @@
 # A collection named other than slides: the recipe from here, the items listed
 recipe: slides
-compartment: slides
+subfolder: slides
 each-item:
   name: "${block-folder}"
 items:

@@ -5,10 +5,10 @@ import { SourceKit } from "../source-kit.ts";
 import { replacePlaceholders, Yaml } from "../utilities.ts";
 import { DocumentAction } from "./document-action.ts";
 
-// A Jupyter notebook from the `.qmd` files of the compartments, or of their folder `from`; zipped, as GitHub Pages
+// A Jupyter notebook from the `.qmd` files of the subfolders, or of their folder `from`; zipped, as GitHub Pages
 // serves `.ipynb` as text
 export class NotebookAction extends DocumentAction {
-  readonly from: string; // folder of the compartments, e.g. `_notebook`
+  readonly from: string; // folder in the subfolders, e.g. `_notebook`
 
   constructor(settings: Yaml) {
     super(settings);

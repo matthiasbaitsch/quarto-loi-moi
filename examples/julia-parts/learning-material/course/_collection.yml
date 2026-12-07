@@ -1,6 +1,6 @@
 # Course slides: standalone building blocks (course/_about.yml), so the items are listed
 recipe: slides
-compartment: slides
+subfolder: slides
 each-item:
   name: "${block-folder}"
 items:

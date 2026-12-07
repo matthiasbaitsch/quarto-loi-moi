@@ -2,7 +2,7 @@
 
 ## Exercise sheets
 
-How to write the compartment `exercises/` (`aufgaben/`) so that loi-moi makes a good sheet, scaffold and solution from it. What loi-moi does is in `SPEC.md`.
+How to write the subfolder `exercises/` (`aufgaben/`) so that loi-moi makes a good sheet, scaffold and solution from it. What loi-moi does is in `SPEC.md`.
 
 ### Files
 

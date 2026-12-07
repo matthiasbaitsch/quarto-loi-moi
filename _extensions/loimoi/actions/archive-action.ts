@@ -36,11 +36,11 @@ export class ArchiveAction extends Action {
   }
 
   // A leading `./` means relative to the collection folder, `/` relative to the source material folder, otherwise
-  // relative to the compartments of the product
+  // relative to the subfolders of the product
   private sources(kit: SourceKit, source: string): string[] {
     if (source.startsWith("./")) return [join(this.collectionFolder, source)];
-    if (source.startsWith("/")) return [join(kit.compartments[0].rootFolder, source)];
-    return kit.compartments.map((compartment) => compartment.absolutePath(source)).filter((path) => existsSync(path));
+    if (source.startsWith("/")) return [join(kit.subfolders[0].rootFolder, source)];
+    return kit.subfolders.map((subfolder) => subfolder.absolutePath(source)).filter((path) => existsSync(path));
   }
 }
 

@@ -22,13 +22,13 @@ export class JobPlanner {
     this.sheetMaker = new ProductSheetMaker(collection);
   }
 
-  // A job for each item, without items one per building block that has the compartment
+  // A job for each item, without items one per building block that has the subfolder
   jobs(): Job[] {
     const settings = this.collection.settings;
     const items = settings.items ??
-      this.sourceMaterial.defaultBlocks(settings.compartmentName).map((block) => ({ blocks: [block] }));
+      this.sourceMaterial.defaultBlocks(settings.subfolderName).map((block) => ({ blocks: [block] }));
     return items.map((item, i) => {
-      const kit = this.sourceMaterial.kit(item.blocks.map((block) => join(block, settings.compartmentName)));
+      const kit = this.sourceMaterial.kit(item.blocks.map((block) => join(block, settings.subfolderName)));
       return { kit, sheet: this.sheetMaker.make(settings.firstNumber + i, kit, item) };
     });
   }

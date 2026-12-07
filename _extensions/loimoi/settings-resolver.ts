@@ -31,7 +31,7 @@ export class SettingsResolver {
     const configuration = Configuration.read(folder);
     const itemSettings = SettingsResolver.itemSettings(configuration.itemConfigurations());
     const eachItem = configuration.eachItem();
-    const compartmentName = configuration.getString("compartment", Conventions.compartmentName(name));
+    const subfolderName = configuration.getString("subfolder", Conventions.subfolderName(name));
     const recipe = Recipe.read(configuration.getString("recipe"), folder, configuration.getRecord("parameters"));
     const quarto = quartoConfig(folder);
     const project = (quarto.project ?? {}) as Yaml;
@@ -44,7 +44,6 @@ export class SettingsResolver {
       baseNamePattern: eachItem.getString("base-name"),
       book: project.type === "book",
       bookTitle: (book.title as string | undefined) ?? name,
-      compartmentName,
       firstNumber: configuration.getNumber("first-number"),
       folderNamePattern: eachItem.getString("folder-name"),
       fullTitlePattern: eachItem.getOptionalString("full-title"),
@@ -56,6 +55,7 @@ export class SettingsResolver {
       shelfFolder: join(folder, course.shelfName),
       site: course.site,
       sourceMaterialFolder: course.sourceMaterialFolder,
+      subfolderName,
       words: words(lang, folder),
     };
   }

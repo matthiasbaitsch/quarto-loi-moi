@@ -22,7 +22,7 @@ collection:
   first-number: 1
   recipe:
   parameters: {}
-  compartment:
+  subfolder:
   items:
 
 # an item in _collection.yml; an item that is just a path stands for `blocks: [path]`

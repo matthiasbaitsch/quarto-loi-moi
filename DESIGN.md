@@ -38,7 +38,7 @@ classDiagram
   class SourceMaterial {
     rootFolder: string
     kit(paths: string[]) SourceKit
-    defaultBlocks(compartment: string) string[]
+    defaultBlocks(subfolder: string) string[]
   }
   class Folder {
     rootFolder: string
@@ -55,7 +55,7 @@ classDiagram
   }
   class SourceKit {
     blocks: BuildingBlock[]
-    compartments: Folder[]
+    subfolders: Folder[]
     blockName(options) string
     blockTitle() string?
     partTitle() string?
@@ -68,7 +68,7 @@ classDiagram
 
 Remarks:
 
-- `SourceKit`: the compartments for one product; `blockName()`, `blockTitle()`, `partTitle()` are those of the first building block, the collection uses them as defaults for the product sheet; `document(folder)` reads the `.qmd` files of all compartments (or of their folder `folder`, e.g. `_notebook`) together and validates them once per folder, for all actions of the product
+- `SourceKit`: the subfolders for one product; `blockName()`, `blockTitle()`, `partTitle()` are those of the first building block, the collection uses them as defaults for the product sheet; `document(folder)` reads the `.qmd` files of all subfolders (or of their folder `folder`, e.g. `_notebook`) together and validates them once per folder, for all actions of the product
 - `BuildingBlock`: title, part title and `standalone` from the `_about.yml` files merged along its path; a key other than these three is an error, so that an old key such as `group-title` is not ignored
 - `rootFolder`: absolute path to the source material folder; `Folder` needs it to read from disk and to return paths relative to it
 - `name(options)`: derived from file system path, leading numbers stripped, options `full`, `sep`
@@ -257,7 +257,7 @@ classDiagram
     itemConfigurations() Configuration[]?
   }
   class Conventions {
-    compartmentName(collectionName)$ string?
+    subfolderName(collectionName)$ string?
     lang(collectionName)$ string?
     sourceMaterialNames()$ string[]
   }
@@ -272,7 +272,6 @@ classDiagram
     baseNamePattern: string
     book: boolean
     bookTitle: string
-    compartmentName: string
     firstNumber: number
     folderNamePattern: string
     fullTitlePattern: string?
@@ -284,6 +283,7 @@ classDiagram
     shelfFolder: string
     site: string
     sourceMaterialFolder: string
+    subfolderName: string
     words: Record
   }
   class ItemSettings {
@@ -353,7 +353,7 @@ classDiagram
 
 Remarks:
 
-- `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each item, without items one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`.
+- `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each item, without items one per block of `sourceMaterial.defaultBlocks(subfolder)`, numbered from `first-number`.
 - `ProductSheetMaker`: the words in the collection's language, the title pattern and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `title` and `part-title` (from the item's settings, otherwise from the kit), `full-title` (from its pattern, otherwise both titles), `title-slug` (from `full-title`), `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`. The patterns (`full-title`, `name`, `folder-name`, `base-name`) from the item's settings, otherwise from `each-item`.
 - `ProductSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
 
@@ -413,7 +413,7 @@ classDiagram
 Remarks:
 
 - `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set, `heading` as the first line; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
-- `QuartoFileAction` copies the folders of the compartments next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.`, `…_files` and `…_cache` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
+- `QuartoFileAction` copies the folders in the subfolders next to the written file (special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files), without names starting with `_` or `.`, `…_files` and `…_cache` (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
 - `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without code cells in `from` (`true` for every other action)
 - `ProductFolder`: all writing into the folder of the product; error if a file of the same name differs (possible when a product has several building blocks); `ArchiveAction` zips a folder an earlier action filled
@@ -465,7 +465,7 @@ Remarks:
 - **Everything before Quarto, no filter.** A filter runs per document, loi-moi needs the whole collection.
 - **Names from folders, not from `_about.yml`.** Renaming a folder is deliberate, retyping a title is not.
 - **No project type.** A Quarto project has one type, collections need different ones (`book` for course notes); so `_quarto.yml` names the pre-render script, shared settings via `metadata-files`. Quarto requires an extension to contribute something: loi-moi contributes the metadata `loimoi: true`.
-- **Code runs on copies.** The folders of the compartments are copied into the folder of the product on the shelf, so code reading `data/…` runs there as in the work files; no folder name fixed, no working directory changed per language (as in the prototype).
+- **Code runs on copies.** The folders in the subfolders are copied into the folder of the product on the shelf, so code reading `data/…` runs there as in the work files; no folder name fixed, no working directory changed per language (as in the prototype).
 - **Settings resolved in one place.** `SettingsResolver` follows the usual layered configuration (sources in a fixed order, the first value wins, then typed and checked), without a generic framework: about a dozen settings, and some defaults depend on other values.
 - **Steps only change content.** How a document is written (Quarto file, zipped notebook) is an action (`QuartoFileAction`, `NotebookAction`), not a step.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.

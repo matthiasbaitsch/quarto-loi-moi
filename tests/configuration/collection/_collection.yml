@@ -6,7 +6,7 @@ first-number: 3
 recipe: exercises-with-project
 parameters:
   add: []
-compartment: aufgaben
+subfolder: aufgaben
 items:
   - 10-convergence/10-sequences
   - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
