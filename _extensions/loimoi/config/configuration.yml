@@ -28,8 +28,8 @@ collection:
 # an item in _collection.yml; an item that is just a path stands for `blocks: [path]`
 item:
   blocks:
-  group-title:
-  product-title:
+  title:
+  part-title:
   name:
   base-name:
   folder-name:

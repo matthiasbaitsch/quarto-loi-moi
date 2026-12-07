@@ -1,7 +1,7 @@
 # Collection keys, and a common key that replaces the course's value
 link-format: html
 each-item:
-  full-title: "${product-title}"
+  full-title: "${title}"
 first-number: 3
 recipe: exercises-with-project
 parameters:
@@ -11,5 +11,5 @@ items:
   - 10-convergence/10-sequences
   - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
     name: functions-power-series-continuity
-    product-title: Power series and continuity
-    group-title: Functions
+    title: Power series and continuity
+    part-title: Functions

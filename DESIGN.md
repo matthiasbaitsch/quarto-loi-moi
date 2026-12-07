@@ -50,14 +50,15 @@ classDiagram
   }
   class BuildingBlock {
     title: string?
-    groupTitle: string?
+    partTitle: string?
+    standalone: boolean
   }
   class SourceKit {
     blocks: BuildingBlock[]
     compartments: Folder[]
     blockName(options) string
     blockTitle() string?
-    groupTitle() string?
+    partTitle() string?
     isEmpty() bool
     document(folder: string) QmdDocument
     files(pattern, options) string[]
@@ -67,7 +68,8 @@ classDiagram
 
 Remarks:
 
-- `SourceKit`: the compartments for one product; `blockName()`, `blockTitle()`, `groupTitle()` are those of the first building block, the collection uses them as defaults for the product sheet; `document(folder)` reads the `.qmd` files of all compartments (or of their folder `folder`, e.g. `_notebook`) together and validates them once per folder, for all actions of the product
+- `SourceKit`: the compartments for one product; `blockName()`, `blockTitle()`, `partTitle()` are those of the first building block, the collection uses them as defaults for the product sheet; `document(folder)` reads the `.qmd` files of all compartments (or of their folder `folder`, e.g. `_notebook`) together and validates them once per folder, for all actions of the product
+- `BuildingBlock`: title, part title and `standalone` from the `_about.yml` files merged along its path; a key other than these three is an error, so that an old key such as `group-title` is not ignored
 - `rootFolder`: absolute path to the source material folder; `Folder` needs it to read from disk and to return paths relative to it
 - `name(options)`: derived from file system path, leading numbers stripped, options `full`, `sep`
 - `files(pattern, options)`, `folders(pattern, options)`: paths relative to `rootFolder`, option `absolute`
@@ -289,9 +291,9 @@ classDiagram
     blocks: string[]
     folderName: string?
     fullTitle: string?
-    groupTitle: string?
     name: string?
-    productTitle: string?
+    partTitle: string?
+    title: string?
     constructor(configuration: Configuration)
   }
   class Collection {
@@ -352,7 +354,7 @@ classDiagram
 Remarks:
 
 - `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the product sheet maker the product sheets. `jobs()` returns a job for each item, without items one per block of `sourceMaterial.defaultBlocks(compartment)`, numbered from `first-number`.
-- `ProductSheetMaker`: the words in the collection's language, the title pattern and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `product-title` and `group-title` (from the product's settings, otherwise from the kit), `full-title` (from its pattern, otherwise both titles), `title-slug` (from `full-title`), `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`. The patterns (`full-title`, `name`, `folder-name`, `base-name`) from the item's settings, otherwise from `each-item`.
+- `ProductSheetMaker`: the words in the collection's language, the title pattern and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `title` and `part-title` (from the item's settings, otherwise from the kit), `full-title` (from its pattern, otherwise both titles), `title-slug` (from `full-title`), `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`. The patterns (`full-title`, `name`, `folder-name`, `base-name`) from the item's settings, otherwise from `each-item`.
 - `ProductSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
 
 ### Recipe and Action classes
@@ -433,7 +435,7 @@ Remarks:
 
 - A collection whose Quarto project is a book; each product a chapter
 - `make()`: the collection's, then the chapters as `_chapters.yml` on the shelf, read by the collection's `_quarto.yml` through `metadata-files`; Quarto reads it after the pre-render
-- `chapters()`: Quarto's `book: chapters:`, paths relative to the collection folder: `index.qmd`, the files of the `QuartoFileAction`s of each product (`file()`), consecutive products with the same `group-title` in one part, then the other `.qmd` files of the collection folder in name order
+- `chapters()`: Quarto's `book: chapters:`, paths relative to the collection folder: `index.qmd`, the files of the `QuartoFileAction`s of each product (`file()`), consecutive products with the same `part-title` in one part, then the other `.qmd` files of the collection folder in name order
 
 ### Teacher link pages
 

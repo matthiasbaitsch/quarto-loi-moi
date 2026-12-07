@@ -10,10 +10,10 @@ parameters:
     - ./_brand # from the collection folder, as the slides are rendered with it
 items:
   - blocks: [programming/sequences]
-    product-title: Sequences
+    title: Sequences
   - blocks: [programming/series]
-    product-title: Series
+    title: Series
   - blocks: [programming/power-series]
-    product-title: Power series
+    title: Power series
   - blocks: [programming/continuity]
-    product-title: Continuity
+    title: Continuity

@@ -20,7 +20,7 @@ Deno.test("configuration: a collection's values replace its course's", () => {
 Deno.test("configuration: each-item of course and collection merged key by key", () => {
   const eachItem = Configuration.read(join(folder, "collection")).eachItem();
   assertEquals(eachItem.getString("name"), "${title-slug}"); // only in the course's
-  assertEquals(eachItem.getString("full-title"), "${product-title}"); // only in the collection's
+  assertEquals(eachItem.getString("full-title"), "${title}"); // only in the collection's
   assertEquals(eachItem.getString("folder-name"), "${nn}-${name}"); // in neither: the default
 });
 

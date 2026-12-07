@@ -27,23 +27,23 @@ export class ProductSheetMaker {
   }
 
   // `k`: number of the product; titles in `settings` override those from the kit, its patterns those of the
-  // collection; without `group-title` if there is none; `full-title` from its pattern, otherwise group and product
-  // title; the patterns may use the values filled in before them
+  // collection; without `part-title` if there is none; `full-title` from its pattern, otherwise part title and title;
+  // the patterns may use the values filled in before them
   make(k: number, kit: SourceKit, settings: ItemSettings): ProductSheet {
     const sheet: ProductSheet = { "n": String(k), "nn": String(k).padStart(2, "0"), ...this.words };
     sheet["block-path"] = kit.blockName();
     sheet["block-folder"] = kit.blockName({ full: false });
 
-    const title = settings.productTitle ?? kit.blockTitle();
+    const title = settings.title ?? kit.blockTitle();
     if (title === undefined) {
       const product = settings.name ?? sheet["block-path"];
-      const hint = "set product-title in _collection.yml or block-title in _about.yml";
+      const hint = "set title in _collection.yml or block-title in _about.yml";
       throw new Error(`No title for product ${product}: ${hint}`);
     }
-    sheet["product-title"] = title;
-    const groupTitle = settings.groupTitle ?? kit.groupTitle();
-    if (groupTitle !== undefined) sheet["group-title"] = groupTitle;
-    const titles = [groupTitle, title].filter((part) => part !== undefined);
+    sheet.title = title;
+    const partTitle = settings.partTitle ?? kit.partTitle();
+    if (partTitle !== undefined) sheet["part-title"] = partTitle;
+    const titles = [partTitle, title].filter((part) => part !== undefined);
     const fullTitle = settings.fullTitle ?? this.fullTitle;
     sheet["full-title"] = fullTitle === undefined ? titles.join(": ") : replacePlaceholders(fullTitle, sheet);
     sheet["title-slug"] = slug(sheet["full-title"]);

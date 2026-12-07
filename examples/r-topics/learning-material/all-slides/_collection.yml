@@ -5,10 +5,10 @@ each-item:
   name: "${block-folder}"
 items:
   - blocks: [theory/sequences]
-    product-title: Sequences
+    title: Sequences
   - blocks: [theory/series]
-    product-title: Series
+    title: Series
   - blocks: [theory/power-series]
-    product-title: Power series
+    title: Power series
   - blocks: [theory/continuity]
-    product-title: Continuity
+    title: Continuity

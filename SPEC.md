@@ -90,7 +90,7 @@ Remarks:
 - **Source material** (`source-material/`): folder containing building blocks for one course
 - **Building block** (`10-sequences/`): folder for one topic, with one compartment per kind of parts
 - **Compartment** (`exercises/`): folder in a building block containing parts of one kind, usable for certain kinds of products
-- **Group title** (`group-title`): title shared by several related building blocks
+- **Part title** (`part-title`): title shared by several related building blocks, as Quarto's book parts
 
 Remarks:
 
@@ -122,7 +122,7 @@ Remarks:
 
 ### Course notes
 
-- **Course notes:** a Quarto book, the collection; each product a chapter, grouped in parts by group title
+- **Course notes:** a Quarto book, the collection; each product a chapter, grouped in parts by part title
 
 ### All slides
 
@@ -151,13 +151,13 @@ source-material/        source-material/            source-material/
 Example for an `_about.yml` file
 
 ```yml
-group-title: "Convergence"
+part-title: "Convergence"
 block-title: "Sequences"
 ```
 
 Remarks:
 
-- Titles in `_about.yml` (merged along path, optional)
+- Titles in `_about.yml` (merged along path, optional); its keys `block-title`, `part-title` and `standalone` (`true`: not part of a series, e.g. course slides, only in items that name it), any other key an error
 - Building blocks identified by their path in the source material, with numbers (e.g. `10-convergence/10-sequences`)
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
 - Compartment names in English or German, e.g. `exercises/` or `aufgaben/`
@@ -202,8 +202,8 @@ items:                                              # one item per product
   - 10-convergence/20-series
   - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
     name: functions-power-series-continuity         # name and titles set
-    product-title: Power series and continuity
-    group-title: Functions
+    title: Power series and continuity
+    part-title: Functions
 ```
 
 Remarks:
@@ -213,7 +213,7 @@ Remarks:
 - Settings for the course in `_loimoi.yml`, for a collection in `_collection.yml`; some may be in both, then the collection's value applies (see the appendix)
 - Sensible defaults for all settings
 - `.qmd` files of a compartment combined in name order, compartments of a product in the given order
-- Product `name` used in file names; `product-title` and `group-title` used in titles
+- Product `name` used in file names; `title` and `part-title` used in titles
 - The patterns for each item (`name`, `base-name`, `folder-name`, `full-title`) under `each-item`, in `_loimoi.yml` or `_collection.yml`, merged key by key; an item overrides each of them for itself
 
 ### Quarto configuration
@@ -454,10 +454,10 @@ The collection is a Quarto book; each product is a chapter, e.g. `c/01-convergen
 procedure:
   - action: quarto-file
     name: "${base-name}"
-    heading: "# ${product-title} {#sec-${block-folder}}"
+    heading: "# ${title} {#sec-${block-folder}}"
 ```
 
-loi-moi writes the chapters into `c/_chapters.yml`: `index.qmd`, the chapters with one part per group title, the other `.qmd` files of the collection folder in name order (e.g. `references.qmd`). The collection's `_quarto.yml` reads it, and lists `index.qmd` itself (Quarto requires it; it is not repeated):
+loi-moi writes the chapters into `c/_chapters.yml`: `index.qmd`, the chapters with one part per part title, the other `.qmd` files of the collection folder in name order (e.g. `references.qmd`). The collection's `_quarto.yml` reads it, and lists `index.qmd` itself (Quarto requires it; it is not repeated):
 
 ```yml
 project:
@@ -476,13 +476,13 @@ book:
 
 ### All slides
 
-The collection is a Quarto book as for course notes, its products and compartment as in the collection of the slides (e.g. `compartment: slides`). The predefined recipe `slides-book.yml`, the product title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
+The collection is a Quarto book as for course notes, its products and compartment as in the collection of the slides (e.g. `compartment: slides`). The predefined recipe `slides-book.yml`, the title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
 
 ```yml
 procedure:
   - action: quarto-file
     name: "${base-name}"
-    title: "${product-title}"
+    title: "${title}"
     process: [demote-headings, remove-pauses]
 ```
 
@@ -589,7 +589,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `base-name`, `folder-name` | patterns for the base of the file names and the product folder | `each-item` (course, collection), item | `${folder-name}`, `${nn}-${name}` |
 | `compartment` | compartment used in each building block (e.g. `slides`) | collection | convention(folder); error |
 | `first-number` | number of the first product | collection | `1` |
-| `full-title` | pattern for the full title of the product, e.g. `${product-title}` to leave out the group title | `each-item` (course, collection), item | `${group-title}: ${product-title}`, or `${product-title}` alone |
+| `full-title` | pattern for the full title of the product, e.g. `${title}` to leave out the part title | `each-item` (course, collection), item | `${part-title}: ${title}`, or `${title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
 | `name` | pattern for the name of the product | `each-item` (course, collection), item | `${block-path}` |
@@ -611,9 +611,9 @@ All properties can be used as placeholders `${…}` in recipes and parts; some a
 | words (`exercises`, …), `site` | given | words in the collection's language (`aufgaben`), URL of the site | collection |
 | `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | patterns `base-name`, `folder-name` |
 | `full-title` | computed | full title of the product (`Convergence: Sequences`) | pattern `full-title` |
-| `group-title`, `product-title` | computed | titles (`Convergence`, `Sequences`) | item; `group-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `hash` | computed | part of names students can't guess (`2094a057`) | `nn`, `name` |
 | `name` | computed | name of the product, part of names (`convergence-sequences`) | pattern `name` |
 | `nn` | computed | `${n}` with two digits (`01`) | `n` |
+| `part-title`, `title` | computed | titles (`Convergence`, `Sequences`) | item; `part-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `title-slug` | computed | slug of `${full-title}` (`convergence-sequences`) | `full-title` |
 | `work-files`, … | recipe | URL of a file the recipe writes, e.g. for a download link | action with `provides` |

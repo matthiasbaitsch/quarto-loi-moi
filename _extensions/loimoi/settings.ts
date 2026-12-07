@@ -14,7 +14,7 @@ export interface CollectionSettings {
   compartmentName: string;
   firstNumber: number;
   folderNamePattern: string;
-  fullTitlePattern?: string; // without it, the group title and the product title
+  fullTitlePattern?: string; // without it, the part title and the title
   items?: ItemSettings[];
   linkFormat: string;
   namePattern: string;
@@ -32,17 +32,17 @@ export class ItemSettings {
   readonly blocks: string[];
   readonly folderName?: string;
   readonly fullTitle?: string;
-  readonly groupTitle?: string;
   readonly name?: string;
-  readonly productTitle?: string;
+  readonly partTitle?: string;
+  readonly title?: string;
 
   constructor(configuration: Configuration) {
     this.baseName = configuration.getOptionalString("base-name");
     this.blocks = configuration.getStrings("blocks");
     this.folderName = configuration.getOptionalString("folder-name");
     this.fullTitle = configuration.getOptionalString("full-title");
-    this.groupTitle = configuration.getOptionalString("group-title");
     this.name = configuration.getOptionalString("name");
-    this.productTitle = configuration.getOptionalString("product-title");
+    this.partTitle = configuration.getOptionalString("part-title");
+    this.title = configuration.getOptionalString("title");
   }
 }

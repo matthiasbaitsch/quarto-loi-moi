@@ -23,8 +23,8 @@ export class SourceKit {
     return this.blocks[0].title;
   }
 
-  groupTitle(): string | undefined {
-    return this.blocks[0].groupTitle;
+  partTitle(): string | undefined {
+    return this.blocks[0].partTitle;
   }
 
   isEmpty(): boolean {

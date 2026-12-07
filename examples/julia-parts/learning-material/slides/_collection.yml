@@ -1,3 +1,3 @@
 recipe: slides-with-notebook
 each-item:
-  full-title: "${product-title}" # slide titles without the group title
+  full-title: "${title}" # slide titles without the part title
