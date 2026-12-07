@@ -4,7 +4,7 @@
 
 Quarto compiles Markdown source files into various target formats. Processing of multiple files is configured on a per-folder basis. However, for a teacher, it is most practical to organize the content of different forms (e.g. notes, exercises) for a course (e.g. calculus) by topic (e.g. sequences, power series). This means that within one source tree, there are files which need to be processed differently. Configuring Quarto to handle this situation is tedious.
 
-The Quarto extension loi-moi (from Vietnamese for 'new path') maps a source material tree organized by topic (the *building blocks*) onto a learning material tree organized by kind of product (the *collections*). Along the way, it can create archives with work files (e.g. C# projects, Positron projects for R) and generate exercise sheets, notebooks (Jupyter, Quarto) and reference solutions from a single source.
+The Quarto extension loi-moi (from Vietnamese for 'new path') maps a source material tree organized by topic (the *building blocks*) onto a learning material tree organized by kind of item (the *collections*). Along the way, it can create archives with work files (e.g. C# projects, Positron projects for R) and generate exercise sheets, notebooks (Jupyter, Quarto) and reference solutions from a single source.
 
 Using loi-moi:
 
@@ -12,7 +12,7 @@ Using loi-moi:
     1. maintains source material in the form of building blocks organized by topic
     1. specifies how loi-moi makes a collection from building blocks
     1. configures Quarto for each collection
-1. loi-moi makes the products in the collections
+1. loi-moi makes the items in the collections
 1. Quarto renders the collections into what the students get
 
 Project structure of a fictional math course:
@@ -50,10 +50,10 @@ learning-material/
 │   ├── 01-convergence-sequences/                                    ┐
 │   │   ├── 01-convergence-sequences-exercises.qmd                   │
 │   │   ├── 01-convergence-sequences-exercises.zip                   │
-│   │   ├── 01-convergence-sequences-exercises-solution-2094a057.qmd │ product
+│   │   ├── 01-convergence-sequences-exercises-solution-2094a057.qmd │ item
 │   │   ├── 01-convergence-sequences-exercises-preview-2094a057.qmd  │
 │   │   └── images/sequence.svg                                      ┘
-│   ├── 02-convergence-series/                                       ┐ product
+│   ├── 02-convergence-series/                                       ┐ item
 │   │   └── …                                                        ⋮
 │   └── …
 ├── slides/c/
@@ -73,15 +73,15 @@ __output/exercises/c/
 
 ## How loi-moi works
 
-How to make products in a collection from the source material
+How to make items in a collection from the source material
 
 1. Get the recipe named by this collection
-1. Collect a job for each product (source kit and product sheet)
-1. Use the recipe to make product k from job k, for k = 1 to N
+1. Collect a job for each item (source kit and item sheet)
+1. Use the recipe to make item k from job k, for k = 1 to N
 
 Remarks:
 
-- The recipe says how to name things; the values come from the product sheet
+- The recipe says how to name things; the values come from the item sheet
 
 ## Terms
 
@@ -89,7 +89,7 @@ Remarks:
 
 - **Source material** (`source-material/`): folder containing building blocks for one course
 - **Building block** (`10-sequences/`): folder for one topic, with one subfolder per kind of parts
-- **Subfolder** (`exercises/`): folder in a building block containing parts of one kind, usable for certain kinds of products
+- **Subfolder** (`exercises/`): folder in a building block containing parts of one kind, usable for certain kinds of items
 - **Part title** (`part-title`): title shared by several related building blocks, as Quarto's book parts
 
 Remarks:
@@ -99,30 +99,30 @@ Remarks:
 ### Learning material (provided to the students)
 
 - **Learning material** (`learning-material/`): folder containing collections for one course
-- **Collection** (`exercises/`): folder containing products of one kind
-- **Shelf** (`c/`): folder in a collection where loi-moi puts the products
-- **Product** (`c/01-convergence-sequences/`): folder containing related `.qmd` files and supporting material
+- **Collection** (`exercises/`): folder containing items of one kind
+- **Shelf** (`c/`): folder in a collection where loi-moi puts the items
+- **Item** (`c/01-convergence-sequences/`): what loi-moi makes for one entry of `items`, a folder containing related `.qmd` files and supporting material
 - **Work files** (e.g. `…-exercises.zip`): supporting material students work with
 
-### Making products
+### Making items
 
-- **Source kit**: the parts for one product, from the matching subfolder of each of its building blocks; provides default values for name and titles
-- **Recipe** (`exercises.yml`): parameters and a procedure, the sequence of actions that make a product from its source kit; may include another recipe
+- **Source kit**: the parts for one item, from the matching subfolder of each of its building blocks; provides default values for name and titles
+- **Recipe** (`exercises.yml`): parameters and a procedure, the sequence of actions that make an item from its source kit; may include another recipe
 - **Action**: performs one specific task
-- **Product sheet**: the values for one product (number, name, titles, …), from k, the source kit and the collection; used in recipes and parts as `${…}`
-- **Job**: a source kit and its product sheet: everything needed to make one product
+- **Item sheet**: the values for one item (number, name, titles, …), from k, the source kit and the collection; used in recipes and parts as `${…}`
+- **Job**: a source kit and its item sheet: everything needed to make one item
 
-## Product types
+## Item types
 
 ### Exercises
 
-- **Exercise product:** exercise sheet, work files (e.g. a notebook), reference solution and a preview for the teacher
+- **Exercise item:** exercise sheet, work files (e.g. a notebook), reference solution and a preview for the teacher
 - **Exercise sheet:** several exercises, plus structuring text
 - **Exercise:** a task with a title and text, optionally with solution and scaffold
 
 ### Course notes
 
-- **Course notes:** a Quarto book, the collection; each product a chapter, grouped in parts by part title
+- **Course notes:** a Quarto book, the collection; each item a chapter, grouped in parts by part title
 
 ### All slides
 
@@ -162,7 +162,7 @@ Remarks:
 - Leading numbers stripped in names derived from it (e.g. `${block-path}`: `convergence-sequences`)
 - Subfolder names in English or German, e.g. `exercises/` or `aufgaben/`
 - Folders and files starting with `_` or `.` ignored, also the folders `…_files` and `…_cache` of Quarto and knitr; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
-- Folders in a subfolder (e.g. `images/`, `data/`) copied into the folder of the product (a zipped notebook contains only the notebook); error if two subfolders of the product have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
+- Folders in a subfolder (e.g. `images/`, `data/`) copied into the folder of the item (a zipped notebook contains only the notebook); error if two subfolders of the item have a file of the same name that differs. Special folders, not in work files: `src/` (code of the solution, copied) and `zip/<name>/` (extra download, becomes `<name>.zip`)
 
 ## Learning material
 
@@ -195,9 +195,9 @@ each-item:                                          # patterns for each item, in
 Example for `learning-material/exercises/_collection.yml`
 
 ```yml
-recipe: exercises-with-notebook                     # recipe that makes the products
-first-number: 1                                     # number of the first product
-items:                                              # one item per product
+recipe: exercises-with-notebook                     # recipe that makes the items
+first-number: 1                                     # number of the first item
+items:                                              # the items, in order
   - 10-convergence/10-sequences                     # one building block, name and titles from it
   - 10-convergence/20-series
   - blocks: [20-functions/10-power-series, 20-functions/20-continuity]
@@ -208,12 +208,12 @@ items:                                              # one item per product
 
 Remarks:
 
-- Products put on the shelf `c/` (in `.gitignore`)
+- Items put on the shelf `c/` (in `.gitignore`)
 - A collection is a folder with a `_collection.yml`, which names its recipe
 - Settings for the course in `_loimoi.yml`, for a collection in `_collection.yml`; some may be in both, then the collection's value applies (see the appendix)
 - Sensible defaults for all settings
-- `.qmd` files of a subfolder combined in name order, subfolders of a product in the given order
-- Product `name` used in file names; `title` and `part-title` used in titles
+- `.qmd` files of a subfolder combined in name order, subfolders of an item in the given order
+- Item `name` used in file names; `title` and `part-title` used in titles
 - The patterns for each item (`name`, `base-name`, `folder-name`, `full-title`) under `each-item`, in `_loimoi.yml` or `_collection.yml`, merged key by key; an item overrides each of them for itself
 
 ### Quarto configuration
@@ -242,16 +242,16 @@ loi-moi uses the collection's Quarto configuration as Quarto resolves it (with `
 
 ### Teacher link pages
 
-A program of its own, `_extensions/loimoi/write-teacher-link-pages.ts`, run with the learning material folder (or in it), writes two pages with the links to the products of all collections of the learning material (folders with a `_collection.yml`), not published, in `.gitignore`; e.g. `make write-teacher-link-pages` after rendering:
+A program of its own, `_extensions/loimoi/write-teacher-link-pages.ts`, run with the learning material folder (or in it), writes two pages with the links to the items of all collections of the learning material (folders with a `_collection.yml`), not published, in `.gitignore`; e.g. `make write-teacher-link-pages` after rendering:
 
 - `links.html`: links to the local output, to check
 - `links-site.html`: links to the published site
 
-A row per product, for a book one link to its `index.html`, labelled with the book's title (otherwise the name of the collection folder).
+A row per item, for a book one link to its `index.html`, labelled with the book's title (otherwise the name of the collection folder).
 
 ### Recipes
 
-A recipe is a YAML file with the sequence of actions that make a product from its source kit. Each collection names its recipe in `_collection.yml` and sets the values of its parameters:
+A recipe is a YAML file with the sequence of actions that make an item from its source kit. Each collection names its recipe in `_collection.yml` and sets the values of its parameters:
 
 ```yml
 recipe: exercises-with-project
@@ -276,7 +276,7 @@ procedure:
 
 Remarks:
 
-- Parameters filled in when the recipe is read, the value from `parameters` in `_collection.yml`, otherwise the default; placeholders of the product sheet in their values (e.g. `${name}`) filled in for each product
+- Parameters filled in when the recipe is read, the value from `parameters` in `_collection.yml`, otherwise the default; placeholders of the item sheet in their values (e.g. `${name}`) filled in for each item
 - A parameter of an included recipe comes along; on the same name, the including recipe's default wins
 - Own files (`recipes/`, `words/`) in `_loimoi/`, the first one found upward from the collection folder; an own recipe replaces the built-in one, own words override the built-in ones word by word
 - Subfolder of each collection from `conventions.yml`, which comes with loi-moi and cannot be replaced (e.g. `aufgaben/` uses the subfolders `aufgaben/`)
@@ -312,19 +312,19 @@ from src.fibonacci import fibonacci_ratios
 - Several exercises per `.qmd` file are possible; text outside exercises is structuring text for the sheet
 - What goes where: see the principle in the appendix, under Actions
 
-#### Products
+#### Items
 
 Example for an exercises collection
 
 ```
 learning-material/exercises/c/
-├── 01-convergence-sequences/                                        product
+├── 01-convergence-sequences/                                        item
 │   ├── 01-convergence-sequences-exercises.qmd                       exercise sheet
 │   ├── 01-convergence-sequences-exercises.zip                       work files
 │   ├── 01-convergence-sequences-exercises-solution-2094a057.qmd     reference solution
 │   ├── 01-convergence-sequences-exercises-preview-2094a057.qmd      preview for the teacher
 │   └── images/sequence.svg                                          folders in the subfolders
-├── 02-convergence-series/                                           product
+├── 02-convergence-series/                                           item
 │   └── …
 └── …
 ```
@@ -405,7 +405,7 @@ procedure:
 
 ### Slides
 
-The predefined recipe `slides.yml`, one slide set per product; format and subtitle from the collection's Quarto configuration (e.g. `_metadata.yml`):
+The predefined recipe `slides.yml`, one slide set per item; format and subtitle from the collection's Quarto configuration (e.g. `_metadata.yml`):
 
 ```yml
 parameters:
@@ -420,7 +420,7 @@ procedure:
     teacher-link-pages-label: "${slides-label}"
 ```
 
-E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`. The `links` stand right after the header, on page 2 of the slides; a link whose file still has a placeholder (no such file for this product) is left out.
+E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`. The `links` stand right after the header, on page 2 of the slides; a link whose file still has a placeholder (no such file for this item) is left out.
 
 `slides-with-notebook.yml`, a notebook for the slides, filled in in class, from the `.qmd` files in the folder `_notebook/` of the subfolder (e.g. `slides/_notebook/notebook.qmd`): the scaffold and the final state, e.g. `01-convergence-sequences-slides.zip` and `01-convergence-sequences-slides-solution-2094a057.zip`; nothing for a building block without `_notebook/`:
 
@@ -448,7 +448,7 @@ procedure:
 
 ### Course notes
 
-The collection is a Quarto book; each product is a chapter, e.g. `c/01-convergence-sequences/01-convergence-sequences.qmd`. The predefined recipe `notes.yml`, the heading with an id for cross-references (e.g. `@sec-sequences`):
+The collection is a Quarto book; each item is a chapter, e.g. `c/01-convergence-sequences/01-convergence-sequences.qmd`. The predefined recipe `notes.yml`, the heading with an id for cross-references (e.g. `@sec-sequences`):
 
 ```yml
 procedure:
@@ -476,7 +476,7 @@ book:
 
 ### All slides
 
-The collection is a Quarto book as for course notes, its products and subfolder as in the collection of the slides (e.g. `subfolder: slides`). The predefined recipe `slides-book.yml`, the title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
+The collection is a Quarto book as for course notes, its items and subfolder as in the collection of the slides (e.g. `subfolder: slides`). The predefined recipe `slides-book.yml`, the title as the chapter title, the headings of the slides one level down (a section `#` becomes `##`, a slide `##` becomes `###`), the pauses removed:
 
 ```yml
 procedure:
@@ -504,7 +504,7 @@ Keys of every action:
 | Key | Meaning | Default |
 |---|---|---|
 | `action` | which action: `quarto-file`, `notebook` or `archive` | required |
-| `name` | file written, relative to the product folder, without extension, with placeholders | required |
+| `name` | file written, relative to the item folder, without extension, with placeholders | required |
 | `provides` | placeholder filled with the URL of the file, e.g. `work-files` | – |
 
 `quarto-file` and `notebook` combine the `.qmd` files of the subfolders and run the processing steps:
@@ -522,7 +522,7 @@ Keys of every action:
 | `links` | label → file of the links for `insert-links-page`, with placeholders | none |
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
-`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text); skipped for a product without code cells in `from` (e.g. paper-only exercises), its `provides` not set.
+`notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text); skipped for an item without code cells in `from` (e.g. paper-only exercises), its `provides` not set.
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -536,8 +536,8 @@ Keys of every action:
 
 Entries of `add`:
 
-- `path`: relative to the subfolders of the product, taken from every subfolder that has it
-- `/path`: relative to the source material folder, for files shared by all products (e.g. `/_templates/…`)
+- `path`: relative to the subfolders of the item, taken from every subfolder that has it
+- `/path`: relative to the source material folder, for files shared by all items (e.g. `/_templates/…`)
 - `path: new-name`: copied under a new name
 
 Processing steps (`process`):
@@ -566,19 +566,19 @@ Further:
 
 - The setup cell (`#| label: setup`) goes into all documents. It stands at the top level, never inside a div. Setup cells are merged into one, each line once, so they may only contain single-line statements in one language.
 - In the scaffold, an exercise with nothing left but headings is dropped; the divs of exercises and of `.lm-scaffold` are left out, only their content stays; in a notebook, the divs of all markers are left out.
-- Errors: a setup cell inside a div, a setup cell with a statement over several lines (checked once per product on the `.qmd` files read together, as mistakes seen in practice; other misuse is not checked).
+- Errors: a setup cell inside a div, a setup cell with a statement over several lines (checked once per item on the `.qmd` files read together, as mistakes seen in practice; other misuse is not checked).
 
 Code in `src/` growing from sheet to sheet: each building block has the code as of its point in the course (e.g. `src/truss.py`), the students extend their own copy from sheet to sheet.
 
 ### Properties and their sources
 
-A property belongs to the course (`learning-material/_loimoi.yml`), a collection (`_collection.yml`) or a product.
+A property belongs to the course (`learning-material/_loimoi.yml`), a collection (`_collection.yml`) or an item.
 
 #### Properties of the course
 
 | Property | Meaning | Set in | Default |
 |---|---|---|---|
-| `shelf` | folder in each collection for the products | course | `c` |
+| `shelf` | folder in each collection for the items | course | `c` |
 | `site` | URL of the published site | course | Git; `site-not-set` |
 | `source-material` | path of the source material folder, relative to `learning-material/` | course | convention; error |
 
@@ -586,33 +586,33 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 
 | Property | Meaning | Set in | Default |
 |---|---|---|---|
-| `base-name`, `folder-name` | patterns for the base of the file names and the product folder | `each-item` (course, collection), item | `${folder-name}`, `${nn}-${name}` |
+| `base-name`, `folder-name` | patterns for the base of the file names and the item folder | `each-item` (course, collection), item | `${folder-name}`, `${nn}-${name}` |
 | `subfolder` | subfolder used in each building block (e.g. `slides`) | collection | convention(folder); error |
-| `first-number` | number of the first product | collection | `1` |
-| `full-title` | pattern for the full title of the product, e.g. `${title}` to leave out the part title | `each-item` (course, collection), item | `${part-title}: ${title}`, or `${title}` alone |
+| `first-number` | number of the first item | collection | `1` |
+| `full-title` | pattern for the full title of the item, e.g. `${title}` to leave out the part title | `each-item` (course, collection), item | `${part-title}: ${title}`, or `${title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
-| `link-format` | file type the link pages link to (`html`, `pdf`); a product rendered only in the other one is linked in that | course, collection | `html` |
-| `name` | pattern for the name of the product | `each-item` (course, collection), item | `${block-path}` |
+| `link-format` | file type the link pages link to (`html`, `pdf`); an item rendered only in the other one is linked in that | course, collection | `html` |
+| `name` | pattern for the name of the item | `each-item` (course, collection), item | `${block-path}` |
 | `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
 | project type | `book`: course notes or all slides, the chapter list written | Quarto's configuration | `default` |
 | `book: title` | title of a book, its label on the teacher link pages | Quarto's configuration | name of the collection folder |
 | `parameters` | values of the parameters of the recipe | collection | recipe |
-| `items` | the products, one item each: a path (one building block) or `blocks` with keys of its own | collection | from building blocks |
-| `recipe` | recipe that makes the products | collection | required |
+| `items` | the items, each a path (one building block) or `blocks` with keys of its own | collection | from building blocks |
+| `recipe` | recipe that makes the items | collection | required |
 
-#### Properties of the product (product sheet)
+#### Properties of the item (item sheet)
 
-All properties can be used as placeholders `${…}` in recipes and parts; some are also used by loi-moi itself (`folder-name` for the product folder, `nn` and `full-title` on the link pages).
+All properties can be used as placeholders `${…}` in recipes and parts; some are also used by loi-moi itself (`folder-name` for the item folder, `nn` and `full-title` on the link pages).
 
 | Property | Kind | Meaning | Source |
 |---|---|---|---|
 | `block-folder`, `block-path` | given | last folder and path of the first building block, numbers stripped (`sequences`, `convergence-sequences`) | path of the first building block |
-| `n` | given | number of the product (`1`) | position in the list, `first-number` |
+| `n` | given | number of the item (`1`) | position in the list, `first-number` |
 | words (`exercises`, …), `site` | given | words in the collection's language (`aufgaben`), URL of the site | collection |
-| `base-name`, `folder-name` | computed | base of the file names, product folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | patterns `base-name`, `folder-name` |
-| `full-title` | computed | full title of the product (`Convergence: Sequences`) | pattern `full-title` |
+| `base-name`, `folder-name` | computed | base of the file names, item folder (`01-convergence-sequences`); the recipe adds a suffix to `base-name` | patterns `base-name`, `folder-name` |
+| `full-title` | computed | full title of the item (`Convergence: Sequences`) | pattern `full-title` |
 | `hash` | computed | part of names students can't guess (`2094a057`) | `nn`, `name` |
-| `name` | computed | name of the product, part of names (`convergence-sequences`) | pattern `name` |
+| `name` | computed | name of the item, part of names (`convergence-sequences`) | pattern `name` |
 | `nn` | computed | `${n}` with two digits (`01`) | `n` |
 | `part-title`, `title` | computed | titles (`Convergence`, `Sequences`) | item; `part-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `title-slug` | computed | slug of `${full-title}` (`convergence-sequences`) | `full-title` |

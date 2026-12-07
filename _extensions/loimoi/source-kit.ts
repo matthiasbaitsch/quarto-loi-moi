@@ -1,4 +1,4 @@
-// The subfolders for one product, from one or more building blocks
+// The subfolders for one item, from one or more building blocks
 
 import { join } from "jsr:@std/path@1";
 import { BuildingBlock } from "./building-block.ts";

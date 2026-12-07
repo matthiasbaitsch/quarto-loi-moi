@@ -119,6 +119,6 @@ In the formulation for small deformations, …
 - To work on a solution in its building block, copy the versions it imports into its `src/` and mark the copies with `# lm-copy` in the first line, e.g. `structures_lm_step03.py` in 04 and 05. Copies are not attached to the solution.
 ### Before publishing
 
-- Check the preview product (`…-preview-<hash>`): what you wrote, with scaffold and solution marked.
+- Check the preview (`…-preview-<hash>`): what you wrote, with scaffold and solution marked.
 - Check the scaffold: does every part the students program have something to start from?
 - Check the solution: does every part have an answer under its heading?

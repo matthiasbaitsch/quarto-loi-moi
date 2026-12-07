@@ -4,11 +4,11 @@ import type { ItemSettings } from "./settings.ts";
 import { SourceKit } from "./source-kit.ts";
 import { replacePlaceholders } from "./utilities.ts";
 
-// The values for one product, used as `${…}` in recipes and parts
-export type ProductSheet = Record<string, string>;
+// The values for one item, used as `${…}` in recipes and parts
+export type ItemSheet = Record<string, string>;
 
-// Makes the product sheets of a collection: the words in its language, the title pattern and the name patterns
-export class ProductSheetMaker {
+// Makes the item sheets of a collection: the words in its language, the title pattern and the name patterns
+export class ItemSheetMaker {
   readonly words: Record<string, string>;
   readonly fullTitle?: string;
   readonly name: string;
@@ -26,19 +26,19 @@ export class ProductSheetMaker {
     this.site = settings.site;
   }
 
-  // `k`: number of the product; titles in `settings` override those from the kit, its patterns those of the
+  // `k`: number of the item; titles in `settings` override those from the kit, its patterns those of the
   // collection; without `part-title` if there is none; `full-title` from its pattern, otherwise part title and title;
   // the patterns may use the values filled in before them
-  make(k: number, kit: SourceKit, settings: ItemSettings): ProductSheet {
-    const sheet: ProductSheet = { "n": String(k), "nn": String(k).padStart(2, "0"), ...this.words };
+  make(k: number, kit: SourceKit, settings: ItemSettings): ItemSheet {
+    const sheet: ItemSheet = { "n": String(k), "nn": String(k).padStart(2, "0"), ...this.words };
     sheet["block-path"] = kit.blockName();
     sheet["block-folder"] = kit.blockName({ full: false });
 
     const title = settings.title ?? kit.blockTitle();
     if (title === undefined) {
-      const product = settings.name ?? sheet["block-path"];
+      const item = settings.name ?? sheet["block-path"];
       const hint = "set title in _collection.yml or block-title in _about.yml";
-      throw new Error(`No title for product ${product}: ${hint}`);
+      throw new Error(`No title for item ${item}: ${hint}`);
     }
     sheet.title = title;
     const partTitle = settings.partTitle ?? kit.partTitle();

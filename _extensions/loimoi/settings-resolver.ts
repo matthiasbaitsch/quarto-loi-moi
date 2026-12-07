@@ -70,7 +70,7 @@ export class SettingsResolver {
     return folder;
   }
 
-  // The settings of each product, undefined without products
+  // The settings of each item, undefined without items
   private static itemSettings(configurations: Configuration[] | undefined): ItemSettings[] | undefined {
     return configurations?.map((configuration) => new ItemSettings(configuration));
   }

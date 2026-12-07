@@ -10,10 +10,10 @@ Git repository, public on GitHub: `matthiasbaitsch/quarto-loi-moi`.
 
 ## Where things are
 
-- `SPEC.md`: what loi-moi does (terms, folders, products, processing rules, usage). Up to date.
+- `SPEC.md`: what loi-moi does (terms, folders, items, processing rules, usage). Up to date.
 - `DESIGN.md`: how loi-moi works: models, process, decisions.
 - `TODO.md`: open points, next and later.
-- `ANALYSIS.md`: how the four courses make their products today.
+- `ANALYSIS.md`: how the four courses make their items today.
 - `_extensions/loimoi/`: the code (TypeScript, Deno); `tests/`; `examples/` (`julia-parts`, `python-flat`,
   `r-topics`: a fictional calculus course with sequences, series, power series, continuity), which also serve as tests.
 - The previous `CLAUDE.md` with all decisions and technical results of the prototype is in the Git history

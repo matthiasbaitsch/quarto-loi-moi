@@ -1,10 +1,10 @@
 import { ensureDirSync, existsSync, walkSync } from "jsr:@std/fs@1";
 import { dirname, relative } from "jsr:@std/path@1";
-import { ProductFolder } from "../product-folder.ts";
+import { ItemFolder } from "../item-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { QmdDocument } from "../qmd-document.ts";
 import { notForStudents, replacePlaceholders, studentFiles, Yaml } from "../utilities.ts";
-import { ProductSheet } from "../product-sheet-maker.ts";
+import { ItemSheet } from "../item-sheet-maker.ts";
 import { DocumentAction } from "./document-action.ts";
 
 export class QuartoFileAction extends DocumentAction {
@@ -17,11 +17,11 @@ export class QuartoFileAction extends DocumentAction {
     this.teacherLinkPagesLabel = settings["teacher-link-pages-label"] as string | undefined;
   }
 
-  file(sheet: ProductSheet): string {
+  file(sheet: ItemSheet): string {
     return `${replacePlaceholders(this.name, sheet)}.qmd`;
   }
 
-  run(kit: SourceKit, sheet: ProductSheet, folder: ProductFolder): void {
+  run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder): void {
     const links = Object.entries(this.links).map(([label, file]) => [
       replacePlaceholders(label, sheet),
       replacePlaceholders(file, sheet),
@@ -40,7 +40,7 @@ export class QuartoFileAction extends DocumentAction {
 // The folders in the subfolders next to the written file. Folders with a special meaning, neither of them into
 // work files: `src/` holds the code of the solution, copied; `zip/<name>/` is an extra download, becomes
 // `<name>.zip`, with its empty folders. All other folders copied.
-function copyFolders(kit: SourceKit, folder: ProductFolder, workFiles: boolean): void {
+function copyFolders(kit: SourceKit, folder: ItemFolder, workFiles: boolean): void {
   const zips: Record<string, Record<string, Uint8Array>> = {};
   for (const [path, source] of folderFiles(kit)) {
     const [top, name] = path.split("/");
@@ -64,7 +64,7 @@ function copyFolders(kit: SourceKit, folder: ProductFolder, workFiles: boolean):
 }
 
 // Images referenced with a relative path, e.g. `![](images/sequence.svg)`, copied next to the written file
-function copyImages(doc: QmdDocument, kit: SourceKit, folder: ProductFolder): void {
+function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void {
   for (const [, image] of doc.text().matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) {
     if (!image.includes("://") && !image.startsWith("/")) {
       const source = kit.subfolders.map((subfolder) => subfolder.absolutePath(image)).find((path) =>

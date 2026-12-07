@@ -1,8 +1,8 @@
 import { assertThrows } from "@std/assert";
-import { ProductFolder } from "../_extensions/loimoi/product-folder.ts";
+import { ItemFolder } from "../_extensions/loimoi/item-folder.ts";
 
 Deno.test("files of the same name: the same content is fine, different content is an error", () => {
-  const folder = new ProductFolder(Deno.makeTempDirSync());
+  const folder = new ItemFolder(Deno.makeTempDirSync());
   const bytes = (text: string) => new TextEncoder().encode(text);
   folder.write(bytes("1\n"), "data/values.csv");
   folder.write(bytes("1\n"), "data/values.csv");

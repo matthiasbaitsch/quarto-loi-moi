@@ -5,7 +5,7 @@ import { readYaml, Yaml } from "./utilities.ts";
 export class BuildingBlock extends Folder {
   readonly title?: string;
   readonly partTitle?: string;
-  readonly standalone: boolean; // not part of a series, e.g. course slides: only in products that name it
+  readonly standalone: boolean; // not part of a series, e.g. course slides: only in items that name it
 
   constructor(rootFolder: string, path: string) {
     super(rootFolder, path);
