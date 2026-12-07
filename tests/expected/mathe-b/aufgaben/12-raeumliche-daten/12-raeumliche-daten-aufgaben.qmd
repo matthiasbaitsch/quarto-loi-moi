@@ -1,0 +1,51 @@
+---
+title: Aufgabenblatt 12
+subtitle: Räumliche Daten
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(sf)
+library(giscoR)
+library(tidyverse)
+load("daten/mastr-data.RData")
+```
+
+::: {#exr-windenergie-in-deutschland}
+## Ausbau der Windenergie in Deutschland
+
+Die Bundesnetzagentur führt mit dem [Marktstammdatenregister (MaStR)](https://www.marktstammdatenregister.de/MaStR) ein umfassendes behördliches Register für Stammdaten des Strom- und Gasmarktes. Die erfassten Daten sind öffentlich zugänglich, dabei allerdings sehr umfangreich und in der Rohform (XML-Dateien) schwer auszuwerten.
+
+In diesem Abschnitt sollen die Daten genutzt werden, um den Stand des Windenergieausbaus in Deutschland zu untersuchen. Sie verwenden dabei einen Ausschnitt der Daten des Marktstammdatenregisters, der vorab aufbereitet wurden. Bei Interesse finden Sie die zugehörigen Programme im Unterordner `skripte`.
+
+Eine vergleichbare Auswertung der Daten finden Sie auf der Webseite [Strom-Report](https://strom-report.com/windenergie/).
+
+Verwenden Sie für dieses Aufgabenblatt die Datei [12-raeumliche-daten-aufgaben.zip](12-raeumliche-daten-aufgaben.zip).
+
+### Auswertung ohne räumlichen Bezug
+
+Werten Sie die Daten zur Windkraft zunächst ohne räumlichen Bezug aus. Erstellen Sie dazu Grafiken zu den folgenden Entwicklungen der Windkraft in Deutschland:
+
+- Anzahl der installierten Anlagen
+- Zuwachs an installierter Leistung
+- Leistung pro Anlage
+- Welche Größen könnten noch von Interesse sein?
+
+Wählen Sie jeweils eine Darstellungsform, die Ihrer Meinung nach gut geeignet ist.
+
+Zusatzaufgabe: Stellen Sie den Verlust an Leistung durch die Abschaltung von Kernenergieanlagen zusammen mit dem Zuwachs an Windenergie dar. Wie beurteilen Sie die politische Entscheidung, die Laufzeiten der Kernkraftwerke nicht zu verlängern?
+
+### Auswertung mit räumlichem Bezug
+
+- Stellen Sie die Standorte der Anlagen auf einer Deutschlandkarte dar. Versuchen Sie zusätzliche Informationen zu visualisieren wie
+  - die Leistung
+  - den Zeitpunkt der Inbetriebnahmen
+
+- Visualisieren Sie
+  - die gesamte Anzahl der installierten Windkraftanlagen je Bundesland
+  - die Gesamtleistung je Bundeslandes
+  - die Gesamtleistung bezogen auf die Fläche des jeweiligen Bundeslandes
+
+- Welche Darstellungsformen könnten noch von Interesse sein?
+:::

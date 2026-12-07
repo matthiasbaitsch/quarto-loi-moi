@@ -1,0 +1,26 @@
+---
+title: Aufgabenblatt 12
+---
+
+```{r}
+#| label: setup
+#| include: false
+library(sf)
+library(giscoR)
+library(tidyverse)
+load("daten/mastr-data.RData")
+```
+
+## Ausbau der Windenergie in Deutschland
+
+### Auswertung ohne räumlichen Bezug
+
+```{r}
+
+```
+
+### Auswertung mit räumlichem Bezug
+
+```{r}
+
+```
