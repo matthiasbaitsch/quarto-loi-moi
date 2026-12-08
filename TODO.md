@@ -2,27 +2,25 @@
 
 ## Next
 
+- [ ] Absolute links in PDF slides: a relative link (e.g. `${work-files}` on the links page) does not work in a downloaded PDF. numPDE's `folien` set `links` by hand with `${site}` and the output path written out (`${site}/lernpfad/folien/c/${folder-name}/${work-files}`); loi-moi knows `site` and the output folder, so it could make the links absolute itself, e.g. with `link-format: pdf`. Quarto does not find files linked only from a PDF: numPDE copies the zips with `project: resources`.
+- [ ] Let loimoi take care of decktape
+- [ ] Image paths with spaces (`![](bilder/Screenshot 1.png)`, valid in Pandoc): `copyImages` in `quarto-file-action.ts` takes the path up to the first space and fails with "Image not found". Mathe B's screenshots were renamed instead.
+
 ## Later
 
-- [ ] Subtitles in assignment papers
 - [ ] Slides and notes of a building block sharing things (images, data, helper scripts), a common case. Mathe B's statistics slides use symlinks in `folien/` (`00-bilder → ../skript/00-bilder`, `01-daten → ../skript/01-daten`), which loi-moi follows. Find a way without symlinks (Windows checkouts, shared submodules), e.g. folders on the level of the building block used by all its subfolders.
-- [ ] Selection of building blocks by subtree, products in folder order, so no product list is needed (e.g. `folien-r-alle` only the R building blocks of Mathe B; r-topics `theory-slides` and `programming-slides`). Not needed yet: Mathe B, the only course with several subtrees, lists its products by hand.
-- [ ] Try to simplify recipes. Parameters stay: filled into each recipe that has the slot, they are clear, and setting them is preferred over writing recipes of one's own.
 - [ ] Recipes for all slides; Informatik (C#). Its projects (C# solution for the slides, start code, sample solution) are folders of the building block, not derived from the `.qmd`: recipes `slides-with-code` and `exercises-with-code` (`-with-notebook`, `-with-project`: the document itself in another form), each an `archive` without a `quarto-file` action, the sample solution as `${base-name}-musterloesung-${hash}` without `provides`. Missing:
   - File filter: folders from a compartment are copied with `studentFiles`, which drops `.vscode` and `.editorconfig`; C# also needs `bin/` and `obj/` left out.
   - `copyFolders` copies every folder of the compartment next to the `.qmd`: `projekt/` and `projekt-musterloesung/` would land on the shelf, with work files the sample solution in the students' zip; such folders need a special name, as `src/` and `zip/`.
   - `ArchiveAction.runs` is always true: a building block without a project gets an empty zip and a link to it.
   - The folder's contents directly in the zip (`projekt: "."` in `add`) works only because `join(name, ".")` gives `name`; make it a designed feature.
-- [ ] Several collections in one render.
-- [ ] Version check for copied recipes, if needed.
-- [ ] Vendor the imports into the extension, so no network is needed.
-- [ ] Validate the project against SPEC at the very beginning of the pre-render (configuration files, keys, values, folders, recipes), instead of checks spread over the code; an error afterwards is a programming error. Needed once loi-moi is used by others.
-- [ ] Check for files kept identical on purpose (e.g. `src/` code across building blocks), error if they diverge; as in Informatik (`skripte/duplikate.txt`, pre-commit hook).
-- [ ] Render the public examples on GitHub (workflow: pre-render, `quarto render`, tests) and publish them on GitHub Pages.
-- [ ] Absolute links in PDF slides: a relative link (e.g. `${work-files}` on the links page) does not work in a downloaded PDF. numPDE's `folien` set `links` by hand with `${site}` and the output path written out (`${site}/lernpfad/folien/c/${folder-name}/${work-files}`); loi-moi knows `site` and the output folder, so it could make the links absolute itself, e.g. with `link-format: pdf`. Quarto does not find files linked only from a PDF: numPDE copies the zips with `project: resources`.
 - [ ] `link-format` (setting of course or collection, `html` or `pdf`: which rendered file the teacher link pages link to, e.g. `pdf` for numMat's `folien`, rendered with Typst) repeats what the collection's Quarto configuration already says: derive it from the format there (HTML formats → `html`, Typst or PDF → `pdf`), as `lang` and `output-dir` are, and drop the setting. Not urgent: the teacher link pages already fall back to the other format if only that one was rendered. Keep in mind: download links in the slides ("slides as PDF" as in Mathe B) also need to know which files exist after rendering.
-- [ ] Let loimoi take care of decktape
-- [ ] Image paths with spaces (`![](bilder/Screenshot 1.png)`, valid in Pandoc): `copyImages` in `quarto-file-action.ts` takes the path up to the first space and fails with "Image not found". Mathe B's screenshots were renamed instead.
+
+## Maybe sometimes
+
+- [ ] Selection of building blocks by subtree, products in folder order, so no product list is needed (e.g. `folien-r-alle` only the R building blocks of Mathe B; r-topics `theory-slides` and `programming-slides`). Not needed yet: Mathe B, the only course with several subtrees, lists its products by hand.
+- [ ] Validate the project against SPEC at the very beginning of the pre-render (configuration files, keys, values, folders, recipes), instead of checks spread over the code; an error afterwards is a programming error. Needed once loi-moi is used by others.
+- [ ] Render the public examples on GitHub (workflow: pre-render, `quarto render`, tests) and publish them on GitHub Pages.
 
 ## Done
 
@@ -89,3 +87,9 @@
 - [x] Mathe B `weitere-unterlagen`: not a loi-moi collection, three zips from loose files with no Quarto document (two student projects from `bcd-bausteine-r`, a Mathematica app); `make render-weitere-unterlagen` zips them directly, same URLs as before. May become a collection once a recipe with an archive only exists (Informatik, see Later). With it `collect-content.R` is gone from Mathe B, submodule `bcd-bausteine-montieren` removed.
 - [x] Mathe B `lernpfad/_common.yml`: not done, the collections share only `pre-render` and `lang`, and these files rarely change.
 - [x] tinh without its exercise part: solution and scaffold (`solution-scaffold.lua` in `tinh-common`, `tinh-target`, `.tinh-solution`, `.tinh-scaffold`, `.tinh-work`) and the extension `tinh-notebook` removed, loi-moi does both; `tinh-common` 0.5.0, `tinh-assignments` 0.7.0; numMat, numPDE and Mathe B (with its submodules) updated, the leftover `tinh-notebook` folders deleted by hand (`quarto update` keeps them, and Quarto fails on their missing filter).
+- [x] Subtitles in assignment papers: the recipe `exercises` sets `subtitle: "${full-title}"` for sheet, solution and preview, tinh shows it in HTML and Typst; `full-title` keeps the part title out (Mathe B).
+- [x] Try to simplify recipes: not done, the recipes are fine for now; the future will tell.
+- [x] Several collections in one render: not done, no use case; each collection is its own Quarto project, and the Makefiles render several one after another.
+- [x] Version check for copied recipes: not done, the recipes are built in; an own recipe in `_loimoi/recipes/` replaces one by name, and none exists.
+- [x] Vendor the imports into the extension: not done, a network is assumed (Deno caches the four packages after the first run).
+- [x] Check for files kept identical on purpose: not done, this checks the source material and belongs at commit time in the course (Informatik's pre-commit hook).
