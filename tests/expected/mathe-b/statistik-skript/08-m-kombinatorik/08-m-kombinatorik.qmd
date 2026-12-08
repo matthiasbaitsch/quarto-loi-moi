@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/kombinatorik.R")
+source("daten/kombinatorik.R")
 ```
 
 ::: {.callout-warning}
@@ -13,7 +13,7 @@ Dieses Kapitel wurde automatisch aus dem alten LaTeX-Skript übertragen und ist 
 
 Die Auswahl zufälliger Stichproben ist eine der Aufgaben in der abzählenden Kombinatorik. Hier geht es darum, die Anzahl möglicher Anordnungen oder Auswahlen zu bestimmen. Ein klassisches Gedankenexperiment ist hier das Urnenmodell, auf das sich viele verschiedene Zufallsexperimente zurückführen lassen. Wir gehen dabei davon aus, dass bei jedem Zug alle in der Urne befindlichen Kugeln die gleiche Wahrscheinlichkeit haben, gezogen zu werden.
 
-![](00-bilder/urnenmodell.svg){width=30%}
+![](bilder/urnenmodell.svg){width=30%}
 
 Für die Anzahl der möglichen Ziehungen aus der Urne spielt es eine wichtige Rolle, ob die gezogene Kugel wieder in die Urne zurückgelegt wird oder nicht. Weiterhin muss unterschieden werden, ob bei der Ziehung die Reihenfolge eine Rolle spielt oder nicht. Wir werden nun die verschiedenen Fälle an Beispielen kennenlernen.
 
@@ -39,7 +39,7 @@ $$
 $$
 Wie viele Elemente besitzt nun diese Ergebnismenge? Dazu folgende Überlegung: Wir stellen uns eine Urne mit 365 durchnummerierten Kugeln vor. Die Geburtstage werden nun gedanklich dadurch vergeben, dass wir für jeden im Raum eine Kugel aus einer Urne ziehen, den Tag notieren und die Kugel wieder in die Urne zurücklegen.
 
-![](00-bilder/geburtstage-1.svg){width=60%}
+![](bilder/geburtstage-1.svg){width=60%}
 
 Damit gibt es für jeden im Raum 365 mögliche Geburtstage, so dass
 $$
@@ -65,7 +65,7 @@ $$
 $$
 das dadurch charakterisiert ist, dass in keinem der Tupel doppelte Zahlen vorkommen. In unserem Urnenmodell können wir die Geburtstage nun gedanklich dadurch vergeben, dass wir für jede Person im Raum eine Kugel aus der Urne entnehmen, die Zahl notieren und die Kugel anschließend beiseitelegen.
 
-![](00-bilder/geburtstage-2.svg){width=60%}
+![](bilder/geburtstage-2.svg){width=60%}
 
 Für die erste Kugel gibt es 365 Wahlmöglichkeiten, für die zweite Kugel 364 und so weiter. Insgesamt sind das
 $$
@@ -142,7 +142,7 @@ d_geburtstage |>
 
 *Anmerkung:* Die Bestimmung der Wahrscheinlichkeit
 
-![](00-bilder/geburtstage-berechnung.png){width=60%}
+![](bilder/geburtstage-berechnung.png){width=60%}
 
 wurde mit dem Programm Mathematica durchgeführt. Taschenrechner können häufig nicht mit solch großen Zahlen rechnen.
 
@@ -177,7 +177,7 @@ den wir bei Berücksichtigung der Reihenfolge erhalten hätten.
 
 Die Frage lautet für das Beispiel oben daher: Auf wie viele Arten kann das Ergebnis $(1, 6, 22, 30, 42, 49)$ zustande kommen? Dies können wir uns überlegen, wenn wir uns vorstellen, dass wir die sechs Zahlen auf 6 freie Plätze verteilen sollen.
 
-![](00-bilder/permutationen.svg){width=80%}
+![](bilder/permutationen.svg){width=80%}
 
 Dann gibt es für die erste Zahl 6 freie Plätze, für die zweite 5 und so weiter. Insgesamt gibt es also $6! = 720$ mögliche Anordnungen.
 

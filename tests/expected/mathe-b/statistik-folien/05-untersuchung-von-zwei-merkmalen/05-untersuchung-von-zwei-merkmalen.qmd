@@ -8,7 +8,7 @@ execute:
 #| cache: false
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/zwei-merkmale.R")
+source("daten/zwei-merkmale.R")
 ```
 
 ## Inhalt
@@ -21,8 +21,8 @@ source("01-daten/zwei-merkmale.R")
 
 ## Prognose des Sachverständigenrats (Wirtschaftsweise)
 
-![](00-bilder/sachverstaendigenrat-1964.jpg){height="40%"}
-![](00-bilder/sachverstaendigenrat-heute.jpg){height="40%"}
+![](bilder/sachverstaendigenrat-1964.jpg){height="40%"}
+![](bilder/sachverstaendigenrat-heute.jpg){height="40%"}
 
 ```{r}
 d_wirtschaftswachstum |> filter(Jahr < 1987) |> transpose_df(col = "Jahr") |> rename(Jahr = name) |> tt() |> style_tt(align = "c")
@@ -36,7 +36,7 @@ Quellen: Bundesarchiv und <https://www.sachverstaendigenrat-wirtschaft.de>
 
 ## Mittlere Lebenserwartung
 
-![](00-bilder/lebenserwartung-weltkarte.png){width=65%}
+![](bilder/lebenserwartung-weltkarte.png){width=65%}
 
 Wir untersuchen den Zusammenhang mit
 
@@ -61,7 +61,7 @@ Quellen: Wikipedia und Weltbank
 
 ::: {.columns}
 ::: {.column width=20%}
-![](00-bilder/pisa.png){}
+![](bilder/pisa.png){}
 :::
 ::: {.column width=75%}
 - Untersuchung von Schulleistungen in 73 Ländern
@@ -196,7 +196,7 @@ p_histogramm_dichte_2d()
 
 ## Ausgaben Gesundheitswesen und Lebenserwartung
 
-![](00-bilder/weltbank-3d.svg){fig-align="center" height="65%"}
+![](bilder/weltbank-3d.svg){fig-align="center" height="65%"}
 
 []{.down10}
 
@@ -309,7 +309,7 @@ $$
 
 ## Korrelation und Kausalität
 
-![](00-bilder/chart.png){width="65%"}
+![](bilder/chart.png){width="65%"}
 
 
 - Mozzarella-Konsum und Promotionen (USA) mit $r = 0.96$ hochgradig korreliert
@@ -390,7 +390,7 @@ Die Gerade heißt auch Ausgleichsgerade oder linearer Trend (Excel)
 
 ## Ausgleichsgerade
 
-![](00-bilder/ausgleichsgerade.svg){fig-align="center" height="50%"}
+![](bilder/ausgleichsgerade.svg){fig-align="center" height="50%"}
 
 Für die Datenpaare gilt
 $$

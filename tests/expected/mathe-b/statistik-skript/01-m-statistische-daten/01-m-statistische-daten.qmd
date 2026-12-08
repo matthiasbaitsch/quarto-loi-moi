@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/statistische-daten.R")
+source("daten/statistische-daten.R")
 ```
 
 ## Datenquellen
@@ -28,7 +28,7 @@ Wie Daten aus dem Bau- und Umweltingenieurwesen konkret aussehen können, sehen 
 
 Im Rahmen des Moduls "Methoden der Verkehrsplanung" von Prof. Mühlenbruch führen Studierende regelmäßig eine Befragung unter Angehörigen der BO durch. Ziel ist es herauszufinden, von wo und mit welchen Verkehrsmitteln die Befragten zur Hochschule gelangen. Auf @fig-mobilitaetsbefragung links dargestellt ist der verwendete Fragebogen. Um die manuelle Übertragung der knapp 300 Fragebögen in eine Tabellenkalkulation zu vereinfachen, sind Antworten mit Ziffern codiert. Entsprechend enthält die in @fig-mobilitaetsbefragung rechts dargestellte tabellarische Zusammenfassung im Wesentlichen Zahlen und die Spaltenüberschriften sind etwas kryptisch.
 
-![Mobilitätsbefragung 'Wege zur BO' (Fragebogen und Auswertung)](00-bilder/mobilitaetsbefragung.svg){
+![Mobilitätsbefragung 'Wege zur BO' (Fragebogen und Auswertung)](bilder/mobilitaetsbefragung.svg){
 #fig-mobilitaetsbefragung
 fig-alt="Befragungsbogen zu Verkehrsmitteln und Ergebnisse in Tabelle"
 }
@@ -37,7 +37,7 @@ fig-alt="Befragungsbogen zu Verkehrsmitteln und Ergebnisse in Tabelle"
 
 Mit einem Seitenradar können die Geschwindigkeit und die Länge der auf einer Straße vorbeifahrenden Fahrzeuge gemessen werden. Eine solche Messung ist von Prof. Mühlenbruch über zwei Tage im Jahr 2017 an der Universitätsstraße durchgeführt worden. Die Daten werden nach der Messung aus dem Messgerät ausgelesen und auf dem Computer in Form einer Excel-Datei gespeichert, siehe @fig-seitenradar. 
 
-![Funktionsweise eines Seitenradars und aufgezeichnete Daten](00-bilder/seitenradar.svg){
+![Funktionsweise eines Seitenradars und aufgezeichnete Daten](bilder/seitenradar.svg){
 #fig-seitenradar
 fig-alt="Geschwindigkeitsmessung mit Seitenradar an einem ankommenden PKW"
 }
@@ -115,7 +115,7 @@ Statistische Datensätze liegen in der Regel in Form rechteckiger Tabellen vor, 
 
 In @fig-tidy-data ist zu erkennen, dass Lösung 2 aus dem Beispiel oben diesem Schema entspricht.
 
-![Organisation eines Datensatzes in einer Tabelle](00-bilder/tidy-data.svg){
+![Organisation eines Datensatzes in einer Tabelle](bilder/tidy-data.svg){
 #fig-tidy-data 
 fig-alt="Tabelle mit Kennzeichnung von Beobachtungen, Variablen und Werten"
 }

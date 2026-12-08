@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/dichtekurven-und-normalverteilung.R")
+source("daten/dichtekurven-und-normalverteilung.R")
 ```
 
 ::: {.content-hidden}
@@ -90,7 +90,7 @@ p_quantil_median()
 
 Eine besonders wichtige Klasse von Dichtekurven bilden die Normalverteilungen. Sie sind nach dem Mathematiker Carl Friedrich Gauß (1777 – 1855) benannt. Der Graph einer Normalverteilung wird häufig auch Gaußsche Glockenkurve genannt. Sie hat es sogar auf den 10-Mark-Schein geschafft.
 
-![](00-bilder/10_DM_Serie4_Vorderseite.jpg){width="30%"}
+![](bilder/10_DM_Serie4_Vorderseite.jpg){width="30%"}
 
 Definiert ist die Dichtekurve der Normalverteilung mithilfe der Exponentialfunktion.
 

@@ -164,9 +164,9 @@ Remarks:
 - Folders and files starting with `_` or `.` ignored, also the folders `…_files` and `…_cache` of Quarto and knitr; read only where a recipe names them (e.g. `_notebook/`, `/_templates/…`)
 - Copied next to each written Quarto file (a zipped notebook contains only the notebook); other folders are not copied (e.g. originals of images, design files):
   - the images the document references (`![](…)`), from wherever they lie in the subfolders; each document its own, so images of solutions stay out of the work files
-  - the folders named in `copy-folders` (default `data`, `daten`, `scripts`, `skripte`: what code reads; `notizen`: handwritten notes shown on slides; `01-daten`, `00-bilder`: Mathe B, until renamed), also into the work files; inside them, names starting with `_` or `.` left out
+  - the folders named in `copy-folders` (default `data`, `daten`, `scripts`, `skripte`: what code reads; `notizen`: handwritten notes shown on slides), also into the work files; inside them, names starting with `_` or `.` left out
   - the special folders `src/` (code of the solution) and `zip/<name>/` (extra download, becomes `<name>.zip`), both not into the work files
-- A symlink followed, its content copied under the link's name (e.g. `folien/01-daten → ../skript/01-daten`, slides using the data of the notes); error if two subfolders of the item have a file of the same name that differs
+- A symlink followed, its content copied under the link's name (e.g. `folien/daten → ../skript/daten`, slides using the data of the notes); error if two subfolders of the item have a file of the same name that differs
 - A file referenced in another way (e.g. Typst `image("…")`, `background-image`, a link to a PDF) needs its folder in `copy-folders`
 
 ## Learning material
@@ -593,7 +593,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 |---|---|---|---|
 | `base-name`, `folder-name` | patterns for the base of the file names and the item folder | `each-item` (course, collection), item | `${folder-name}`, `${nn}-${name}` |
 | `subfolder` | subfolder used in each building block (e.g. `slides`) | collection | convention(folder); error |
-| `copy-folders` | folders in the subfolders copied next to each Quarto file and into the work files (e.g. `bilder` for Typst's `image`); replaces the default | collection | `[data, daten, scripts, skripte, notizen, 01-daten, 00-bilder]` |
+| `copy-folders` | folders in the subfolders copied next to each Quarto file and into the work files (e.g. `bilder` for Typst's `image`); replaces the default | collection | `[data, daten, scripts, skripte, notizen]` |
 | `first-number` | number of the first item | collection | `1` |
 | `full-title` | pattern for the full title of the item, e.g. `${title}` to leave out the part title | `each-item` (course, collection), item | `${part-title}: ${title}`, or `${title}` alone |
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |

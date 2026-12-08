@@ -7,7 +7,7 @@ title: Statistische Daten
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
 # Daten und Hilfsfunktionen aus dem Skript
-source("01-daten/statistische-daten.R")
+source("daten/statistische-daten.R")
 ```
 
 # Datenquellen
@@ -31,7 +31,7 @@ Grundlage jeder statistischen Untersuchung sind Daten, zum Beispiel aus
 
 ## Mobilitätsbefragung – Wege zur BO (Prof. Mühlenbruch)
 
-![](00-bilder/mobilitaetsbefragung.svg){fig-align="center" height="70%"}
+![](bilder/mobilitaetsbefragung.svg){fig-align="center" height="70%"}
 
 - Befragung unter Angehörigen der BO im Modul "Methoden der Verkehrsplanung" 
 - Von wo und mit welchen Verkehrsmitteln kommen die Befragten zur Hochschule?
@@ -39,7 +39,7 @@ Grundlage jeder statistischen Untersuchung sind Daten, zum Beispiel aus
 
 ## Geschwindigkeitsmessung Universitätsstraße
 
-![](00-bilder/seitenradar.svg){fig-align="center" height="70%"}
+![](bilder/seitenradar.svg){fig-align="center" height="70%"}
 
 - Seitenradar misst Geschwindigkeit und Länge vorbeifahrender Fahrzeuge
 - Messung über zwei Tage im Jahr 2017 
@@ -102,7 +102,7 @@ d_tidydata_42 |>
 
 ## Zielführende Organisation
 
-![](00-bilder/tidy-data.svg){fig-align="center" height="40%"}
+![](bilder/tidy-data.svg){fig-align="center" height="40%"}
 
 1. Jede Variable erhält eine eigene Spalte.
 1. Jede Beobachtung entspricht einer Zeile.

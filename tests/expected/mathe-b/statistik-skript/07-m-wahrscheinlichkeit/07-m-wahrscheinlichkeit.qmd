@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/wahrscheinlichkeit.R")
+source("daten/wahrscheinlichkeit.R")
 ```
 
 ::: {.callout-warning}
@@ -28,19 +28,19 @@ Es geht also letztlich darum, die Chance für das Eintreten eines Ereignisses zu
 Die Theorie des Zufalls hat eine lange und recht bewegte Geschichte hinter sich. Einige der wichtigsten Protagonisten sind in @fig-protagonisten zu sehen.
 
 ::: {#fig-protagonisten layout="[[37,33,31,32],[63,30,30]]"}
-![Chevalier de Méré](00-bilder/antoine-gombaud.png){height=42mm}
+![Chevalier de Méré](bilder/antoine-gombaud.png){height=42mm}
 
-![Blaise Pascal](00-bilder/Pascal_Blaise.jpg){height=42mm}
+![Blaise Pascal](bilder/Pascal_Blaise.jpg){height=42mm}
 
-![Pierre de Fermat](00-bilder/Pierre_de_Fermat.jpg){height=42mm}
+![Pierre de Fermat](bilder/Pierre_de_Fermat.jpg){height=42mm}
 
-![Pierre-Simon Laplace](00-bilder/laplace.jpg){height=42mm}
+![Pierre-Simon Laplace](bilder/laplace.jpg){height=42mm}
 
-![Thomas Bayes](00-bilder/Thomas-Bayes.jpg){height=42mm}
+![Thomas Bayes](bilder/Thomas-Bayes.jpg){height=42mm}
 
-![Richard von Mises](00-bilder/Richard_von_Mises.jpg){height=42mm}
+![Richard von Mises](bilder/Richard_von_Mises.jpg){height=42mm}
 
-![Andrej Kolmogoroff](00-bilder/kolmogoroff.jpg){height=42mm}
+![Andrej Kolmogoroff](bilder/kolmogoroff.jpg){height=42mm}
 
 Wichtige Protagonisten der Wahrscheinlichkeitstheorie
 :::
@@ -92,9 +92,9 @@ Natürlich kann nicht immer davon ausgegangen werden, dass alle Elementarereigni
 $$
 \Omega = \{ O, U \} \quad \text{eben nicht} \quad P(\{O\}) = P(\{U\})
 $$
-gilt und wir daher mit der Laplace-Wahrscheinlichkeit nicht weiterkommen. Dabei steht $O$ ![](00-bilder/reisszwecke-oben.svg){height=1em} für eine Reißzwecke, deren Spitze nach oben zeigt, und $U$ ![](00-bilder/reisszwecke-unten.svg){height=1em} für eine Reißzwecke, deren Spitze auf dem Boden liegt.
+gilt und wir daher mit der Laplace-Wahrscheinlichkeit nicht weiterkommen. Dabei steht $O$ ![](bilder/reisszwecke-oben.svg){height=1em} für eine Reißzwecke, deren Spitze nach oben zeigt, und $U$ ![](bilder/reisszwecke-unten.svg){height=1em} für eine Reißzwecke, deren Spitze auf dem Boden liegt.
 
-![Drei Würfe von je 24 Reißzwecken](00-bilder/IMG_2563.jpg){#fig-reisszwecken width=70%}
+![Drei Würfe von je 24 Reißzwecken](bilder/IMG_2563.jpg){#fig-reisszwecken width=70%}
 
 ::: {#exm-reisszwecken-2}
 ## Reißzwecken
@@ -180,7 +180,7 @@ a. Ein Mengensystem $\mathcal{A} \subset \mathcal{P}(\Omega)$ von Teilmengen von
 
 a. Eine Funktion $P : \mathcal{A} \to \mathbb{R}$, die jedem Element von $\mathcal{A}$ eine reelle Zahl zuordnet und damit die Wahrscheinlichkeit für das Eintreten von Ereignissen bewertet.
 
-![$\sigma$-Algebra als System von Teilmengen](00-bilder/system-von-teilmengen.svg){#fig-sigma-algebra width=40%}
+![$\sigma$-Algebra als System von Teilmengen](bilder/system-von-teilmengen.svg){#fig-sigma-algebra width=40%}
 
 Ein Mengensystem $\mathcal{A} \subset \mathcal{P}(\Omega)$ von Teilmengen von $\Omega$ heißt [$\sigma$-Algebra]{.neuerbegriff}, wenn gilt:
 
@@ -224,7 +224,7 @@ Anmerkungen:
 - Ein Tripel $(\Omega, \mathcal{A}, P)$ mit den beschriebenen Eigenschaften wird [Wahrscheinlichkeitsraum]{.neuerbegriff} genannt.
 :::
 
-![](00-bilder/dart-pfeil-e.jpg){width=30%}
+![](bilder/dart-pfeil-e.jpg){width=30%}
 
 Warum definiert man die Funktion $P$ für Teilmengen von $\Omega$ (also Ereignisse) und nicht einfach für Elemente von $\Omega$, also Ergebnisse? Man müsste dann doch einfach von den Wahrscheinlichkeiten der einzelnen Ergebnisse auf die Wahrscheinlichkeit von Ereignissen schließen können. Für eine endliche oder eine abzählbar unendliche Ergebnismenge wäre das durchaus eine Möglichkeit, aber für überabzählbar unendliche Mengen funktioniert das nicht. Wir können uns das leicht am Beispiel der Dartscheibe klarmachen.
 
@@ -259,5 +259,5 @@ P(\{1\}) = P(\{2\}) = 1/8, \quad P(\{3\}) = 1/4 \quad \text{und} \quad P(\{4\}) 
 $$
 gegeben. Entsprechend der Rechenregel 5 ergeben sich dann die Wahrscheinlichkeiten für die zusammengesetzten Ereignisse aus den Summen der Wahrscheinlichkeiten der Elementarereignisse.
 
-![](00-bilder/gluecksrad.svg)
+![](bilder/gluecksrad.svg)
 :::

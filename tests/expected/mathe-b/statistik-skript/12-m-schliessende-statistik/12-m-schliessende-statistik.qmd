@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/schliessende-statistik.R")
+source("daten/schliessende-statistik.R")
 ```
 
 ::: {.callout-warning}

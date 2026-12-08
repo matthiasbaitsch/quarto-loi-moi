@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/rechnen-mit-wahrscheinlichkeiten.R")
+source("daten/rechnen-mit-wahrscheinlichkeiten.R")
 ```
 
 ::: {.callout-warning}
@@ -39,7 +39,7 @@ A \cap B & = \text{„Pfeil steckt in Triple 20"}.
 \end{aligned}
 $$
 
-![](00-bilder/darts-a-b.svg){width=40%}
+![](bilder/darts-a-b.svg){width=40%}
 
 Wir fragen uns nun nach der Wahrscheinlichkeit für das Ereignis $A$, wenn wir wissen, dass $B$ eingetreten ist (stellen Sie sich vor, Sie stehen im Nebenzimmer und jemand ruft Ihnen durch die offene Tür "20" zu).
 
@@ -230,7 +230,7 @@ erfüllt ist. Sind $P(A)$ und $P(B)$ beide größer als 0, dann sind die drei Gl
 
 Stochastische Abhängigkeit muss begrifflich klar unterschieden werden von realer physikalischer Beeinflussung.
 
-![](00-bilder/beeinflussung.svg){width=15%}
+![](bilder/beeinflussung.svg){width=15%}
 
 Als Beispiel dient uns eine Urne mit zwei roten und einer schwarzen Kugel. Wir ziehen nacheinander zwei Kugeln und interessieren uns für die Ereignisse
 $$
@@ -290,7 +290,7 @@ Es gibt Situationen, in denen nur Wahrscheinlichkeiten für das Eintreten eines 
 
 Wir betrachten hierzu ein Zufallsexperiment mit drei Urnen.
 
-![](00-bilder/totale-wahrscheinlichkeit-beispiel.svg){width=50%}
+![](bilder/totale-wahrscheinlichkeit-beispiel.svg){width=50%}
 
 Zunächst wird eine Urne nach dem oben dargestellten Schema ausgewürfelt. Danach wird aus dieser Urne eine Kugel gezogen. Welche Wahrscheinlichkeit besitzt das Ereignis
 $$
@@ -334,7 +334,7 @@ Wir müssen es also nur noch schaffen, die gesuchte Wahrscheinlichkeit $P(B)$ du
 
 Hierzu schreiben wir den Ergebnisraum $\Omega$ einmal auf und tragen die Ereignisse $B$ und $A_1, A_2$ sowie $A_3$ ein:
 
-![](00-bilder/totale-wahrscheinlichkeit-beispiel-2.svg){width=60%}
+![](bilder/totale-wahrscheinlichkeit-beispiel-2.svg){width=60%}
 
 Die Ergebnismenge $\Omega$ teilt sich also in die drei paarweise disjunkten Mengen $A_1, A_2$ und $A_3$ auf:
 $$
@@ -369,7 +369,7 @@ B = (B \cap A_1) \cup (B \cap A_2) \cup \dots \cup (B \cap A_k)
 $$
 darstellen (siehe @fig-totale-wahrscheinlichkeit rechts).
 
-![Disjunkte Zerlegung von $\Omega$ und Darstellung einer Menge $B$](00-bilder/totale-wahrscheinlichkeit-pic.svg){#fig-totale-wahrscheinlichkeit width=70%}
+![Disjunkte Zerlegung von $\Omega$ und Darstellung einer Menge $B$](bilder/totale-wahrscheinlichkeit-pic.svg){#fig-totale-wahrscheinlichkeit width=70%}
 
 Für die Wahrscheinlichkeit des Eintretens von $B$ erhalten wir mit den Rechenregeln für Wahrscheinlichkeiten die Summendarstellung
 $$

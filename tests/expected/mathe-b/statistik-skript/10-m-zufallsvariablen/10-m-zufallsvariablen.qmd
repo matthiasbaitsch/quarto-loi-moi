@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/zufallsvariablen.R")
+source("daten/zufallsvariablen.R")
 ```
 
 ::: {.callout-warning}
@@ -31,7 +31,7 @@ Es wird ein Pfeil auf eine Dartscheibe geworfen. Die Position der Pfeilspitze k�
 
 Bevor wir uns theoretisch überlegen, wie die Wahrscheinlichkeiten verteilt sind, betrachten wir die Auswertung von 2500 Würfen auf eine Dartscheibe (Bild unten). In Ermangelung einer Dartscheibe wurde das Experiment durch ein R-Programm realisiert und auf dem Computer durchgeführt.
 
-![](00-bilder/darts-experiment-e.svg){width=40%}
+![](bilder/darts-experiment-e.svg){width=40%}
 
 Für die erreichte Punktzahl sind die relativen Häufigkeiten links in einem Balkendiagramm dargestellt, für den Radius eignet sich eine Darstellung als Histogramm (rechts).
 
@@ -108,7 +108,7 @@ $$
 $$
 die Wahrscheinlichkeiten summieren sich zum sicheren Ereignis auf.
 
-![](00-bilder/zufallsvariable-darts.svg)
+![](bilder/zufallsvariable-darts.svg)
 
 Entsprechend den Regeln des Dartspiels wird nun einer Position des Pfeils $\omega = (x, y) \in \Omega$ ein Zahlenwert $X(\omega) \in \mathbb{R}$ zugeordnet. Wir können $X$ daher als eine Funktion auffassen, die einem Element der Ergebnismenge $\Omega$ eine Zahl zuordnet. Die Zuordnungsvorschrift dieser Funktion lautet dabei
 $$
@@ -267,7 +267,7 @@ $$
 
 Die Wahrscheinlichkeitsfunktion einer diskreten Zufallsvariablen ist nur für einzelne Werte von $x$ ungleich 0. Die übliche Darstellung für den Graphen einer nicht-stetigen Funktion ist unten links zu sehen. Andere gebräuchliche Darstellungsformen sind das Stabdiagramm (Mitte) und das Wahrscheinlichkeitshistogramm rechts.
 
-![](00-bilder/wahrscheinlichkeitsfunktion-diskret.svg)
+![](bilder/wahrscheinlichkeitsfunktion-diskret.svg)
 
 Für das Dartspiel können wir uns nun noch fragen, mit welcher Wahrscheinlichkeit die Punktzahl höchstens gleich einem vorgegebenen Wert ist. Dabei gilt beim Darts auf jeden Fall
 $$
@@ -408,7 +408,7 @@ X(\omega) = \sqrt{x^2 + y^2}.
 $$
 Die Variable heißt wieder $X$, damit die Bezeichnung nicht von den Definitionen abweicht (die üblicherweise mit $X$ aufgeschrieben werden).
 
-![](00-bilder/zufallsvariable-2-darts.svg)
+![](bilder/zufallsvariable-2-darts.svg)
 
 Wie können wir nun die Wahrscheinlichkeit für das Eintreten bestimmter Werte für den Radius charakterisieren? Würde es Sinn machen, wie bei der Punktzahl über das Eintreten einzelner Zahlenwerte für den Radius, zum Beispiel $P(X = 123.3864912)$, nachzudenken? Nach kurzem Überlegen lautet die Antwort natürlich "Nein", denn es gibt ja überabzählbar unendlich viele Werte zwischen 0 mm und 170 mm.
 
@@ -449,7 +449,7 @@ und damit eine Zahl, die nah an dem empirischen Wert aus dem Histogramm der rela
 
 Die Graphen beider Funktionen sind nachfolgend dargestellt. Dabei entspricht die theoretische Verteilungsfunktion der empirischen Verteilungsfunktion und die Wahrscheinlichkeitsdichte dem Histogramm der relativen Häufigkeiten.
 
-![](00-bilder/darts-radius-verteilung.svg){width=80%}
+![](bilder/darts-radius-verteilung.svg){width=80%}
 
 Wir haben nun am Beispiel des Dartspiels die Verteilungsfunktion und die Wahrscheinlichkeitsdichte einer stetigen Zufallsvariablen kennengelernt. Dabei hatten wir die Wahrscheinlichkeitsdichte aus der Verteilungsfunktion abgeleitet. In der Wahrscheinlichkeitsrechnung beginnt man üblicherweise mit der Wahrscheinlichkeitsdichte.
 
@@ -465,7 +465,7 @@ gilt. Die Funktion $f$ heißt [Wahrscheinlichkeitsdichte]{.neuerbegriff} oder ku
 
 Die Wahrscheinlichkeit dafür, dass $X$ einen Wert zwischen $a$ und $b$ annimmt, entspricht damit genau dem Flächeninhalt unter dem Graphen der Wahrscheinlichkeitsdichte $f$ zwischen $a$ und $b$. Da $F$ eine Stammfunktion von $f$ ist, kann der Wert auch als Differenz $F(b) - F(a)$ berechnet werden (Hauptsatz der Differential- und Integralrechnung). Daher spielt es auch keine Rolle, ob die Grenzen des Intervalls mitgerechnet werden oder nicht. Gleichzeitig geht die Wahrscheinlichkeit gegen 0, wenn die Länge des Intervalls gegen 0 geht.
 
-![](00-bilder/berechnung-p.svg){width=70%}
+![](bilder/berechnung-p.svg){width=70%}
 
 ::: {#def-wahrscheinlichkeiten-stetig}
 ## Wahrscheinlichkeiten stetiger Zufallsvariablen
@@ -555,7 +555,7 @@ x_s
 $$
 Der Erwartungswert entspricht also gerade dem Schwerpunkt der Fläche unter der Dichtefunktion. Besitzt die Fläche darüber hinaus eine Symmetrieachse, die parallel zur $y$-Achse ist, dann liegt der Schwerpunkt auf dieser Symmetrieachse. Mathematisch ausgedrückt: Gibt es eine Zahl $c$ mit $f(c - x) = f(c + x)$ für alle $x \in \mathbb{R}$, dann ist $c$ der Erwartungswert.
 
-![](00-bilder/dichtefunktion-symmetrie.svg){width=80%}
+![](bilder/dichtefunktion-symmetrie.svg){width=80%}
 
 Für das Beispiel des Dartspiels ist die Wahrscheinlichkeitsdichte eine Dreiecksfunktion, den Schwerpunkt können wir daher einfach berechnen. Wir erhalten den Erwartungswert
 $$
@@ -650,9 +650,9 @@ p1 + p2
 ```
 
 ::: {#fig-darts-radius layout-ncol=2}
-![](00-bilder/darts-radius-dichte-v.svg)
+![](bilder/darts-radius-dichte-v.svg)
 
-![](00-bilder/darts-radius-verteilungsfunktion-v.svg)
+![](bilder/darts-radius-verteilungsfunktion-v.svg)
 
 Radius beim Dartspiel: empirisch (oben, Histogramm und Verteilungsfunktion) und theoretisch (unten, Dichte und Verteilungsfunktion)
 :::
@@ -729,7 +729,7 @@ p & \text{für } x = 1 \\
 $$
 wird [Bernoulli-Verteilung]{.neuerbegriff} genannt.
 
-![](00-bilder/bernoulli-wahrscheinlichkeitsfunktion.svg){width=40%}
+![](bilder/bernoulli-wahrscheinlichkeitsfunktion.svg){width=40%}
 :::
 
 Erwartungswert und Varianz lassen sich leicht bestimmen (Übungsaufgabe).
@@ -1423,7 +1423,7 @@ Träger aus Walzprofilen werden nie exakt gerade gefertigt, es ist immer mit Imp
 
 Wenn wir die Abweichung als Zufallsvariable auffassen, dann muss dementsprechend die Wahrscheinlichkeitsdichte für $x < -d$ und $x > d$ null sein und für $x = 0$ ihr Maximum annehmen. Denkbar ist also eine nach unten geöffnete Parabel für die Dichtefunktion.
 
-![](00-bilder/verteilung-gebaut.svg){width=80%}
+![](bilder/verteilung-gebaut.svg){width=80%}
 
 Die Gleichung der quadratischen Dichtefunktion können wir mithilfe der Linearfaktoren zu den beiden Nullstellen angeben. Mit $(x - d)(x + d) = x^2 - d^2$ erhalten wir die Funktion $f : \mathbb{R} \to \mathbb{R}$ mit
 $$

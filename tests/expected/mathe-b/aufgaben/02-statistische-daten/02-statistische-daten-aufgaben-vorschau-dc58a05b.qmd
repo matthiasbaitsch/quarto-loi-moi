@@ -8,7 +8,7 @@ subtitle: Statistische Daten
 ::: {#exr-organisation-von-daten}
 ## Organisation von Daten
 
-In der Excel-Datei [beispiel-rohdaten.xlsx](01-daten/beispiel-rohdaten.xlsx) finden Sie die fiktive Daten zu Ländern und Fallzahlen (Beispiel im Skript). Ermitteln Sie für alle vier angegebenen Lösungen zur Organisation der Daten
+In der Excel-Datei [beispiel-rohdaten.xlsx](daten/beispiel-rohdaten.xlsx) finden Sie die fiktive Daten zu Ländern und Fallzahlen (Beispiel im Skript). Ermitteln Sie für alle vier angegebenen Lösungen zur Organisation der Daten
 
 - die gesamte Anzahl der Fälle sowie
 - deren Anteil an der Gesamtbevölkerung.
@@ -20,7 +20,7 @@ Zur Kontrolle: Richtig sind 547660 Fälle sowie ein Anteil von 0.019% an der Ges
 ::: {.lm-solution}
 Excel-Tabelle
 
-[beispiel-rohdaten-loesung.xlsx](01-daten/beispiel-rohdaten-loesung.xlsx)
+[beispiel-rohdaten-loesung.xlsx](daten/beispiel-rohdaten-loesung.xlsx)
 
 Bewertung der Lösungen
 

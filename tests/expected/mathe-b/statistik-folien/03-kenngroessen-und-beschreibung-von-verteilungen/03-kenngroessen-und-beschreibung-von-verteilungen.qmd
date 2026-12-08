@@ -8,7 +8,7 @@ execute:
 #| cache: false
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/kenngroessen.R")
+source("daten/kenngroessen.R")
 ```
 
 ## Inhalt
@@ -124,8 +124,8 @@ p1 / p2 + plot_layout(axes = "collect")
 
 ::: {.columns}
 ::: {.column width=30%}
-![](00-bilder/nimbus7-satellit.jpg){width="6cm"}
-![](00-bilder/nimbus7-ozon.jpg){width="6cm"}
+![](bilder/nimbus7-satellit.jpg){width="6cm"}
+![](bilder/nimbus7-ozon.jpg){width="6cm"}
 :::
 ::: {.column width=62%}
 Vom Wettersatelliten Nimbus 7 wurden seit November 1978 extrem geringe Ozonwerte über der Antarktis gemeldet. Bei der automatischen Auswertung wurden diese Werte als Messfehler ausgesondert. Erst 1984 belegten Forschungsstationen das Ozonloch durch Beobachtungen. Eine Neuauswertung der Satellitendaten zeigte dann das gesamte Ausmaß [@ludwig2006]
@@ -353,7 +353,7 @@ Das harmonische Mittel wird für Verhältnisgrößen verwendet, wenn die Zähler
 
 ::: {.columns}
 ::: {.column width=65%}
-![](00-bilder/sommer-2010.svg){fig-align="center"}
+![](bilder/sommer-2010.svg){fig-align="center"}
 :::
 ::: {.column width=35%}
 Elbe in Dresden im Juli (links) und August (rechts)
@@ -764,7 +764,7 @@ d_ns_bo_nt |>
 #context {
   let pos = here().position()
   place(left, dx: -pos.x, dy: -pos.y, image(
-    "00-bilder/regen-vietnam.jpg", width: page.width, height: page.height, fit: "cover"
+    "bilder/regen-vietnam.jpg", width: page.width, height: page.height, fit: "cover"
   ))
 }
 ```

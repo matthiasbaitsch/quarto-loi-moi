@@ -3,7 +3,7 @@
 ```{r}
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/zwei-merkmale.R")
+source("daten/zwei-merkmale.R")
 ```
 
 Eine wichtige Anwendung statistischer Methoden besteht darin zu untersuchen, wie zwei Merkmale zusammenhängen. Zum Beispiel kann man sich fragen:
@@ -133,7 +133,7 @@ In einer zweidimensionalen Darstellung des Histogramms oder der Dichtefunktion w
 p_histogramm_dichte_2d()
 ```
 
-![Histogramm (links) und geschätzte Dichte (rechts), räumliche Darstellung](00-bilder/weltbank-3d.svg){#fig-zwei-merkmale-3d}
+![Histogramm (links) und geschätzte Dichte (rechts), räumliche Darstellung](bilder/weltbank-3d.svg){#fig-zwei-merkmale-3d}
 
 ## Zusammenhangsmaß: Empirischer Korrelationskoeffizient von Bravais und Pearson
 
@@ -240,7 +240,7 @@ Ein weiteres Problem besteht darin, dass es häufig verlockend ist, einen hohen 
 
 Die Webseite <http://tylervigen.com> (mittlerweile auch als Buch erhältlich) verdeutlicht das an einer Reihe kurioser Beispiele. Dort sind eine Vielzahl von Daten aufgelistet, die einen sehr hohen Korrelationsgrad aufweisen, aber sachlich offensichtlich nichts miteinander zu tun haben. Zum Beispiel weisen in den USA der Konsum von Mozzarella und die Anzahl von Promotionen im Bauingenieurwesen in den Jahren 2000 bis 2009 einen Korrelationskoeffizienten von $r = 0.96$ auf.
 
-![](00-bilder/chart.png)
+![](bilder/chart.png)
 
 Wir merken uns:
 
@@ -292,7 +292,7 @@ $$
 $$ 
 wobei $\varepsilon_i$ den Fehler erfasst, der sich aus der Geradenanpassung ergibt. Der Zusammenhang ist in @fig-ausgleichsgerade dargestellt.
 
-![Ausgleichsgerade](00-bilder/ausgleichsgerade.svg){#fig-ausgleichsgerade width=60%}
+![Ausgleichsgerade](bilder/ausgleichsgerade.svg){#fig-ausgleichsgerade width=60%}
 
 ### Berechnung der Ausgleichsgeraden
 

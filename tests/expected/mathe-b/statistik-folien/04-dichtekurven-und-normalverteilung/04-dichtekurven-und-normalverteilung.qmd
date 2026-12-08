@@ -8,7 +8,7 @@ execute:
 #| cache: false
 #| include: false
 source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
-source("01-daten/dichtekurven-und-normalverteilung.R")
+source("daten/dichtekurven-und-normalverteilung.R")
 ```
 
 ## Inhalt
@@ -136,7 +136,7 @@ Direkt von Häufigkeitsverteilungen auf Dichtekurven übertragen:
 #context {
   let pos = here().position()
   place(left, dx: -pos.x, dy: -pos.y, image(
-    "00-bilder/10_DM_Serie4_Vorderseite.jpg", width: page.width, height: page.height, fit: "cover"
+    "bilder/10_DM_Serie4_Vorderseite.jpg", width: page.width, height: page.height, fit: "cover"
   ))
 }
 ```
@@ -147,7 +147,7 @@ Direkt von Häufigkeitsverteilungen auf Dichtekurven übertragen:
 #context {
   let pos = here().position()
   place(left, dx: -pos.x, dy: -pos.y, image(
-    "00-bilder/10_DM_Serie4_Vorderseite-detail.jpg", width: page.width, height: page.height, fit: "cover"
+    "bilder/10_DM_Serie4_Vorderseite-detail.jpg", width: page.width, height: page.height, fit: "cover"
   ))
 }
 ```

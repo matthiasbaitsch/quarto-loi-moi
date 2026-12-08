@@ -11,7 +11,7 @@ subtitle: Statistische Daten
 ::: {.lm-solution}
 Excel-Tabelle
 
-[beispiel-rohdaten-loesung.xlsx](01-daten/beispiel-rohdaten-loesung.xlsx)
+[beispiel-rohdaten-loesung.xlsx](daten/beispiel-rohdaten-loesung.xlsx)
 
 Bewertung der Lösungen
 

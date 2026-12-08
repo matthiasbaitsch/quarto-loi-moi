@@ -146,19 +146,19 @@ $A = \{\omega\}$
 Mengen spielen in der Wahrscheinlichkeitstheorie (wie eigentlich überall in der Mathematik) eine ganz grundlegende Rolle. Wir rufen uns daher nochmals die wichtigsten Zusammenhänge in Erinnerung, siehe dazu auch @fig-mengen.
 
 ::: {#fig-mengen layout-ncol=4}
-![Menge](00-bilder/mengen-1.svg){#fig-mengen-menge}
+![Menge](bilder/mengen-1.svg){#fig-mengen-menge}
 
-![Teilmenge](00-bilder/mengen-2.svg){#fig-mengen-teilmenge}
+![Teilmenge](bilder/mengen-2.svg){#fig-mengen-teilmenge}
 
-![Schnittmenge](00-bilder/mengen-3.svg){#fig-mengen-schnittmenge}
+![Schnittmenge](bilder/mengen-3.svg){#fig-mengen-schnittmenge}
 
-![Vereinigungsmenge](00-bilder/mengen-4.svg){#fig-mengen-vereinigungsmenge}
+![Vereinigungsmenge](bilder/mengen-4.svg){#fig-mengen-vereinigungsmenge}
 
-![Differenzmenge](00-bilder/mengen-5.svg){#fig-mengen-differenzmenge}
+![Differenzmenge](bilder/mengen-5.svg){#fig-mengen-differenzmenge}
 
-![Komplementärmenge](00-bilder/mengen-6.svg){#fig-mengen-komplementaermenge}
+![Komplementärmenge](bilder/mengen-6.svg){#fig-mengen-komplementaermenge}
 
-![Disjunkte Mengen](00-bilder/mengen-7.svg){#fig-mengen-disjunkt}
+![Disjunkte Mengen](bilder/mengen-7.svg){#fig-mengen-disjunkt}
 
 Mengen und Mengenoperationen
 :::
@@ -269,7 +269,7 @@ Dass dies nicht klappt, wird klar, wenn wir eine Zahl dadurch bilden, dass wir f
 
 Zu jeder Menge $A$ lässt sich eine neue Menge bilden, die alle Teilmengen von $A$ enthält. Für eine Menge mit drei Elementen sieht das zum Beispiel so aus:
 
-![Menge $A$ (links), alle Teilmengen von $A$ (Mitte) und Menge der Teilmengen von $A$ (rechts)](00-bilder/potenzmenge.svg)
+![Menge $A$ (links), alle Teilmengen von $A$ (Mitte) und Menge der Teilmengen von $A$ (rechts)](bilder/potenzmenge.svg)
 
 Diese Menge der Teilmengen von $A$ heißt [Potenzmenge]{.neuerbegriff} $\mathcal{P}(A)$ und wird mit einem Schreibschrift-P bezeichnet. Wir definieren die Potenzmenge als die Menge aller Objekte $M$ mit der Eigenschaft "$M$ ist Teilmenge von $A$":
 $$
