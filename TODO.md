@@ -4,7 +4,8 @@
 
 - [ ] Absolute links in PDF slides: a relative link (e.g. `${work-files}` on the links page) does not work in a downloaded PDF. numPDE's `folien` set `links` by hand with `${site}` and the output path written out (`${site}/lernpfad/folien/c/${folder-name}/${work-files}`); loi-moi knows `site` and the output folder, so it could make the links absolute itself, e.g. with `link-format: pdf`. Quarto does not find files linked only from a PDF: numPDE copies the zips with `project: resources`.
 - [ ] Let loimoi take care of decktape
-- [ ] Image paths with spaces (`![](bilder/Screenshot 1.png)`, valid in Pandoc): `copyImages` in `quarto-file-action.ts` takes the path up to the first space and fails with "Image not found". Mathe B's screenshots were renamed instead.
+- [ ] Mathe B's `bcd-bausteine-statistik`: rename `01-daten` → `daten` and `00-bilder` → `bilder` (references in about 12 building blocks, symlinks in `folien/`), then remove both from the default `copy-folders` in `configuration.yml`, SPEC and DESIGN.
+- [ ] Extra downloads `zip/<name>/` named explicitly in the recipes, not a special folder built into `copyFolders` (`quarto-file-action.ts`), so the recipe shows what happens to them (numMat's extra downloads, numPDE's `ordner-einrichten`).
 
 ## Later
 
@@ -93,3 +94,5 @@
 - [x] Version check for copied recipes: not done, the recipes are built in; an own recipe in `_loimoi/recipes/` replaces one by name, and none exists.
 - [x] Vendor the imports into the extension: not done, a network is assumed (Deno caches the four packages after the first run).
 - [x] Check for files kept identical on purpose: not done, this checks the source material and belongs at commit time in the course (Informatik's pre-commit hook).
+- [x] Image paths with spaces (`![](bilder/Screenshot 1.png)`, valid in Pandoc): `copyImages` in `quarto-file-action.ts` took the path up to the first space and failed with "Image not found"; now the whole parentheses, without a title and `<…>` (`imagePath`); python-flat's image is `images/golden ratios.svg`. Not covered: parentheses in the file name (`Bild (2).png`).
+- [x] Folders copied by whitelist: only the images a document references (from wherever they lie, each document its own, so images of solutions stay out of the work files), the folders in `copy-folders` (new setting in `_collection.yml`, replaces the default `[data, daten, scripts, skripte, notizen, 01-daten, 00-bilder]` in `configuration.yml`), and `src/`, `zip/`; before, every folder not starting with `_`. Originals and design files no longer need `_orig/` or `_source/`. Files referenced in other ways (`source("skripte/…")`, Typst's `#vollbild`, `ggsave` into `bilder/`) need their folder in `copy-folders`: mathe-b/veranstaltung `[daten, bilder, skripte]`, nummat/folien `[bilder, notizen]`. The snapshots lose only unreferenced files (unshown images, numMat's `bilder/orig/`).
