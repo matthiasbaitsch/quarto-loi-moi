@@ -5,6 +5,7 @@ knitr:
   opts_chunk:
     comment: ''
 title: Problem set 7
+subtitle: Power series
 ---
 
 ```{r}
@@ -24,3 +25,7 @@ taylor_exp <- function(x, n) {
 ```
 
 ### Errors
+
+```{r}
+
+```

@@ -61,6 +61,12 @@ The function is in `src/bisection.jl` (see the appendix).
 
 Find the zero of $\cos x - x$ in $[0, 1]$ with $n = 40$. How many steps are needed for ten correct digits?
 
+::: {.lm-scaffold}
+```{julia}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{julia}
 midpoints = bisection(x -> cos(x) - x, 0.0, 1.0, 40)

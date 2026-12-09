@@ -65,6 +65,12 @@ The function is in `src/fibonacci.jl` (see the appendix).
 
 Compute the ratios for $n = 20$ together with their errors. By which factor does the error fall in each step?
 
+::: {.lm-scaffold}
+```{julia}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{julia}
 φ = (1 + sqrt(5)) / 2

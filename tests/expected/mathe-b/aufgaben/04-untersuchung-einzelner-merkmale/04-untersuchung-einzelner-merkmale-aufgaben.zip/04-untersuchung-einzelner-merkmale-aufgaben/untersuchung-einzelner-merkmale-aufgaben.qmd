@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 4
+subtitle: Untersuchung einzelner Merkmale
 ---
 
 ```{r}

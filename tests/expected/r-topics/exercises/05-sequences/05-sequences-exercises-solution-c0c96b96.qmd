@@ -29,6 +29,12 @@ fibonacci <- read.csv("data/fibonacci.csv")
 ::: {#exr-fibonacci}
 ## How fast do the ratios converge?
 
+### The data file
+
+::: {.lm-solution}
+A text file with comma-separated values: a header line with the column names `n` and `F`, then one line per Fibonacci number.
+:::
+
 ### Implementation
 
 ::: {.lm-solution}

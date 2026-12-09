@@ -1,0 +1,302 @@
+---
+filters:
+  - loimoi
+title: Aufgabenblatt 11
+subtitle: 'Statistik mit KI: Der Posit Assistant'
+---
+
+## Teil 1: Einrichten
+
+Für die Aufgaben in Teil 2 brauchen Sie Posit Assistant mit einem Zugang über KI:connect.nrw. Diesen richten Sie hier ein.
+
+::: {#exr-zugang}
+## Zugang einrichten
+
+### API-Schlüssel erzeugen
+
+1. Öffnen Sie [chat.kiconnect.nrw](https://chat.kiconnect.nrw) und melden Sie sich mit dem Konto der Hochschule an.
+
+1. Klicken Sie unten links auf Ihren Namen, dann auf „API-Schlüsselverwaltung“.
+
+1. Erzeugen Sie einen neuen Schlüssel und kopieren Sie ihn sofort, er wird nur einmal angezeigt.
+
+![](_bilder/kiconnect-api-schluessel.png){width=70% fig-align="center"}
+
+### Posit Assistant verbinden
+
+1. Öffnen Sie Posit Assistant mit dem Symbol in der Aktivitätsleiste links.
+
+1. Klicken Sie in Posit Assistant auf das Zahnrad und wählen Sie „Configure AI providers“.
+
+1. Fügen Sie einen eigenen Anbieter hinzu: Name `KI:connect`, Typ *OpenAI compatible*.
+
+1. Tragen Sie die Base URL `https://chat.kiconnect.nrw/api/v1` und Ihren API-Schlüssel ein.
+
+1. Wählen Sie Deepseek als Modell aus.
+
+![](_bilder/posit-assistant-anbieter.png){width=70% fig-align="center"}
+
+### Testen
+
+Fragen Sie Posit Assistant, welche Version von R in Ihrer Session läuft. Woher hat er die Antwort? Prüfen Sie sie selbst.
+
+Hilfe: [KI:connect.nrw](https://kiconnect.pages.rwth-aachen.de/pages/funktionen-und-hilfe.html) und [Posit Assistant](https://assistant.posit.co/docs/getting-started/providers/)
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+```{r}
+R.version.string
+```
+
+Posit Assistant sollte dazu Code in Ihrer R-Session ausführen. Antwortet er, ohne nachzusehen, dann rät er.
+:::
+:::
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+{{< pagebreak >}}
+
+## Teil 2: Ausprobieren
+
+Laden Sie das Positron-Projekt [11-statistik-mit-ki-der-posit-assistant-aufgaben.zip](11-statistik-mit-ki-der-posit-assistant-aufgaben.zip) herunter und entpacken Sie die Datei. Bearbeiten Sie die Aufgaben in `statistik-mit-ki-der-posit-assistant-aufgaben.qmd`. Notieren Sie zu jeder Aufgabe kurz Ihren Auftrag an Posit Assistant und was Sie am Ergebnis geprüft haben.
+
+::: {#exr-pinguine}
+## Pinguine untersuchen
+
+Geben Sie Posit Assistant nacheinander die folgenden Aufträge. Lesen Sie jeweils, welchen Code er ausführen will, bevor Sie ihn freigeben.
+
+1. *Welche Variablen enthält der Dataframe `penguins`? Gibt es fehlende Werte?* Passen die Zahlen in der Antwort zur Ausgabe in der Konsole?
+
+1. *Erstelle mit ggplot2 Boxplots der Körpermasse je Art. Beschrifte die Achsen auf Deutsch.*
+
+1. *Berechne Mittelwert und Standardabweichung der Körpermasse je Art und Geschlecht.* Wie wurden fehlende Werte behandelt? Zählen Sie nach, wie viele Pinguine in jeder Gruppe sind. Passen Mittelwerte und Boxplots zusammen?
+
+1. *Schreib aus unserer Auswertung ein Quarto-Dokument `bericht.qmd`.* Lesen, kürzen und prüfen Sie es, dann rendern Sie es. Text und Code gehören danach Ihnen, also auch die Verantwortung dafür.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+Posit Assistant führt dazu zum Beispiel diesen Code aus:
+
+```{r}
+glimpse(penguins)
+```
+
+```{r}
+penguins |>
+  summarise(across(everything(), \(x) sum(is.na(x))))
+```
+
+Es sind `{r} nrow(penguins)` Pinguine mit `{r} ncol(penguins)` Variablen, bei `sex` fehlen `{r} sum(is.na(penguins$sex))` Werte, bei den Maßen je `{r} sum(is.na(penguins$body_mass))`.
+
+```{r}
+ggplot(data = penguins) +
+  geom_boxplot(mapping = aes(x = species, y = body_mass)) +
+  labs(x = "Art", y = "Körpermasse [g]")
+```
+
+```{r}
+penguins |>
+  group_by(species, sex) |>
+  summarise(mittelwert = mean(body_mass, na.rm = TRUE), sd = sd(body_mass, na.rm = TRUE))
+```
+
+```{r}
+penguins |> count(species, sex)
+```
+
+- Zeilen mit `NA` bei `sex`: Pinguine ohne Angabe zum Geschlecht
+
+- `na.rm = TRUE` lässt fehlende Werte stillschweigend weg, wie viele es sind, zeigt erst das Nachzählen
+:::
+:::
+
+::: {#exr-code-erklaeren}
+## Code erklären lassen
+
+::: {.lm-sheet}
+In Ihrem Dokument steht der folgende Code.
+
+```{.r}
+d <- tibble(
+  station = c("Bochum", "Essen"),
+  ns_2023_01 = c(80.2, 75.1),
+  ns_2023_02 = c(60.4, 58.9)
+)
+d |>
+  pivot_longer(
+    cols = starts_with("ns"),
+    names_to = c(NA, "jahr", "monat"),
+    names_sep = "_",
+    values_to = "niederschlag"
+  )
+```
+:::
+
+```{r}
+d <- tibble(
+  station = c("Bochum", "Essen"),
+  ns_2023_01 = c(80.2, 75.1),
+  ns_2023_02 = c(60.4, 58.9)
+)
+d |>
+  pivot_longer(
+    cols = starts_with("ns"),
+    names_to = c(NA, "jahr", "monat"),
+    names_sep = "_",
+    values_to = "niederschlag"
+  )
+```
+
+1. Lassen Sie sich den Code von Posit Assistant Zeile für Zeile erklären.
+
+1. Führen Sie den Code aus und prüfen Sie die Erklärung an der Ausgabe. Was bewirkt `NA` in `names_to`?
+
+1. Ändern Sie den Code selbst so, dass `jahr` und `monat` Zahlen sind. Fragen Sie Posit Assistant erst, wenn Sie nicht weiterkommen.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+- `pivot_longer` macht aus den Spalten, die mit `ns` anfangen, Zeilen
+
+- Die Namen der Spalten werden an `_` geteilt, der erste Teil (`ns`) wird wegen `NA` verworfen, die anderen kommen in `jahr` und `monat`
+
+- Die Werte kommen in die Spalte `niederschlag`
+
+```{r}
+d |>
+  pivot_longer(
+    cols = starts_with("ns"),
+    names_to = c(NA, "jahr", "monat"),
+    names_sep = "_",
+    values_to = "niederschlag"
+  ) |>
+  mutate(jahr = as.integer(jahr), monat = as.integer(monat))
+```
+:::
+:::
+
+::: {#exr-fehler-finden}
+## Fehler finden lassen
+
+Der folgende Code soll die mittlere Körpermasse der Pinguine je Insel berechnen.
+
+::: {.lm-sheet}
+```{.r}
+penguins |>
+  group_by(island) |>
+  summarise(masse = mean(body_mass))
+```
+:::
+
+```{r}
+penguins |>
+  group_by(island) |>
+  summarise(masse = mean(body_mass))
+```
+
+1. Warum fehlen bei zwei Inseln die Mittelwerte? Lassen Sie sich das von Posit Assistant erklären und den Code korrigieren.
+
+1. Wie viele Pinguine fehlen in den korrigierten Mittelwerten? Prüfen Sie das selbst mit R.
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+Bei zwei Pinguinen fehlt die Körpermasse, `mean` gibt dann `NA` zurück. Mit `na.rm = TRUE` werden fehlende Werte weggelassen.
+
+```{r}
+penguins |>
+  group_by(island) |>
+  summarise(masse = mean(body_mass, na.rm = TRUE))
+```
+
+```{r}
+penguins |>
+  filter(is.na(body_mass)) |>
+  count(island)
+```
+:::
+:::
+
+::: {#exr-antworten-pruefen}
+## Antworten prüfen
+
+1. Fragen Sie im Chat im Browser von KI:connect.nrw: *Wie schwer sind Adeliepinguine im Datensatz `penguins` von R im Mittel?*
+
+1. Stellen Sie Posit Assistant dieselbe Frage.
+
+1. Berechnen Sie den Wert selbst und vergleichen Sie die Antworten. Woher hat jeweils das Sprachmodell seine Antwort?
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+```{r}
+penguins |>
+  filter(species == "Adelie") |>
+  summarise(masse = mean(body_mass, na.rm = TRUE))
+```
+
+Der Chat im Browser kennt Ihre Daten nicht und antwortet aus dem, was er im Training gelesen hat. Die Antwort kann nahe am richtigen Wert liegen, lässt sich aber nicht nachvollziehen. Posit Assistant kann den Wert in Ihrer R-Session berechnen.
+:::
+:::
+
+::: {#exr-auswertung-mit-plan}
+## Kleine Auswertung mit Plan
+
+1. Lassen Sie Posit Assistant eine kleine Auswertung der Flossenlänge (`flipper_len`) planen: Histogramme je Art sowie Mittelwert und Median je Art. Bitten Sie ihn, erst einen Plan zu zeigen und noch nichts auszuführen.
+
+1. Lesen Sie den Plan, ändern Sie ihn wenn nötig und lassen Sie ihn umsetzen.
+
+1. Prüfen Sie das Ergebnis: Verwendet der Code nur Funktionen, die Sie aus der Veranstaltung kennen? Passen Kenngrößen und Histogramme zusammen? Wie wurden fehlende Werte behandelt?
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
+::: {.lm-solution}
+Eine mögliche Lösung:
+
+```{r}
+ggplot(data = penguins) +
+  geom_histogram(mapping = aes(x = flipper_len), binwidth = 5) +
+  facet_wrap(vars(species), ncol = 1) +
+  labs(x = "Flossenlänge [mm]", y = "Anzahl")
+```
+
+```{r}
+penguins |>
+  group_by(species) |>
+  summarise(
+    mittelwert = mean(flipper_len, na.rm = TRUE),
+    median = median(flipper_len, na.rm = TRUE)
+  )
+```
+:::
+:::

@@ -1,5 +1,6 @@
 ---
 title: Problem set 6
+subtitle: Series
 ---
 
 ## The alternating harmonic series
@@ -13,3 +14,7 @@ partial_sums <- function(n) {
 ```
 
 ### Errors
+
+```{r}
+
+```

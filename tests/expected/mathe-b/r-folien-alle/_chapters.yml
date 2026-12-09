@@ -13,10 +13,11 @@ book:
     - c/08-grundlagen-r/08-grundlagen-r.qmd
     - c/09-daten-einlesen/09-daten-einlesen.qmd
     - c/10-daten-aufbereiten/10-daten-aufbereiten.qmd
-    - c/11-sprachmodelle/11-sprachmodelle.qmd
-    - c/12-raeumliche-daten/12-raeumliche-daten.qmd
-    - c/13-mehrere-datensaetze/13-mehrere-datensaetze.qmd
-    - c/14-tipps-und-tricks/14-tipps-und-tricks.qmd
-    - c/15-rdwd-verwenden/15-rdwd-verwenden.qmd
-    - c/16-viele-modelle/16-viele-modelle.qmd
-    - c/17-zeitreihen/17-zeitreihen.qmd
+    - c/11-posit-assistant/11-posit-assistant.qmd
+    - c/12-sprachmodelle/12-sprachmodelle.qmd
+    - c/13-raeumliche-daten/13-raeumliche-daten.qmd
+    - c/14-mehrere-datensaetze/14-mehrere-datensaetze.qmd
+    - c/15-tipps-und-tricks/15-tipps-und-tricks.qmd
+    - c/16-rdwd-verwenden/16-rdwd-verwenden.qmd
+    - c/17-viele-modelle/17-viele-modelle.qmd
+    - c/18-zeitreihen/18-zeitreihen.qmd

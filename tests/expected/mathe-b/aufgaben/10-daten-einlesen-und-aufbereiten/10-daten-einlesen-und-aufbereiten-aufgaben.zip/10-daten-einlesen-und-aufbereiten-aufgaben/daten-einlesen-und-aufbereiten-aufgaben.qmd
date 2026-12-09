@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 10
+subtitle: Daten einlesen und aufbereiten
 ---
 
 ```{r}
@@ -10,8 +11,6 @@ library(tidyverse)
 ```
 
 ## Abfluss der Donau bei Hofkirchen
-
-### Aufbau der Datei
 
 ### Einlesen und Aufbereiten der Daten
 

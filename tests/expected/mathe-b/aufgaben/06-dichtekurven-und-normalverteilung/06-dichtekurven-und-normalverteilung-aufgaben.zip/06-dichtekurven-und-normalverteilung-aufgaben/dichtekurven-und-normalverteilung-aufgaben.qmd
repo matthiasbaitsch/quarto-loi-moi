@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 6
+subtitle: Dichtekurven und Normalverteilung
 ---
 
 ```{r}

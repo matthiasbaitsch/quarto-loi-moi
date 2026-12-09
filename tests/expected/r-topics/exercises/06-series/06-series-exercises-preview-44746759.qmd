@@ -69,6 +69,12 @@ partial_sums <- function(n) {
 
 Compute the errors of $s_{10}$, $s_{100}$ and $s_{1000}$. How many terms are needed for one more correct digit? Compare with the geometric series from @exr-geometric.
 
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{r}
 sums <- partial_sums(1000)

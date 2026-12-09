@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 2
+subtitle: Infinite series
 ---
 
 ```{python}
@@ -18,3 +19,7 @@ def partial_sums(n):
 ```
 
 ### Errors
+
+```{python}
+
+```

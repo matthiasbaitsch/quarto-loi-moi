@@ -1,0 +1,238 @@
+---
+title: 'Statistik mit KI: Der Posit Assistant'
+---
+
+```{r}
+#| cache: false
+#| include: false
+library(tidyverse)
+
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+```
+
+### Inhalt
+
+[]{.down40}
+
+#### Heute
+
+- Umfrage: Ihre Erfahrungen mit KI
+- Was Posit Assistant ist und kann, Demo
+- Zugang einrichten und selber ausprobieren (Aufgabenblatt)
+
+#### Nächste Woche
+
+- Grundidee, wie das funktioniert
+
+## Umfrage
+
+### Umfrage: Ihre Erfahrungen mit KI
+
+[]{.down40}
+
+::::: columns
+::: {.column width="35%"}
+![](bilder/umfrage-qr.svg){width=100%}
+:::
+
+::: {.column width="65%"}
+[]{.down40}
+
+- Nehmen Sie an der Umfrage teil
+  - QR-Code scannen oder
+  - Link in der E-Mail von Moodle öffnen
+
+- Ohne Anmeldung und anonym
+:::
+:::::
+
+
+→ Diskussion
+
+## Mathematik B und KI
+
+### Mathematik B und KI
+
+[]{.down60}
+
+#### KI kann Sie effizient beim Arbeiten in Positron unterstützen
+
+- Fehler finden
+
+- Programmcode schreiben
+
+- Erklären, wie etwas funktioniert
+
+- Helfen, herauszubekommen, was man erreichen möchte
+
+[]{.down20}
+
+→ KI kennt komplette Dokumentation, Bücher, Nutzerforen, einfach alles
+
+#### Warum erst jetzt?
+
+- Ziel ist kompetenter und kritischer Umgang mit KI
+
+- Dazu notwendig: Grundzüge von `ggplot` und `dplyr` kennen und verstehen
+
+## Posit Assistant
+
+### Demo: Temperatur in Essen
+
+[]{.down40}
+
+Projekt [demo-temperatur.zip](demo-temperatur.zip) mit Tageswerten der Station Essen-Bredeney seit 1935 (Daten: Deutscher Wetterdienst)
+
+[]{.down40}
+
+1. *Schau dir die ersten Zeilen von `daten/produkt_klima_tag_…` an. Was steht drin? Nur erklären, nichts ändern.*
+
+1. *Lies die Datei ein und zeig mir die Struktur.* (Rückfrage und Freigabe)
+
+1. Fehlermeldung erklären lassen
+
+1. *Zeichne die Jahresmitteltemperatur als Zeitreihe.* Fehlende Jahre?
+
+1. *Ich möchte den linearen Trend der Jahresmitteltemperatur seit 1950. Mach erst einen Plan und zeig ihn mir.*
+
+1. *Schreib aus unserer Auswertung ein Quarto-Dokument `bericht.qmd`.*
+
+1. `AGENTS.md` anlegen, neuer Chat
+
+###
+
+![](bilder/posit-assistant-logo.png){fig-align="left"}
+
+[]{.down80}
+
+- KI-Assistent für die Datenanalyse
+
+- Führt Code aus und bearbeitet Dateien, nach Rückfrage
+
+- Sieht Ihre R-Session (Dataframes, Variablen, Pakete, Plots, Konsole), die geöffnete Datei und markierten Code
+
+- Braucht Zugang zu einem Sprachmodell, bei uns über KI:connect.nrw
+
+- Schönes [Video](https://opensource.posit.co/resources/videos/2026-04-29_introducing-posit-ai-for-positron-and-rstudio/)  bei Interesse
+
+[]{.down30}
+
+Weitere Informationen: <https://assistant.posit.co>
+
+###
+
+![](bilder/ki-connect-2.png){fig-align="left"}
+
+[]{.down80}
+
+- KI-Dienst der Hochschulen in NRW 
+
+- Chat im Browser und API-Schlüssel für Programme wie Positron
+
+- Zugriff auf bestimmte Sprachmodelle (u. a. GPT OSS, Mistral Small, DeepSeek)
+
+- Nicht die stärksten aktuellen Modelle, aber für unsere Zwecke hoffentlich in Ordnung
+
+- Anmelden unter [chat.kiconnect.nrw](https://chat.kiconnect.nrw) mit dem Konto der Hochschule
+
+[]{.down30}
+
+Weitere Informationen: <https://www.oski.nrw/inference/>
+
+### API-Schlüssel
+
+![](bilder/api-key.png){width=50%}
+
+[]{.down40}
+
+- API: Schnittstelle, über die ein Programm einen Dienst nutzt
+
+- API-Schlüssel: Lange Zeichenkette, z. B. `sk-8f24fd45b2011379ce6780aa1327`
+  - Einer Person zugeordnet
+  - Dient als Zugangscode
+
+- Posit Assistant schickt Anfrage an API von KI:connect.nrw
+
+- Ihr API-Schlüssel wird bei der Anfrage mitgeschickt und weist Sie aus
+
+- KI:connect.nrw gibt Antwort des Sprachmodells zurück
+
+## Mit Posit Assistant arbeiten
+
+### Der Chat
+
+[]{.down40}
+
+![](bilder/posit-assistant-chat.svg){width=60%}
+
+[]{.down40}
+
+- Symbol von Posit Assistant in der Aktivitätsleiste links öffnet den Chat
+
+- Unten Eingabefeld und Auswahl des Modells
+
+### Rückfragen und Freigaben
+
+[]{.down40}
+
+::::: columns
+::: {.column width="55%"}
+![](bilder/posit-assistant-freigabe.svg)
+:::
+
+::: {.column width="45%"}
+- Vor dem Ausführen von Code oder dem Ändern von Dateien fragt Posit Assistant nach
+
+- Freigabe einmal, für die Sitzung oder für das Projekt
+
+- Änderungen an Dateien im Editor ansehen, dann behalten oder rückgängig machen
+:::
+:::::
+
+[]{.down30}
+
+Quelle: <https://assistant.posit.co/docs/features/permissions/>
+
+### Gute Aufträge
+
+[]{.down40}
+
+#### Ungenau
+
+> Mach einen Plot von den Pinguinen
+
+#### Besser
+
+> Erstelle Boxplots der Körpermasse (`body_mass`) je Art aus dem Dataframe `penguins`. Beschrifte die Achsen auf Deutsch
+
+[]{.down40}
+
+- Ziel, Daten und Variablen nennen
+
+- Vorgaben nennen: Pakete, Beschriftung, Darstellung
+
+- Kleine Schritte statt der ganzen Auswertung auf einmal
+
+### Feste Anweisungen in `AGENTS.md`
+
+[]{.down80}
+
+```markdown
+# Hinweise für den Assistenten
+
+- Ich lerne R für eine Statistikvorlesung im Master Umweltingenieurwesen.
+
+- Verwende tidyverse und ggplot2, andere Pakete und base R nur nach Rückfrage.
+
+- Beschriftungen und Kommentare auf Deutsch.
+
+- Erkläre neuen Code in wenigen Sätzen.
+```
+
+[]{.down60}
+
+- Datei liegt im Projektordner, Posit Assistant liest sie zu Beginn jedes Chats
+
+[]{.down30}
+
+Weitere Informationen: <https://assistant.posit.co/docs/features/memory/>

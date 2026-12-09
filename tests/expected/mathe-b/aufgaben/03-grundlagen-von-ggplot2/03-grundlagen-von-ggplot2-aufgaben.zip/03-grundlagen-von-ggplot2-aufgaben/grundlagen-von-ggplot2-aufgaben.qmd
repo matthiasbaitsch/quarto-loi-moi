@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 3
+subtitle: Grundlagen von ggplot2
 ---
 
 ```{r}
@@ -12,20 +13,6 @@ d_bruecken <- read_excel("daten/Brueckenstatistik-excel.xlsx") |> filter(baujahr
 ```
 
 ## Ein erster Plot Schritt für Schritt
-
-### Schritt 1: Daten anschauen
-
-### Schritt 2: Leere Zeichenfläche
-
-### Schritt 3: Punkte
-
-### Schritt 4: Farbe
-
-### Schritt 5: Form
-
-### Schritt 6: Größe und Transparenz für alle Punkte
-
-### Schritt 7: Beschriftung
 
 ```{r}
 

@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 1
+subtitle: Sequences
 ---
 
 ```{python}
@@ -22,3 +23,7 @@ def fibonacci_ratios(F):
 ```
 
 ### Errors
+
+```{python}
+
+```

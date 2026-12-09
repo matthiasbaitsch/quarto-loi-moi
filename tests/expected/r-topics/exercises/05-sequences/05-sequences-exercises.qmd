@@ -32,6 +32,10 @@ fibonacci <- read.csv("data/fibonacci.csv")
 
 The file `data/fibonacci.csv` contains the first $30$ Fibonacci numbers $F_n$.
 
+### The data file
+
+Open `data/fibonacci.csv` in a text editor. How is it structured?
+
 ### Implementation
 
 Implement the function `fibonacci_ratios(F)`, which returns the ratios $q_n = F_{n+1} / F_n$ from @exr-golden-ratio for a vector `F` of Fibonacci numbers. Test it with $F_1, \ldots, F_6$.

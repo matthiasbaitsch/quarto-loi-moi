@@ -1,0 +1,228 @@
+---
+title: Große Sprachmodelle
+---
+
+```{r}
+#| cache: false
+#| include: false
+library(tidyverse)
+
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+```
+
+### Quiz: Was wissen Sie über Sprachmodelle?
+
+::::: columns
+::: {.column width="45%"}
+![](bilder/umfrage-qr.svg)
+:::
+
+::: {.column width="55%"}
+[]{.down40}
+
+- Scannen Sie den QR-Code oder öffnen Sie [partici.fi](https://partici.fi/81243517) und geben Sie den Raumcode ein: **8124 3517**
+- Ohne Anmeldung und anonym
+- Raten Sie nicht, „Weiß ich nicht“ ist eine gute Antwort
+:::
+:::::
+
+## Wie Sprachmodelle arbeiten
+
+### Große Sprachmodelle
+
+[]{.down40}
+
+- Englisch *large language model* (LLM), zum Beispiel GPT, Claude, Gemini oder Mistral
+- Programm, das zu einem Text eine passende Fortsetzung erzeugt
+- Gelernt aus riesigen Mengen Text: Webseiten, Bücher, Programmcode
+- Kennt R, tidyverse und ggplot2 aus unzähligen Beispielen im Internet
+- Kennt Ihre Daten nicht, solange sie ihm niemand zeigt
+
+Quelle: <https://de.wikipedia.org/wiki/Large_Language_Model>
+
+### Text wird in Tokens zerlegt
+
+[]{.down40}
+
+- Sprachmodelle verarbeiten Tokens: Wörter, Teile von Wörtern, Satzzeichen
+- Häufige Wörter sind ein Token, seltene werden zerlegt, zum Beispiel (vereinfacht) „Niederschlagsmenge“ in „Nieder“, „schlags“ und „menge“
+- Faustregel: Ein Token entspricht etwa vier Zeichen englischem Text, deutscher Text braucht mehr Tokens
+- Länge von Anfragen, Grenzen der Nutzung und Kosten werden in Tokens gemessen
+
+Quellen: [OpenAI: Understanding and counting tokens](https://help.openai.com/en/articles/4936856-what-are-tokens-and-how-to-count-them) und [Petrov et al. (2023): Language Model Tokenizers Introduce Unfairness Between Languages](https://arxiv.org/abs/2305.15425)
+
+### Das nächste Token vorhersagen
+
+```{.r}
+ggplot(data = penguins) +
+```
+
+::::: columns
+::: {.column width="55%"}
+```{r}
+#| echo: false
+#| fig-width: 5
+#| fig-height: 3.5
+d_token <- tibble(
+  token = c("geom_point", "geom_boxplot", "geom_histogram", "aes", "labs", "theme"),
+  p = c(0.41, 0.18, 0.15, 0.12, 0.08, 0.06)
+)
+ggplot(data = d_token) +
+  geom_col(mapping = aes(x = p, y = fct_reorder(token, p))) +
+  labs(x = "Wahrscheinlichkeit", y = NULL)
+```
+:::
+
+::: {.column width="45%"}
+- Für jedes mögliche nächste Token eine Wahrscheinlichkeit (hier ausgedachte Zahlen)
+- Ein Token wird zufällig gezogen und angehängt
+- Dann weiter mit dem längeren Text
+- Antworten auf dieselbe Frage fallen jedes Mal etwas anders aus
+:::
+:::::
+
+Quelle: [Wolfram (2023): What Is ChatGPT Doing … and Why Does It Work?](https://writings.stephenwolfram.com/2023/02/what-is-chatgpt-doing-and-why-does-it-work/)
+
+### Training
+
+#### Vortraining
+
+- Nächstes Token vorhersagen, geübt an Billionen von Tokens aus dem Internet
+- Dabei lernt das Modell Sprache, Fakten und Programmiersprachen, aber auch die Fehler darin
+
+#### Feinabstimmung
+
+- Mit Beispielen und Bewertungen von Menschen lernt das Modell, Anweisungen zu befolgen und hilfreich zu antworten
+
+#### Stichtag
+
+- Das Wissen endet mit den Trainingsdaten
+- Neue Funktionen und Pakete kennt das Modell nicht oder nur ungenau
+
+Quellen: [Llama Team (2024)](https://arxiv.org/abs/2407.21783), [Ouyang et al. (2022)](https://arxiv.org/abs/2203.02155) und [Claude: Models overview](https://platform.claude.com/docs/en/models/overview)
+
+### Kontextfenster
+
+[]{.down40}
+
+- Alles, was das Modell für eine Antwort liest: Anweisungen, bisheriger Chat, Dateien, Ausgaben von R
+- Das Modell selbst merkt sich nichts, mit jeder Anfrage wird der ganze Verlauf erneut geschickt
+- Größe begrenzt, heute einige hunderttausend Tokens
+- Neuer Chat: Das Modell weiß nichts mehr vom alten
+- Langer Verlauf: teurer und langsamer, ältere Teile werden zusammengefasst
+
+Quellen: [Claude: Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows) und <https://docs.posit.co/posit-ai/user/faq/>
+
+### Vom Chat zum Agenten
+
+#### Chat
+
+- Das Modell antwortet mit Text
+- Sie kopieren den Code und führen ihn selbst aus
+
+#### Agent
+
+- Das Modell kann Werkzeuge aufrufen: Dateien lesen und ändern, Code ausführen, Ergebnisse ansehen
+- Es arbeitet in einer Schleife, bis die Aufgabe erledigt ist: Auftrag → Plan → Werkzeug → Ergebnis ansehen → … → Antwort
+
+[]{.down20}
+
+→ Posit Assistant ist ein Agent für die Datenanalyse
+
+Quelle: [Anthropic (2024): Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
+## Grenzen und Risiken
+
+### Plausibel heißt nicht richtig
+
+[]{.down40}
+
+- Sprachmodelle erzeugen plausiblen Text, keine geprüften Fakten
+- Sie erfinden Funktionen, Parameter, Pakete, Quellen und Zahlen
+- Sie klingen immer gleich sicher, egal ob die Antwort stimmt
+- Fehler mit Fehlermeldung sind die harmlosen
+
+### Beispiel: Veraltetes Wissen
+
+Code, wie ihn ein Sprachmodell vorschlagen könnte
+
+```{r}
+#| error: true
+ggplot(data = penguins) +
+  geom_point(mapping = aes(x = flipper_length_mm, y = body_mass_g))
+```
+
+- Namen der Spalten aus dem Paket palmerpenguins, das im Internet oft vorkommt
+- In R ab Version 4.5 heißen sie `flipper_len` und `body_mass`
+- Posit Assistant kann in der R-Session nachsehen, ein Chat im Browser nicht
+
+### Beispiel: Stiller Fehler
+
+```{r}
+mdy("01.02.2024")
+dmy("01.02.2024")
+```
+
+- Datum im deutschen Format, mit `mdy` im amerikanischen Format gelesen (Monat zuerst)
+- Keine Fehlermeldung, aber aus dem 1. Februar wird der 2. Januar
+- Solche Fehler fallen nur auf, wenn Sie die Ergebnisse prüfen
+
+### Was Sie prüfen müssen
+
+[]{.down40}
+
+- Läuft der Code? Notwendig, aber nicht ausreichend
+- Verstehen Sie jede Zeile? Sonst nachfragen oder in der Hilfe (F1) nachlesen
+- Sind die Ergebnisse plausibel? Anzahl der Zeilen, fehlende Werte, Wertebereiche, Plot mit der Erwartung vergleichen
+- Nur Funktionen und Pakete, die Sie kennen oder bewusst neu lernen
+- Wichtige Zahlen auf einem zweiten Weg nachrechnen
+
+### Lernen mit Assistent
+
+[]{.down40}
+
+- Sie lernen nichts dazu, wenn der Assistent für Sie denkt
+- Erst selbst versuchen, dann fragen
+- Erklären lassen statt nur Code abholen: „Erkläre Zeile für Zeile“, „Warum `pivot_longer`?“
+- Fehlermeldungen erklären lassen, die Lösung selbst umsetzen
+- Was Sie abgeben, müssen Sie erklären können, verantwortlich sind Sie
+
+### Datenschutz
+
+[]{.down40}
+
+- An das Sprachmodell geht alles, was im Kontext steht: Fragen, Code, Ausgaben, Ausschnitte aus Daten, Plots
+- Keine personenbezogenen oder vertraulichen Daten (zum Beispiel aus Praktikum oder Firma) ohne Erlaubnis
+- KI:connect.nrw ist ein Angebot der Hochschulen in NRW, es gelten dessen Nutzungsbedingungen
+- Posit speichert nach eigenen Angaben keine Anfragen, wenn wie bei uns ein eigener Anbieter genutzt wird
+
+Quelle: <https://docs.posit.co/posit-ai/user/faq/>
+
+```{r}
+#| cache: false
+#| include: false
+library(tidyverse)
+
+source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
+```
+
+### Quiz: Was wissen Sie über Sprachmodelle?
+
+::::: columns
+::: {.column width="45%"}
+![](bilder/umfrage-qr.svg)
+:::
+
+::: {.column width="55%"}
+[]{.down40}
+
+- Scannen Sie den QR-Code oder öffnen Sie [partici.fi](https://partici.fi/81243517) und geben Sie den Raumcode ein: **8124 3517**
+- Ohne Anmeldung und anonym
+- Raten Sie nicht, „Weiß ich nicht“ ist eine gute Antwort
+:::
+:::::
+
+## TODO: Folien komplett neu
+
+- Bisherige Fassung in `_work.qmd`: Wie Sprachmodelle arbeiten, Grenzen und Risiken
+- Wie ausführlich, richtet sich nach dem Ergebnis des Quiz

@@ -1,4 +1,5 @@
 ---
 title: Aufgabenblatt 2
+subtitle: Statistische Daten
 ---
 

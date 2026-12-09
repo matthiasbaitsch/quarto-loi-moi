@@ -1,0 +1,69 @@
+---
+title: Aufgabenblatt 11
+subtitle: 'Statistik mit KI: Der Posit Assistant'
+---
+
+## Zugang einrichten
+
+### Testen
+
+```{r}
+
+```
+
+```{r}
+#| label: setup
+#| include: false
+library(tidyverse)
+```
+
+## Pinguine untersuchen
+
+```{r}
+
+```
+
+## Code erklären lassen
+
+```{r}
+d <- tibble(
+  station = c("Bochum", "Essen"),
+  ns_2023_01 = c(80.2, 75.1),
+  ns_2023_02 = c(60.4, 58.9)
+)
+d |>
+  pivot_longer(
+    cols = starts_with("ns"),
+    names_to = c(NA, "jahr", "monat"),
+    names_sep = "_",
+    values_to = "niederschlag"
+  )
+```
+
+```{r}
+
+```
+
+## Fehler finden lassen
+
+```{r}
+penguins |>
+  group_by(island) |>
+  summarise(masse = mean(body_mass))
+```
+
+```{r}
+
+```
+
+## Antworten prüfen
+
+```{r}
+
+```
+
+## Kleine Auswertung mit Plan
+
+```{r}
+
+```

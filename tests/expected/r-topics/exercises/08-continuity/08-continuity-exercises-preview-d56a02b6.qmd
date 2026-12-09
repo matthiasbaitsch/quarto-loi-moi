@@ -77,6 +77,12 @@ bisection <- function(f, a, b, n) {
 
 Find the zero of $\cos x - x$ in $[0, 1]$ with $n = 50$. Take the last midpoint as the exact zero and plot the errors of the first $40$ midpoints in a semi-log diagram. How many steps are needed for ten correct digits?
 
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{r}
 midpoints <- bisection(function(x) cos(x) - x, 0, 1, 50)

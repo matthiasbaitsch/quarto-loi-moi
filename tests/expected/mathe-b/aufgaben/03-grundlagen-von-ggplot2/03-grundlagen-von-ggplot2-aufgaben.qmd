@@ -34,7 +34,7 @@ Vorgehensweise: Tippen Sie den Code in Ihrer eigenen qmd-Datei ab und ergänzen 
 ::: {.callout-note}
 ## Abtippen statt kopieren
 
-Tipenn Sie den Code ab, anstatt ihn zu kopieren. Sie brauchen zwar ein bisschen länger, aber Sie
+Tippen Sie den Code ab, anstatt ihn zu kopieren. Sie brauchen zwar ein bisschen länger, aber Sie
 
 - lesen den Code genauer,
 - gewöhnen sich an die Schreibweise,

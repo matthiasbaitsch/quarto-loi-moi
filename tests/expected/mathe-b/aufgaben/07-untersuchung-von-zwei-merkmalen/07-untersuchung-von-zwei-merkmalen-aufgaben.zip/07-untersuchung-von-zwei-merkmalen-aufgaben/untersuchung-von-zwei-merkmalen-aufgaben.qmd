@@ -1,5 +1,6 @@
 ---
 title: Aufgabenblatt 7
+subtitle: Untersuchung von zwei Merkmalen
 ---
 
 ```{r}

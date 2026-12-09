@@ -37,13 +37,19 @@ Vorgehensweise: Tippen Sie den Code in Ihrer eigenen qmd-Datei ab und ergänzen 
 ::: {.callout-note}
 ## Abtippen statt kopieren
 
-Tipenn Sie den Code ab, anstatt ihn zu kopieren. Sie brauchen zwar ein bisschen länger, aber Sie
+Tippen Sie den Code ab, anstatt ihn zu kopieren. Sie brauchen zwar ein bisschen länger, aber Sie
 
 - lesen den Code genauer,
 - gewöhnen sich an die Schreibweise,
 - machen kleine Fehler, aus denen Sie etwas lernen können.
 
 Also, tippen statt kopieren!
+:::
+
+::: {.lm-scaffold}
+```{r}
+
+```
 :::
 
 ### Schritt 1: Daten anschauen
@@ -129,12 +135,6 @@ ggplot(data = d_pinguine) +
 ```
 
 Erzeugen Sie zum Schluss mit `Render` das HTML-Dokument und schauen Sie sich das Ergebnis an.
-
-::: {.lm-scaffold}
-```{r}
-
-```
-:::
 
 ::: {.lm-solution}
 ### Fertiger Plot
