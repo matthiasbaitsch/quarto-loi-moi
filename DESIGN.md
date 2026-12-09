@@ -206,6 +206,7 @@ Remarks:
 
 - `ReplacePlaceholders`: fills in the values of the item sheet (`values`), also in the header
 - `AttachSrc` puts the files of `src/` into an appendix of the document, as code blocks (not executed)
+- `ExerciseScaffold`: the text of an exercise split into single lines, so that for each heading the nodes up to the next heading of the same or a higher level tell whether it stays; `tidy` joins the lines again
 - `NotebookVersion`: the steps `notebook-scaffold` and `notebook-solution`, the marker rule alone: the content of the divs with `marker` (`lm-scaffold` or `lm-solution`) without the div, the divs with another marker removed, everything else kept
 - `DemoteHeadings`: each heading one level down, through `transformText`, so code cells stay untouched; `RemovePauses`: the lines `. . .` removed from the text nodes, also in divs
 - `InsertLinksPage` gets the `links` of the `QuartoFileAction`, placeholders filled in; a link whose file still has `${` is left out

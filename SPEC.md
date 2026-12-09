@@ -400,6 +400,7 @@ procedure:
   - action: quarto-file
     name: "${base-name}-${exercises}/${name}-${exercises}"
     title: "${exercise-sheet} ${n}"
+    subtitle: "${full-title}"
     process: [exercise-scaffold, replace-code]
 
   - action: archive                              # folder deleted after zip
@@ -570,7 +571,7 @@ What the exercise and notebook steps keep:
 Further:
 
 - The setup cell (`#| label: setup`) goes into all documents. It stands at the top level, never inside a div. Setup cells are merged into one, each line once, so they may only contain single-line statements in one language.
-- In the scaffold, an exercise with nothing left but headings is dropped; the divs of exercises and of `.lm-scaffold` are left out, only their content stays; in a notebook, the divs of all markers are left out.
+- In the scaffold, a heading of an exercise stays only if something to fill in follows in its section (up to the next heading of the same or a higher level): a code cell or the content of `.lm-scaffold`. So a part answered on paper leaves no heading, and an exercise with nothing to fill in is dropped; a part students answer in code needs a cell in the scaffold, if need be an empty one in `.lm-scaffold`. The divs of exercises and of `.lm-scaffold` are left out, only their content stays; in a notebook, the divs of all markers are left out.
 - Errors: a setup cell inside a div, a setup cell with a statement over several lines (checked once per item on the `.qmd` files read together, as mistakes seen in practice; other misuse is not checked).
 
 Code in `src/` growing from sheet to sheet: each building block has the code as of its point in the course (e.g. `src/truss.py`), the students extend their own copy from sheet to sheet.

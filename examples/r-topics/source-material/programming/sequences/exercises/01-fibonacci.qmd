@@ -13,6 +13,14 @@ fibonacci <- read.csv("data/fibonacci.csv")
 
 The file `data/fibonacci.csv` contains the first $30$ Fibonacci numbers $F_n$.
 
+### The data file
+
+Open `data/fibonacci.csv` in a text editor. How is it structured?
+
+::: {.lm-solution}
+A text file with comma-separated values: a header line with the column names `n` and `F`, then one line per Fibonacci number.
+:::
+
 ### Implementation
 
 Implement the function `fibonacci_ratios(F)`, which returns the ratios $q_n = F_{n+1} / F_n$ from @exr-golden-ratio for a vector `F` of Fibonacci numbers. Test it with $F_1, \ldots, F_6$.
@@ -38,6 +46,12 @@ fibonacci_ratios(c(1, 1, 2, 3, 5, 8))
 ### Errors
 
 Add the columns `q` and `error` to the data frame `fibonacci`: the ratio $q_n$, and its distance to the golden ratio. By which factor does the error fall in each step?
+
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
 
 ::: {.lm-solution}
 ```{r}

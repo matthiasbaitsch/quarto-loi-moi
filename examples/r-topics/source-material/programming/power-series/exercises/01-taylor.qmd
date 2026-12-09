@@ -52,6 +52,12 @@ taylor_exp <- function(x, n) {
 
 Compute the errors of $T_1(1), \ldots, T_{15}(1)$. How does the error fall?
 
+::: {.lm-scaffold}
+```{r}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{r}
 ns <- 1:15

@@ -36,6 +36,12 @@ from src.fibonacci import fibonacci_ratios
 
 Compute the ratios together with their errors. By which factor does the error fall in each step?
 
+::: {.lm-scaffold}
+```{python}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{python}
 phi = (1 + math.sqrt(5)) / 2

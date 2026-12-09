@@ -37,6 +37,12 @@ The function is in `src/taylor_exp.jl` (see the appendix).
 
 Compute the errors of $T_1(1), \ldots, T_{15}(1)$. How does the error fall?
 
+::: {.lm-scaffold}
+```{julia}
+
+```
+:::
+
 ::: {.lm-solution}
 ```{julia}
 ns = 1:15
