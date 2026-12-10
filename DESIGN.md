@@ -139,7 +139,7 @@ classDiagram
 Remarks:
 
 - `read(...files)`: headers merged, error if values clash
-- `write(file)`: a Quarto file; `ipynb()` the document as a Jupyter notebook, title and subtitle as a heading cell, the rest of the header dropped
+- `write(file)`: a Quarto file; `ipynb()` the document as a Jupyter notebook, title and subtitle as a heading cell, the rest of the header dropped, code cells without their `#|` lines
 - `map(f)`: each node replaced by `f(node)` (none, itself, or several); a `QmdDiv` maps its children first
 - `transformText(f)`: a new node with `f` applied to each line of text; a `QmdDiv` only to its children (its opening line holds fixed things); a `QmdCodeCell` unchanged, as its code may use `${…}` itself (shell, JavaScript)
 - `options()`: read from the `#|` lines when asked, so they always match the lines
