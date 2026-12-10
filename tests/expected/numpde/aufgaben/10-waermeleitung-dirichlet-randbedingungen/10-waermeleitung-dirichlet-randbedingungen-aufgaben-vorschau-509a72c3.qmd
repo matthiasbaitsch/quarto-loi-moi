@@ -8,7 +8,9 @@ subtitle: 'Wärmeleitung: Dirichlet-Randbedingungen'
 ::: {#exr-dirichlet-randbedingungen}
 ## Dirichlet-Randbedingungen
 
-Implementieren Sie die Funktion `apply_dirichlet_bcs!(K, r, dofs)` mit der das lineare Gleichungssystem so modifiziert wird, dass die Lösungen für die Freiheitsgrade in `dofs` gleich null sind. Verwenden Sie das Notebook `dirichlet-test.ipynb` auf Moodle zum Testen.
+Implementieren Sie die Funktion `apply_dirichlet_bcs!(K, r, dofs)` mit der das lineare Gleichungssystem so modifiziert wird, dass die Lösungen für die Freiheitsgrade in `dofs` gleich null sind. 
+
+Laden Sie hierfür das [Notebook](10-waermeleitung-dirichlet-randbedingungen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ::: {.lm-solution}
 Code von `apply_dirichlet_bcs!` in `src/fem.jl` im Anhang.
@@ -29,6 +31,7 @@ include("src/heat.jl")
 update_theme!(colormap=:acton)
 import CairoMakie
 CairoMakie.update_theme!(colormap=:acton)
+
 ```
 
 ::: {#exr-kreisscheibe}
@@ -38,11 +41,8 @@ Es soll die Temperaturverteilung einer Kreisscheibe mit homogenem Material und e
 
 ### Netz
 
-Erzeugen Sie mit Gmsh ein FE-Netz für ein kreisförmiges Gebiet mit dem Radius $r = 2.2$m. Die Elementgröße soll $h = 0.2$m betragen. Den Gmsh-Code können Sie direkt an `Mesh` übergeben.
+Das Netz für die Kreisscheibe mit dem Radius $r = 2.2$m und der Elementgröße $h = 0.2$m ist im Notebook vorgegeben. Erzeugt wird es mit dem Netzgenerator Gmsh. Schauen Sie sich einmal die Webseite von Gmsh an: <https://gmsh.info>.
 
-Zur Kontrolle: Sie sollten rund 500 Knoten und 1000 Elemente erhalten.
-
-::: {.lm-solution}
 ```{julia}
 m = Mesh("""
 SetFactory("OpenCASCADE");
@@ -58,9 +58,8 @@ MeshSize{:} = 0.2;
 // Create mesh
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
 ```
-:::
 
 ### Temperaturverteilung
 
@@ -69,14 +68,20 @@ $$
 w_{\mathrm{max}} = \frac{w \cdot r^2}{4 \cdot \lambda}.
 $$
 
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
 ::: {.lm-solution}
 Parameter
 
 ```{julia}
 p = (
-    r = 2.2,
-    λ = 2.19,
-    w = 1.96
+    r=2.2,
+    λ=2.19,
+    w=1.96
 )
 ```
 
@@ -97,7 +102,7 @@ apply_dirichlet_bcs!(K, r, group(m, :boundarynodes))
 Gleichungssystem lösen
 
 ```{julia}
-θHat =  K \ r;
+θHat = K \ r;
 ```
 
 Vergleich mit der exakten Lösung
@@ -114,13 +119,19 @@ println("                             Error = ", 100 * abs(thetaMaxH - thetaMax)
 Temperaturverteilung
 
 ```{julia}
-mplot(m, θHat, edgesvisible=true, edgecolor=:black) |> mconf()
+mplot(m, θHat, edgesvisible=true, edgecolor=:black)
 ```
 :::
 
 ### Dünn besetzte Matrix
 
 Wandeln Sie die Matrix $\mathbf{K}$ so um, dass nur die von null verschiedenen Einträge gespeichert werden. Vergleichen Sie die Zeit, die zum Lösen des LGS benötigt wird für die Ausgangsmatrix und die konvertierte Matrix (den Code müssen Sie zwei mal ausführen).
+
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
 
 ```{.julia}
 using SparseArrays
@@ -150,8 +161,8 @@ Wie erklären Sie sich die Struktur der Matrix und den Unterschied in der Rechen
 ```{julia}
 using SparseArrays
 KSparse = sparse(K)
-@time That =  K \ r;
-@time That =  KSparse \ r;
+@time That = K \ r;
+@time That = KSparse \ r;
 ```
 
 ```{julia}
@@ -170,12 +181,18 @@ sp
 
 Mithilfe der Funktion der Temperaturverteilung (Notizen zur Vorlesung) können Sie die exakte Lösung in den Knotenpunkten berechnen und damit den Diskretisierungsfehler plotten.
 
+::: {.lm-scaffold}
+```{julia}
+# ...
+```
+:::
+
 ::: {.lm-solution}
 ```{julia}
 θ = p.w / (4 * p.λ) * (p.r^2 .- [norm(coordinates(m, i))^2 for i = 1:nnodes(m)])
 e = abs.(θHat - θ)
 println("Maximum error: ", maximum(e))
-mplot(m, e) |> mconf()
+mplot(m, e)
 ```
 :::
 :::
@@ -188,10 +205,7 @@ Berechnen Sie die Temperaturverteilung für das unten dargestellte Wärmeleitung
 
 ![](bilder/multi-lambda.svg)
 
-Für die Generierung des Netzes schauen Sie sich bitte [dieses Beispiel](https://matthiasbaitsch.github.io/mmjmesh/guide/mesh.html#collections-of-entities-groups) an.
-
-::: {.lm-solution}
-Netz
+Das Netz ist im Notebook vorgegeben.
 
 ```{julia}
 m = Mesh("""
@@ -208,9 +222,10 @@ Physical Curve("ΓD") = {2, 4, 6, 8, 9, 10};
 MeshSize{:} = 0.025;
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
 ```
 
+::: {.lm-solution}
 Problem definieren
 
 ```{julia}
@@ -224,13 +239,13 @@ Gleichungssystem aufstellen und lösen
 ```{julia}
 K, r = assemble_kr(m)
 apply_dirichlet_bcs!(K, r, m.groups[:ΓD0]);
-θHat =  K \ r;
+θHat = K \ r;
 ```
 
 Temperaturverteilung
 
 ```{julia}
-mplot(m, θHat) |> mconf()
+mplot(m, θHat)
 ```
 :::
 :::

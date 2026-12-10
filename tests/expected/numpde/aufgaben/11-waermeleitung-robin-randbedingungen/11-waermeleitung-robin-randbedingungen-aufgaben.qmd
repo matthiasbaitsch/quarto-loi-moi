@@ -32,7 +32,7 @@ update_theme!(colormap=:acton)
 
 ![](bilder/beispiel-fischer-2008.png){width="70%" fig-align="center"}
 
-aus Fischer et al. (2008): Lehrbuch der Bauphysik.
+aus Fischer et al. (2008): Lehrbuch der Bauphysik. Das Netz ist im Notebook vorgegeben.
 :::
 
 ::: {#exr-praxisbeispiel}

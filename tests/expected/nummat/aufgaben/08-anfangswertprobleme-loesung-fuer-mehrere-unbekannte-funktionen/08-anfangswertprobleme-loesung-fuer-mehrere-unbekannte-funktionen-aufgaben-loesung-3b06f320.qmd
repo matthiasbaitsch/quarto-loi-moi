@@ -1,0 +1,367 @@
+---
+filters:
+  - loimoi
+title: Lösungen zu Aufgabenblatt 8
+subtitle: 'Anfangswertprobleme: Lösung für mehrere unbekannte Funktionen'
+---
+
+::: {#exr-funktion-des-systems}
+## Funktion eines Systems
+
+::: {.lm-solution}
+Beim Räuber-Beute-Modell ist
+$$
+  \mathbf{y}(t) = \mmat{\text{🐇}(t) \\ \text{🦊}(t)}
+  \quad\text{und}\quad
+  \mathbf{F}(t, \mathbf{y}) = \mmat{a \, y_1 - b \, y_1 \, y_2 \\ -c \, y_2 + d \, y_1 \, y_2},
+$$
+beim Einmassenschwinger
+$$
+  \mathbf{y}(t) = \mmat{u(t) \\ v(t)}
+  \quad\text{und}\quad
+  \mathbf{F}(t, \mathbf{y}) = \mmat{y_2 \\ \frac{1}{m}\left(F_\mathrm{ext}(t) - c \, y_2 - k \, y_1 \right)}.
+$$
+Beim Einmassenschwinger hängt $\mathbf{F}$ über die äußere Kraft $F_\mathrm{ext}(t)$ von $t$ ab. Beim Räuber-Beute-Modell hängt die Änderung der Populationen nur von den Populationen selbst ab, nicht vom Zeitpunkt.
+:::
+:::
+
+::: {#exr-ein-schritt-system}
+## Ein Schritt für ein System
+
+::: {.lm-solution}
+Euler-Verfahren
+$$
+\begin{aligned}
+  \mathbf{k} &= \mathbf{F}(0, \mathbf{y}_0) = \mmat{0.5 \cdot 40 - 0.01 \cdot 40 \cdot 20 \\ -0.3 \cdot 20 + 0.005 \cdot 40 \cdot 20} = \mmat{12 \\ -2} \\
+  \mathbf{y}_1 &= \mathbf{y}_0 + h \cdot \mathbf{k} = \mmat{40 \\ 20} + 0.5 \cdot \mmat{12 \\ -2} = \mmat{46 \\ 19}
+\end{aligned}
+$$
+
+Halbschrittverfahren
+$$
+\begin{aligned}
+  \mathbf{k}_1 &= \mathbf{F}(0, \mathbf{y}_0) = \mmat{12 \\ -2} \\
+  \mathbf{k}_2 &= \mathbf{F}(0 + 0.5 \cdot h, \mathbf{y}_0 + 0.5 \cdot h \cdot \mathbf{k}_1) = \mathbf{F}\left(0.25, \mmat{43 \\ 19.5}\right) = \mmat{13.115 \\ -1.6575} \\
+  \mathbf{y}_1 &= \mathbf{y}_0 + h \cdot \mathbf{k}_2 = \mmat{40 \\ 20} + 0.5 \cdot \mmat{13.115 \\ -1.6575} = \mmat{46.558 \\ 19.171}
+\end{aligned}
+$$
+
+**Zum Vergleich**
+
+Das Runge-Kutta-Verfahren mit sehr kleiner Schrittweite liefert nach einem halben Jahr 46.576 Tausend Hasen und 19.177 Tausend Füchse. Das Halbschrittverfahren liegt deutlich näher an diesen Werten als das Euler-Verfahren.
+:::
+:::
+
+```{python}
+#| label: setup
+#| include: false
+%load_ext autoreload
+%autoreload 2
+
+import numpy as np
+import matplotlib.pyplot as plt
+from src.odesolve import *
+```
+
+::: {#exr-loeser-fuer-systeme}
+## Löser für Systeme
+
+### Partikel in einer Strömung
+
+```{python}
+#| include: false
+def v(t, x):
+    s = (50 - x[1] ** 2) / 50
+    return np.array([s * (2 + np.sin(x[0])), s * np.cos(np.pi / 10 * t) * np.sin(x[0])])
+```
+
+::: {.lm-solution}
+```{python}
+t, x = euler(v, [0, 4], 2, [0, 0])
+print(x)
+```
+
+Die Positionen $\mathbf{x}_1 = (4, 0)\mtran$ und $\mathbf{x}_2 = (6.4864, -1.2245)\mtran$ stimmen mit dem Skript überein.
+:::
+
+### Räuber-Beute-Modell
+
+```{python}
+#| include: false
+a = 0.5
+b = 0.01
+c = 0.3
+d = 0.005
+
+
+def F(t, y):
+    return np.array([a * y[0] - b * y[0] * y[1], -c * y[1] + d * y[0] * y[1]])
+```
+
+::: {.lm-solution}
+```{python}
+for method in (euler, halbschritt, rungekutta):
+    t, y = method(F, [0, 0.5], 0.5, [40, 20])
+    print(f"{method.__name__:12}", y[1])
+```
+
+Code für `euler`, `halbschritt` und `rungekutta` im Anhang, unverändert gegenüber dem vorigen Aufgabenblatt.
+:::
+:::
+
+::: {#exr-partikel-stroemung}
+## Weg eines Partikels
+
+```{python}
+#| include: false
+def v(t, x):
+    s = (50 - x[1] ** 2) / 50
+    return np.array([s * (2 + np.sin(x[0])), s * np.cos(np.pi / 10 * t) * np.sin(x[0])])
+```
+
+### Euler-Verfahren
+
+::: {.lm-solution}
+```{python}
+t, x = euler(v, [0, 20], 2, [0, 0])
+print(np.c_[t, x])
+
+plt.plot(x[:, 0], x[:, 1], "o-")
+plt.xlim(0, 20)
+plt.ylim(-5, 5)
+plt.gca().set_aspect("equal")
+plt.xlabel("$x_1$")
+plt.ylabel("$x_2$")
+plt.show()
+```
+
+Nach $\SI{12}{\second}$ ist das Partikel bei $x_1 = 19.13$ noch im Gebiet, nach $\SI{14}{\second}$ bei $x_1 = 23.56$ hat es das Gebiet verlassen. Es verlässt das Gebiet also zwischen $\SI{12}{\second}$ und $\SI{14}{\second}$.
+:::
+
+### Runge-Kutta-Verfahren
+
+::: {.lm-solution}
+```{python}
+t_rk, x_rk = rungekutta(v, [0, 20], 0.1, [0, 0])
+i = np.argmax(x_rk[:, 0] > 20)
+print(f"Runge-Kutta: verlässt das Gebiet bei t = {t_rk[i]:.1f} s")
+
+plt.plot(x[:, 0], x[:, 1], "o-", label="Euler, $\\Delta t = 2$ s")
+plt.plot(x_rk[:, 0], x_rk[:, 1], label="Runge-Kutta, $h = 0.1$ s")
+plt.plot(x_rk[::20, 0], x_rk[::20, 1], "o", color="tab:orange")
+plt.xlim(0, 20)
+plt.ylim(-5, 5)
+plt.gca().set_aspect("equal")
+plt.xlabel("$x_1$")
+plt.ylabel("$x_2$")
+plt.legend()
+plt.show()
+```
+
+Nach dem Runge-Kutta-Verfahren verlässt das Partikel das Gebiet nach etwa $\SI{11.5}{\second}$. Die Punkte des Euler-Verfahrens liegen teilweise deutlich neben diesem Weg, nach $\SI{4}{\second}$ zum Beispiel um etwa $\SI{1}{\metre}$ (Punkte auf dem Weg nach dem Runge-Kutta-Verfahren alle $\SI{2}{\second}$). Das Euler-Verfahren mit dieser großen Schrittweite gibt den Weg nur grob wieder.
+:::
+:::
+
+::: {#exr-raeuber-beute}
+## Räuber-Beute-Modell
+
+```{python}
+#| include: false
+a = 0.5
+b = 0.01
+c = 0.3
+d = 0.005
+
+
+def F(t, y):
+    return np.array([a * y[0] - b * y[0] * y[1], -c * y[1] + d * y[0] * y[1]])
+```
+
+### Populationen über der Zeit
+
+::: {.lm-solution}
+```{python}
+t, y = rungekutta(F, [0, 60], 0.1, [40, 20])
+
+plt.plot(t, y[:, 0], label="Hasen")
+plt.plot(t, y[:, 1], label="Füchse")
+plt.xlabel("$t$ in Jahren")
+plt.ylabel("Population in Tausend")
+plt.legend()
+plt.show()
+```
+
+Beide Populationen schwanken periodisch, der Verlauf wiederholt sich nach etwa 17.6 Jahren (die Hasen erreichen ihren Höchststand nach 5.3, 22.9, 40.4 und 58.0 Jahren). Gibt es viele Hasen, finden die Füchse viel Nahrung und vermehren sich, sie erreichen ihren Höchststand knapp drei Jahre nach den Hasen. Die vielen Füchse fressen mehr Hasen als nachkommen, die Hasen werden weniger. Danach finden die Füchse zu wenig Nahrung und werden ebenfalls weniger. Mit wenigen Füchsen erholen sich die Hasen, und alles beginnt von vorn.
+:::
+
+### Phasenbild
+
+::: {.lm-solution}
+```{python}
+plt.plot(y[:, 0], y[:, 1])
+plt.plot(y[0, 0], y[0, 1], "o", color="black")
+plt.xlabel("Hasen in Tausend")
+plt.ylabel("Füchse in Tausend")
+plt.show()
+```
+
+Die Kurve beginnt am schwarzen Punkt. Zu Beginn werden die Hasen mehr und die Füchse weniger, die Kurve wird also gegen den Uhrzeigersinn durchlaufen. Dass sie geschlossen ist, bedeutet: Nach einer Periode gibt es wieder genauso viele Hasen und Füchse wie zu Beginn, danach wiederholt sich alles, und die Kurve wird immer wieder durchlaufen.
+:::
+
+### Gleichgewicht
+
+::: {.lm-solution}
+```{python}
+t, y = rungekutta(F, [0, 60], 0.1, [c / d, a / b])
+print(y[-1])
+
+for fuechse in (20, 30, 40, 50):
+    t, y = rungekutta(F, [0, 20], 0.1, [40, fuechse])
+    plt.plot(y[:, 0], y[:, 1], label=f"{fuechse} Tausend Füchse")
+plt.plot(c / d, a / b, "o", color="black", label="Gleichgewicht")
+plt.xlabel("Hasen in Tausend")
+plt.ylabel("Füchse in Tausend")
+plt.legend()
+plt.show()
+```
+
+Mit 60 Tausend Hasen und 50 Tausend Füchsen ändern sich die Populationen nicht: Es kommen genauso viele Hasen nach, wie gefressen werden, und die Füchse finden genau so viel Nahrung, dass ihre Zahl gleich bleibt. Die Rechnung bestätigt das. Für andere Anfangswerte liegen die geschlossenen Kurven um das Gleichgewicht herum, je näher die Anfangswerte am Gleichgewicht liegen, desto kleiner sind die Schwankungen.
+:::
+:::
+
+::: {#exr-einmassenschwinger}
+## Einmassenschwinger
+
+```{python}
+#| include: false
+m = 1
+k = 500
+c = 0.5
+
+omega = np.sqrt(k / m)
+T = 2 * np.pi / omega
+```
+
+### Freie Schwingung
+
+::: {.lm-solution}
+```{python}
+def F(t, y):
+    u, v = y
+    return np.array([v, (-c * v - k * u) / m])
+
+
+t, y = rungekutta(F, [0, 5], 0.001, [0.01, 0])
+print(f"T = {T:.3f} s")
+
+fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10, 4))
+ax1.plot(t, 1000 * y[:, 0])
+ax1.set_xlabel("$t$ in s")
+ax1.set_ylabel("$u$ in mm")
+ax2.plot(1000 * y[:, 0], y[:, 1])
+ax2.set_xlabel("$u$ in mm")
+ax2.set_ylabel("$v$ in m/s")
+plt.show()
+```
+
+Die Periode beträgt $T = \SI{0.281}{\second}$, in fünf Sekunden schwingt die Masse also knapp 18-mal hin und her. Die schwache Dämpfung verändert die Periode praktisch nicht, lässt die Schwingung aber abklingen: Nach fünf Sekunden beträgt die Auslenkung nur noch etwa $\SI{3}{\milli\metre}$. Im Bild rechts zieht sich die Kurve deshalb spiralförmig auf den Ruhezustand $u = v = 0$ zusammen.
+:::
+
+### Kraftstoß
+
+::: {.lm-solution}
+```{python}
+def F_ext(t):
+    if t <= T / 2:
+        return 1
+    return 0
+
+
+def F(t, y):
+    u, v = y
+    return np.array([v, (F_ext(t) - c * v - k * u) / m])
+
+
+t, y = rungekutta(F, [0, 5], 0.001, [0, 0])
+print(f"größte Auslenkung {1000 * y[:, 0].max():.2f} mm, bei dauerhafter Kraft {1000 / k:.2f} mm")
+
+plt.plot(t, 1000 * y[:, 0])
+plt.xlabel("$t$ in s")
+plt.ylabel("$u$ in mm")
+plt.show()
+```
+
+Die größte Auslenkung beträgt $\SI{3.9}{\milli\metre}$, fast das Doppelte der Auslenkung $F_\mathrm{ext}/k = \SI{2}{\milli\metre}$ bei dauerhaft wirkender Kraft: Der Kraftstoß bringt die Masse in Schwung. Danach schwingt sie frei und kommt durch die Dämpfung allmählich zur Ruhe.
+:::
+:::
+
+## Anhang
+
+### `src/odesolve.py`
+
+```{.python .number-lines}
+import numpy as np
+
+
+# Numerische Lösung von Anfangswertproblemen y' = F(x, y), y(x0) = y0 auf dem Intervall I = [x0, xe] mit der
+# Schrittweite h. Rückgabe sind die Stellen x_0, ..., x_N und die Näherungen y_0, ..., y_N. Die Näherungen werden
+# in einer Liste gesammelt und am Ende in ein Array umgewandelt. Ist y0 ein Vektor (System von
+# Differentialgleichungen), dann ist jedes y[i] ein Vektor, und das Ergebnis ist eine Matrix, deren Zeilen die
+# Näherungen an den Stellen x_i enthalten.
+
+
+def euler(F, I, h, y0):
+    """Explizites Euler-Verfahren"""
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = [y0]
+    for i in range(N):
+        k = F(x[i], y[i])
+        y.append(y[i] + h * k)
+    return x, np.array(y)
+
+
+def halbschritt(F, I, h, y0):
+    """Halbschrittverfahren"""
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = [y0]
+    for i in range(N):
+        k1 = F(x[i], y[i])
+        k2 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k1)
+        y.append(y[i] + h * k2)
+    return x, np.array(y)
+
+
+def rungekutta(F, I, h, y0):
+    """Runge-Kutta-Verfahren vierter Ordnung"""
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = [y0]
+    for i in range(N):
+        k1 = F(x[i], y[i])
+        k2 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k1)
+        k3 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k2)
+        k4 = F(x[i] + h, y[i] + h * k3)
+        y.append(y[i] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4))
+    return x, np.array(y)
+
+
+def plot_slope_field(F, xrange, yrange, delta, ax=None):
+    """Richtungsfeld: an den Punkten eines Gitters mit Abstand delta kurze Strecken mit Steigung F(x, y)"""
+    import matplotlib.pyplot as plt
+
+    ax = ax or plt.gca()
+    x, y = np.meshgrid(np.arange(xrange[0], xrange[1] + delta / 2, delta),
+                       np.arange(yrange[0], yrange[1] + delta / 2, delta))
+    slope = F(x, y)
+
+    # Strecken der Länge 0.7 * delta in Richtung (1, F) / |(1, F)|
+    length = np.sqrt(1 + slope**2)
+    dx = 0.35 * delta / length
+    dy = 0.35 * delta * slope / length
+    ax.plot(np.array([x - dx, x + dx]).reshape(2, -1), np.array([y - dy, y + dy]).reshape(2, -1),
+            color="tab:blue", linewidth=1)
+    ax.set_aspect("equal")
+    return ax
+```

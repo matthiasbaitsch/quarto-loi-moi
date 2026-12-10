@@ -42,19 +42,6 @@ Fragen Sie Posit Assistant, welche Version von R in Ihrer Session läuft. Woher 
 
 Hilfe: [KI:connect.nrw](https://kiconnect.pages.rwth-aachen.de/pages/funktionen-und-hilfe.html) und [Posit Assistant](https://assistant.posit.co/docs/getting-started/providers/)
 
-::: {.lm-scaffold}
-```{r}
-
-```
-:::
-
-::: {.lm-solution}
-```{r}
-R.version.string
-```
-
-Posit Assistant sollte dazu Code in Ihrer R-Session ausführen. Antwortet er, ohne nachzusehen, dann rät er.
-:::
 :::
 
 ```{r}

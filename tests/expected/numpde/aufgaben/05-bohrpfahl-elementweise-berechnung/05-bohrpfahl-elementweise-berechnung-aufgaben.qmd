@@ -149,7 +149,7 @@ Was macht dieser Code?
 
 ```{.julia}
 m = Mesh(0 .. 20, 4)
-mplot(m) |> mconf()
+mplot(m)
 ```
 
 ### Schleife über die Netzobjekte

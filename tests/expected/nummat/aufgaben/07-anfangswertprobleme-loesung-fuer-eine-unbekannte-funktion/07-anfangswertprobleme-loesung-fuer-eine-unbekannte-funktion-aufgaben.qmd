@@ -60,11 +60,11 @@ und der Schrittweite $h = 0.2$ aus der Aufgabe "Ein Schritt mit drei Verfahren".
 
 ### Vier Schritte ausgeschrieben
 
-Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen tragen Sie in das Array `y` ein, in dem der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y[1] = y[0] + h * F(x[0], y[0])`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand und stellen Sie die Näherungen zusammen mit der exakten Lösung in einem Plot dar.
+Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen hängen Sie an die Liste `y` an, in der der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y.append(y[0] + h * F(x[0], y[0]))`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand und stellen Sie die Näherungen zusammen mit der exakten Lösung in einem Plot dar.
 
 ### Schleife
 
-Berechnen Sie die Näherungen jetzt für $0 \leq x \leq 2$ in einer Schleife. Bestimmen Sie dazu zuerst die Anzahl der Schritte $N$ und legen Sie die Arrays `x` und `y` an. Prüfen Sie, dass die ersten Näherungen mit denen aus dem vorigen Teil übereinstimmen.
+Berechnen Sie die Näherungen jetzt für $0 \leq x \leq 2$ in einer Schleife. Bestimmen Sie dazu zuerst die Anzahl der Schritte $N$ und legen Sie das Array `x` und die Liste `y` an. Prüfen Sie, dass die ersten Näherungen mit denen aus dem vorigen Teil übereinstimmen.
 
 ### Funktion
 
@@ -80,7 +80,7 @@ Wenn die Funktion funktioniert, verschieben Sie sie in die Datei `src/odesolve.p
 
 ::: {.callout-tip title="Tipps für Python"}
 - Die Anzahl der Schritte ist $N = (x_e - x_0) / h$, gerundet mit `round`. Die Stellen erhalten Sie mit `x0 + h * np.arange(N + 1)`.
-- Legen Sie für die Näherungen ein Array `y = np.zeros(N + 1)` an und berechnen Sie in einer Schleife `y[i + 1]` aus `y[i]`.
+- Legen Sie für die Näherungen eine Liste `y = [y0]` an und hängen Sie in einer Schleife mit `y.append(...)` die Näherung an, die Sie aus `y[i]` berechnen. Am Ende wandeln Sie die Liste mit `np.array(y)` in ein Array um, das gibt `print` auch übersichtlicher aus.
 - Eine Funktion übergeben Sie wie jeden anderen Wert, zum Beispiel `F` nach `def F(x, y): ...`.
 :::
 :::

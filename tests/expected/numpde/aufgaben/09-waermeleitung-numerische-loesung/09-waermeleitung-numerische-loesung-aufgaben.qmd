@@ -124,22 +124,20 @@ für eine konstante Wärmequelle $w$ her. Implementieren Sie dann die Funktion `
 Tipp: Sie können die Formel zur Berechnung des Volumens einer Pyramide verwenden.
 :::
 
-::: {#exr-isolierte-platte}
-## Isolierte Platte
+::: {#exr-quadratische-platte}
+## Quadratische Platte
 
-Mit den Funktionen aus der Aufgabe „Element-Wärmeleitfähigkeitsmatrix und Quellvektor“ berechnen Sie nun zum ersten Mal eine Temperaturverteilung. Wir betrachten eine quadratische Platte mit der Seitenlänge 1, der Wärmeleitfähigkeit $\lambda = 1$ und der Wärmequelle $w = 1$ (wir rechnen ohne Einheiten). Der Rand der Platte ist überall isoliert, es ist also $q_n = 0$ auf dem ganzen Rand. Der Rand trägt deshalb nichts zum Gleichungssystem bei, und es gibt nichts weiter zu tun.
+Berechnen Sie die Temperaturverteilung in einer quadratischen Platte mit der Seitenlänge 1, der Wärmeleitfähigkeit $\lambda = 1$ und der Wärmequelle $w = 1$.
 
 ### Gleichungssystem
 
-Im Notebook werden die Parameter festgelegt und ein Netz aus 32 Dreieckselementen erzeugt. Speichern Sie die Funktionen `heat_ke` und `heat_re` im Netz und stellen Sie mit `assemble_kr` das Gleichungssystem auf.
+Speichern Sie `heat_ke` und `heat_re` im vorgegebenen Netz und stellen Sie mit `assemble_kr` das Gleichungssystem auf.
 
 ### Lösen
 
-Lösen Sie das Gleichungssystem und sehen Sie sich die Knotentemperaturen an. Was fällt Ihnen auf?
+Lösen Sie das Gleichungssystem. Was fällt Ihnen auf?
 
 ### Woran es liegt
 
-Berechnen Sie $\mathbf{K} \, \mathbf{1}$ mit dem Vektor $\mathbf{1} = (1, \ldots, 1)\mtran$, der an allen Knoten den Wert 1 hat, und die Summe der Einträge von $\mathbf{r}$. Was bedeuten die Ergebnisse für das Gleichungssystem? Was erhalten Sie, wenn Sie alle Gleichungen addieren? Was bedeutet das physikalisch, und welchen Zusammenhang sehen Sie zum Teil „Isolierter Rand“ der Aufgabe „Wärmeabgabe an die Umgebung“?
-
-Tipp: Die Matrix $\mathbf{K}$ ist symmetrisch.
+Berechnen Sie $\mathbf{K} \, \mathbf{1}$ mit $\mathbf{1} = (1, \ldots, 1)\mtran$. Was bedeutet das Ergebnis? Welches Randwertproblem haben Sie gelöst?
 :::

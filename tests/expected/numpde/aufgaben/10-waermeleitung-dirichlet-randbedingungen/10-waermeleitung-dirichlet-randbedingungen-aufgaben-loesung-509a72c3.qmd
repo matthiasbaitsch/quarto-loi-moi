@@ -27,6 +27,7 @@ include("src/heat.jl")
 update_theme!(colormap=:acton)
 import CairoMakie
 CairoMakie.update_theme!(colormap=:acton)
+
 ```
 
 ::: {#exr-kreisscheibe}
@@ -34,8 +35,8 @@ CairoMakie.update_theme!(colormap=:acton)
 
 ### Netz
 
-::: {.lm-solution}
 ```{julia}
+#| include: false
 m = Mesh("""
 SetFactory("OpenCASCADE");
 
@@ -50,9 +51,8 @@ MeshSize{:} = 0.2;
 // Create mesh
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
 ```
-:::
 
 ### Temperaturverteilung
 
@@ -61,9 +61,9 @@ Parameter
 
 ```{julia}
 p = (
-    r = 2.2,
-    λ = 2.19,
-    w = 1.96
+    r=2.2,
+    λ=2.19,
+    w=1.96
 )
 ```
 
@@ -84,7 +84,7 @@ apply_dirichlet_bcs!(K, r, group(m, :boundarynodes))
 Gleichungssystem lösen
 
 ```{julia}
-θHat =  K \ r;
+θHat = K \ r;
 ```
 
 Vergleich mit der exakten Lösung
@@ -101,7 +101,7 @@ println("                             Error = ", 100 * abs(thetaMaxH - thetaMax)
 Temperaturverteilung
 
 ```{julia}
-mplot(m, θHat, edgesvisible=true, edgecolor=:black) |> mconf()
+mplot(m, θHat, edgesvisible=true, edgecolor=:black)
 ```
 :::
 
@@ -111,8 +111,8 @@ mplot(m, θHat, edgesvisible=true, edgecolor=:black) |> mconf()
 ```{julia}
 using SparseArrays
 KSparse = sparse(K)
-@time That =  K \ r;
-@time That =  KSparse \ r;
+@time That = K \ r;
+@time That = KSparse \ r;
 ```
 
 ```{julia}
@@ -134,7 +134,7 @@ sp
 θ = p.w / (4 * p.λ) * (p.r^2 .- [norm(coordinates(m, i))^2 for i = 1:nnodes(m)])
 e = abs.(θHat - θ)
 println("Maximum error: ", maximum(e))
-mplot(m, e) |> mconf()
+mplot(m, e)
 ```
 :::
 :::
@@ -142,10 +142,8 @@ mplot(m, e) |> mconf()
 ::: {#exr-inhomogene-materialeigenschaften}
 ## Inhomogene Materialeigenschaften
 
-::: {.lm-solution}
-Netz
-
 ```{julia}
+#| include: false
 m = Mesh("""
 SetFactory("OpenCASCADE");
 
@@ -160,9 +158,10 @@ Physical Curve("ΓD") = {2, 4, 6, 8, 9, 10};
 MeshSize{:} = 0.025;
 Mesh 2;
 """)
-mplot(m, edgesvisible=true) |> mconf()
+mplot(m, edgesvisible=true)
 ```
 
+::: {.lm-solution}
 Problem definieren
 
 ```{julia}
@@ -176,13 +175,13 @@ Gleichungssystem aufstellen und lösen
 ```{julia}
 K, r = assemble_kr(m)
 apply_dirichlet_bcs!(K, r, m.groups[:ΓD0]);
-θHat =  K \ r;
+θHat = K \ r;
 ```
 
 Temperaturverteilung
 
 ```{julia}
-mplot(m, θHat) |> mconf()
+mplot(m, θHat)
 ```
 :::
 :::

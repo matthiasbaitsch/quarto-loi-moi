@@ -13,14 +13,6 @@ subtitle: 'Statistik mit KI: Der Posit Assistant'
 ### Posit Assistant verbinden
 
 ### Testen
-
-::: {.lm-solution}
-```{r}
-R.version.string
-```
-
-Posit Assistant sollte dazu Code in Ihrer R-Session ausführen. Antwortet er, ohne nachzusehen, dann rät er.
-:::
 :::
 
 ```{r}

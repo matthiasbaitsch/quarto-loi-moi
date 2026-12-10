@@ -3,14 +3,6 @@ title: Aufgabenblatt 11
 subtitle: 'Statistik mit KI: Der Posit Assistant'
 ---
 
-## Zugang einrichten
-
-### Testen
-
-```{r}
-
-```
-
 ```{r}
 #| label: setup
 #| include: false

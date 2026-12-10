@@ -88,12 +88,11 @@ h = 0.2
 
 ### Vier Schritte ausgeschrieben
 
-Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen tragen Sie in das Array `y` ein, in dem der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y[1] = y[0] + h * F(x[0], y[0])`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand und stellen Sie die Näherungen zusammen mit der exakten Lösung in einem Plot dar.
+Berechnen Sie mit dem Euler-Verfahren die Näherungen $y_1, \dots, y_4$ an den Stellen $x_1, \dots, x_4$. Die Stellen stehen im Array `x`, die Näherungen hängen Sie an die Liste `y` an, in der der Anfangswert $y_0 = 1$ schon steht. Schreiben Sie jeden Schritt als eigene Zeile, der erste lautet `y.append(y[0] + h * F(x[0], y[0]))`. Vergleichen Sie $y_1$ mit Ihrer Rechnung von Hand und stellen Sie die Näherungen zusammen mit der exakten Lösung in einem Plot dar.
 
 ```{python}
 x = np.array([0.0, 0.2, 0.4, 0.6, 0.8])
-y = np.zeros(5)
-y[0] = 1
+y = [1]
 ```
 
 ::: {.lm-scaffold}
@@ -104,11 +103,11 @@ y[0] = 1
 
 ::: {.lm-solution}
 ```{python}
-y[1] = y[0] + h * F(x[0], y[0])
-y[2] = y[1] + h * F(x[1], y[1])
-y[3] = y[2] + h * F(x[2], y[2])
-y[4] = y[3] + h * F(x[3], y[3])
-print(y)
+y.append(y[0] + h * F(x[0], y[0]))
+y.append(y[1] + h * F(x[1], y[1]))
+y.append(y[2] + h * F(x[2], y[2]))
+y.append(y[3] + h * F(x[3], y[3]))
+print(np.array(y))
 
 xe = np.linspace(0, 0.8, 100)
 plt.plot(xe, y_exact(xe), color="black", label="exakt")
@@ -120,7 +119,7 @@ plt.show()
 
 ### Schleife
 
-Berechnen Sie die Näherungen jetzt für $0 \leq x \leq 2$ in einer Schleife. Bestimmen Sie dazu zuerst die Anzahl der Schritte $N$ und legen Sie die Arrays `x` und `y` an. Prüfen Sie, dass die ersten Näherungen mit denen aus dem vorigen Teil übereinstimmen.
+Berechnen Sie die Näherungen jetzt für $0 \leq x \leq 2$ in einer Schleife. Bestimmen Sie dazu zuerst die Anzahl der Schritte $N$ und legen Sie das Array `x` und die Liste `y` an. Prüfen Sie, dass die ersten Näherungen mit denen aus dem vorigen Teil übereinstimmen.
 
 ::: {.lm-scaffold}
 ```{python}
@@ -133,11 +132,10 @@ Berechnen Sie die Näherungen jetzt für $0 \leq x \leq 2$ in einer Schleife. Be
 x0, xe = 0, 2
 N = round((xe - x0) / h)
 x = x0 + h * np.arange(N + 1)
-y = np.zeros(N + 1)
-y[0] = 1
+y = [1]
 for i in range(N):
-    y[i + 1] = y[i] + h * F(x[i], y[i])
-print(y)
+    y.append(y[i] + h * F(x[i], y[i]))
+print(np.array(y))
 ```
 :::
 
@@ -170,7 +168,7 @@ Code für `euler` im Anhang.
 
 ::: {.callout-tip title="Tipps für Python"}
 - Die Anzahl der Schritte ist $N = (x_e - x_0) / h$, gerundet mit `round`. Die Stellen erhalten Sie mit `x0 + h * np.arange(N + 1)`.
-- Legen Sie für die Näherungen ein Array `y = np.zeros(N + 1)` an und berechnen Sie in einer Schleife `y[i + 1]` aus `y[i]`.
+- Legen Sie für die Näherungen eine Liste `y = [y0]` an und hängen Sie in einer Schleife mit `y.append(...)` die Näherung an, die Sie aus `y[i]` berechnen. Am Ende wandeln Sie die Liste mit `np.array(y)` in ein Array um, das gibt `print` auch übersichtlicher aus.
 - Eine Funktion übergeben Sie wie jeden anderen Wert, zum Beispiel `F` nach `def F(x, y): ...`.
 :::
 :::
@@ -487,48 +485,45 @@ import numpy as np
 
 
 # Numerische Lösung von Anfangswertproblemen y' = F(x, y), y(x0) = y0 auf dem Intervall I = [x0, xe] mit der
-# Schrittweite h. Rückgabe sind die Stellen x_0, ..., x_N und die Näherungen y_0, ..., y_N. Ist y0 ein Vektor
-# (System von Differentialgleichungen), dann enthält jede Zeile von y die Näherung an einer Stelle.
-
-
-def grid(I, h, y0):
-    """Stellen x_0, ..., x_N und Feld für die Näherungen mit y_0 in der ersten Zeile"""
-    N = round((I[1] - I[0]) / h)
-    x = I[0] + h * np.arange(N + 1)
-    y = np.zeros((N + 1,) + np.shape(y0))
-    y[0] = y0
-    return x, y
+# Schrittweite h. Rückgabe sind die Stellen x_0, ..., x_N und die Näherungen y_0, ..., y_N. Die Näherungen werden
+# in einer Liste gesammelt und am Ende in ein Array umgewandelt.
 
 
 def euler(F, I, h, y0):
     """Explizites Euler-Verfahren"""
-    x, y = grid(I, h, y0)
-    for i in range(len(x) - 1):
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = [y0]
+    for i in range(N):
         k = F(x[i], y[i])
-        y[i + 1] = y[i] + h * k
-    return x, y
+        y.append(y[i] + h * k)
+    return x, np.array(y)
 
 
 def halbschritt(F, I, h, y0):
     """Halbschrittverfahren"""
-    x, y = grid(I, h, y0)
-    for i in range(len(x) - 1):
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = [y0]
+    for i in range(N):
         k1 = F(x[i], y[i])
         k2 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k1)
-        y[i + 1] = y[i] + h * k2
-    return x, y
+        y.append(y[i] + h * k2)
+    return x, np.array(y)
 
 
 def rungekutta(F, I, h, y0):
     """Runge-Kutta-Verfahren vierter Ordnung"""
-    x, y = grid(I, h, y0)
-    for i in range(len(x) - 1):
+    N = round((I[1] - I[0]) / h)
+    x = I[0] + h * np.arange(N + 1)
+    y = [y0]
+    for i in range(N):
         k1 = F(x[i], y[i])
         k2 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k1)
         k3 = F(x[i] + 0.5 * h, y[i] + 0.5 * h * k2)
         k4 = F(x[i] + h, y[i] + h * k3)
-        y[i + 1] = y[i] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
-    return x, y
+        y.append(y[i] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4))
+    return x, np.array(y)
 
 
 def plot_slope_field(F, xrange, yrange, delta, ax=None):

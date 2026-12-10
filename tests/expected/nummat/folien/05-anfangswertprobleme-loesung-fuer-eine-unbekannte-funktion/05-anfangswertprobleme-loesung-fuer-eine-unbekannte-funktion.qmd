@@ -135,13 +135,9 @@ $$
 
 - Zuwachs $h \cdot F(x_i, y_i)$ approximiert das Integral, aber recht grob
 
-## Halbschrittverfahren: Idee
-
-![](bilder/halbschritt-integration.svg){width="75%"}
-
-- Wert von $y'$ in der Mitte des Intervalls approximiert die Fläche viel besser
-
-- $y(x_{i+0.5})$ ist unbekannt: Näherung mit einem halben Euler-Schritt
+```{=typst}
+#notiz("notizen/02 - Lösung für eine unbekannte Funktion.pdf", 5)
+```
 
 ## Halbschrittverfahren
 

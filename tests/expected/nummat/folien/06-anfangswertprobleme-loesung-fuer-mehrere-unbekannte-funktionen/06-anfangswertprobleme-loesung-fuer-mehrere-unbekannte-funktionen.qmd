@@ -1,0 +1,308 @@
+---
+title: 'Anfangswertprobleme: Lösung für mehrere unbekannte Funktionen'
+---
+
+```{python}
+#| include: false
+import sys; from pathlib import Path; exec(open(Path(sys.prefix).parent / "_setup.py").read())
+
+
+def v(t, x):
+    # Velocity field of the flow, x[0] and x[1] may be arrays of coordinates
+    s = (50 - x[1] ** 2) / 50
+    return np.array([s * (2 + np.sin(x[0])), s * np.cos(np.pi / 10 * t) * np.sin(x[0])])
+```
+
+# Mit dem Strom: Partikel in einer Strömung
+
+## Partikel in Strömungen
+
+[]{.down30}
+
+![](bilder/partikel-star-ccm.jpg){width="29%"} ![](bilder/partikel-windfinder.png){width="29%"} ![](bilder/partikel-meeresstroemungen.jpg){width="38%"}
+
+[]{.down20}
+
+Möglichkeiten, die Bewegung von Partikeln in einem Strömungsfeld zu visualisieren
+
+Quellen: STAR-CCM+, windfinder.com, cmatc.cn
+
+## Zwei Betrachtungsweisen
+
+[]{.down30}
+
+[Lagrangesche Betrachtungsweise]{.neuerbegriff} (nach Joseph-Louis Lagrange, 1736–1813)
+
+- Partikel gedanklich markieren und seinen Weg über die Zeit beschreiben
+
+- Sinnvoll für einen einzelnen Punkt oder einen elastischen Körper, für eine Strömung zu unhandlich
+
+[]{.down20}
+
+[Eulersche Betrachtungsweise]{.neuerbegriff}
+
+- Für einen festen Ort beschreiben, mit welcher Geschwindigkeit und in welcher Richtung Partikel dort vorbeifließen
+
+- Strömung als Vektorfeld $\mathbf{v}(\mathbf{x}, t)$, kann sich mit der Zeit ändern
+
+[]{.down20}
+
+Kurios: Die lagrangesche Betrachtungsweise stammt von Euler, die eulersche von d'Alembert
+
+## Ein Strömungsfeld
+
+:::: {.columns}
+::: {.column width="50%"}
+[]{.down20}
+
+Ebenes Strömungsfeld auf $[0, 20] \times [-5, 5]$ (Gebiet von $\SI{20}{\metre}$ auf $\SI{10}{\metre}$)
+
+$$
+  \mathbf{v}(\mathbf{x}, t)
+  =
+  \frac{50 - x_2^2}{50}
+  \mmat{
+    2 + \sin(x_1) \\[1ex]
+    \cos(\pi / 10 \cdot t) \cdot \sin(x_1)
+  }
+$$
+
+- Strömungsfeld bekannt (die Simulation der Strömung ist eine wesentlich schwierigere Aufgabe)
+
+- Farbe: Fließgeschwindigkeit, Weiß entspricht $\SI{3}{\metre\per\second}$
+:::
+::: {.column width="50%"}
+```{python}
+#| fig-width: 3.8
+#| fig-height: 4.4
+fine = np.meshgrid(np.linspace(0, 20, 200), np.linspace(-5, 5, 100))
+coarse = np.meshgrid(np.linspace(0, 20, 30), np.linspace(-5, 5, 15))
+
+fig, axs = plt.subplots(3, 1, sharex=True, layout="constrained")
+for ax, t in zip(axs, [0, 5, 10]):
+    vf = v(t, fine)
+    vc = v(t, coarse)
+    c = ax.contourf(*fine, np.hypot(*vf), levels=np.linspace(0, 3, 31), cmap="bone", extend="max")
+    ax.quiver(*coarse, *vc, color="red", angles="xy", scale_units="xy", scale=4.5)
+    ax.set_aspect("equal")
+    ax.grid(False)
+    ax.set_title(f"$t = {t}\\,\\mathrm{{s}}$")
+    ax.set_ylabel("$x_2$")
+axs[-1].set_xticks(np.arange(0, 21, 5))
+axs[-1].set_xlabel("$x_1$")
+fig.colorbar(c, ax=axs, label="Geschwindigkeit in m/s", shrink=0.5, ticks=[0, 1, 2, 3])
+plt.show()
+```
+:::
+::::
+
+## Weg eines Partikels Schritt für Schritt
+
+Start zum Zeitpunkt $t = 0$ an der Stelle $\mathbf{x}_0 = (0, 0)\mtran$, Zeitschrittweite $\Delta t = \SI{2}{\second}$
+
+Annahme: Im Zeitschritt bewegt sich das Partikel mit der Geschwindigkeit vom Anfang des Schritts
+
+$$
+\begin{aligned}
+  \mathbf{v}_0 &= \mathbf{v}((0, 0)\mtran, 0) = \mmat{2 \\ 0} \\
+  \mathbf{x}_1 &= \mathbf{x}_0 + \Delta t \cdot \mathbf{v}_0 = \mmat{0 \\ 0} + 2 \cdot \mmat{2 \\ 0} = \mmat{4 \\ 0} \\
+  \mathbf{v}_1 &= \mathbf{v}((4, 0)\mtran, 2) = \mmat{1.2432 \\ -0.6123} \\
+  \mathbf{x}_2 &= \mathbf{x}_1 + \Delta t \cdot \mathbf{v}_1 = \mmat{4 \\ 0} + 2 \cdot \mmat{1.2432 \\ -0.6123} = \mmat{6.4864 \\ -1.2245}
+\end{aligned}
+$$
+
+## Weg eines Partikels
+
+![](bilder/flowfield-steps.svg){width="75%"}
+
+- Fortsetzen, bis das Partikel das Gebiet verlässt: leicht zu programmieren
+
+# Mehrere Funktionen gesucht: Systeme von Differentialgleichungen
+
+## Partikelbahn als Differentialgleichung
+
+[]{.down20}
+
+Geschwindigkeit des Partikels gleich Geschwindigkeit der Strömung an seinem Ort
+
+$$
+  \dot{\mathbf{x}}(t) = \mathbf{v}(\mathbf{x}(t), t)
+  \quad\text{mit}\quad
+  \mathbf{x}(0) = \mmat{0 \\ 0}
+$$
+
+In Komponenten
+
+$$
+  \begin{aligned}
+    \dot{x}_1(t) & = \frac{50 - (x_2(t))^2}{50} \cdot (2 + \sin(x_1(t))) \\
+    \dot{x}_2(t) & = \frac{50 - (x_2(t))^2}{50} \cdot \cos(\pi / 10 \cdot t) \cdot \sin(x_1(t))
+  \end{aligned}
+$$
+
+- Zwei unbekannte Funktionen $x_1$ und $x_2$, die Gleichungen sind gekoppelt
+
+## Vergleich mit einer unbekannten Funktion
+
+[]{.down30}
+
+:::: {.columns}
+::: {.column width="50%"}
+Partikel in der Strömung
+
+$$
+  \dot{\mathbf{x}}(t) = \mathbf{v}(\mathbf{x}(t), t), \quad \mathbf{x}(0) = \mathbf{x}_0
+$$
+
+$$
+  \mathbf{x}_{i+1} = \mathbf{x}_i + \Delta t \cdot \mathbf{v}(\mathbf{x}_i, t_i)
+$$
+:::
+::: {.column width="50%"}
+Eine unbekannte Funktion
+
+$$
+  y'(x) = F(x, y(x)), \quad y(x_0) = y_0
+$$
+
+$$
+  y_{i+1} = y_i + h \cdot F(x_i, y_i)
+$$
+:::
+::::
+
+[]{.down30}
+
+- Bis auf die Bezeichnungen kein grundlegender Unterschied
+
+## System von Differentialgleichungen
+
+::: {#def-system}
+## System von Differentialgleichungen
+
+Ein Satz von Gleichungen der Form
+$$
+  \begin{aligned}
+    y_1'(x) & = F_1(x, (y_1(x), y_2(x), \dots, y_n(x))) \\
+    y_2'(x) & = F_2(x, (y_1(x), y_2(x), \dots, y_n(x))) \\
+    & \;\; \vdots \\
+    y_n'(x) & = F_n(x, (y_1(x), y_2(x), \dots, y_n(x)))
+  \end{aligned}
+$$
+heißt [System von Differentialgleichungen]{.neuerbegriff} erster Ordnung. Gesucht sind also $n$ Funktionen $y_1, y_2, \dots, y_n: \R \to \R$, deren Ableitungen von $x$ und im Allgemeinen von allen Funktionswerten $y_1(x), y_2(x), \dots, y_n(x)$ abhängen. Zusammen mit den Anfangswerten $y_1(x_0) = y_{10}, \; y_2(x_0) = y_{20}, \; \dots, y_n(x_0) = y_{n0}$ ergibt sich ein Anfangswertproblem erster Ordnung mit $n$ unbekannten Funktionen.
+:::
+
+## Vektorschreibweise
+
+[]{.down20}
+
+$$
+  \mathbf{y}(x)
+  =
+  \mmat{y_1(x) \\ y_2(x) \\ \vdots \\ y_n(x)}
+  \quad\text{und}\quad
+  \mathbf{F}(x, \mathbf{y})
+  =
+  \mmat{
+    F_1(x, \mathbf{y}) \\
+    F_2(x, \mathbf{y}) \\
+    \vdots \\
+    F_n(x, \mathbf{y})
+  }
+$$
+
+mit $\mathbf{y} : \R \to \R^n$ und $\mathbf{F} : \R \times \R^n \to \R^n$
+
+Anfangswertproblem
+
+$$
+  \mathbf{y}'(x) = \mathbf{F}(x, \mathbf{y}(x))
+  \quad\text{mit}\quad
+  \mathbf{y}(x_0) = \mathbf{y}_0
+$$
+
+- Bis auf den Fettdruck wie bei einer unbekannten Funktion
+
+- Beschreibt die gesuchte Funktion eine zeitabhängige Position: $x_i$ statt $y_i$ und $t$ statt $x$
+
+## Das Partikel als Anfangswertproblem
+
+$$
+  \dot{\mathbf{x}}(t) = \mathbf{F}(t, \mathbf{x}(t))
+  \quad\text{mit}\quad
+  \mathbf{F}(t, \mathbf{x})
+  =
+  \frac{50 - x_2^2}{50}
+  \mmat{
+    2 + \sin(x_1) \\[1ex]
+    \cos(\pi / 10 \cdot t) \cdot \sin(x_1)
+  }
+  \quad\text{und}\quad
+  \mathbf{x}(0)
+  =
+  \mmat{0 \\[1ex] 0}
+$$
+
+```{python}
+#| fig-width: 6
+#| fig-height: 2.6
+from matplotlib.collections import LineCollection
+
+# Runge-Kutta method with h = 0.1 for all particles at once, x[i] holds the positions at time t[i] as columns,
+# start points also below the domain, these particles enter it from below
+h = 0.1
+t = np.linspace(0, 60, 601)
+x = np.zeros((len(t), 2, 49))
+x[0, 1] = np.linspace(-7, 5, 49)
+for i in range(len(t) - 1):
+    k1 = v(t[i], x[i])
+    k2 = v(t[i] + h / 2, x[i] + h / 2 * k1)
+    k3 = v(t[i] + h / 2, x[i] + h / 2 * k2)
+    k4 = v(t[i] + h, x[i] + h * k3)
+    x[i + 1] = x[i] + h / 6 * (k1 + 2 * k2 + 2 * k3 + k4)
+
+# Paths in pieces of 1 s, colored by the time at the start of the piece
+pieces = [
+    x[i : i + 11, :, j] for j in range(x.shape[2]) for i in range(0, len(t) - 1, 10)
+]
+
+fig, ax = plt.subplots(layout="constrained")
+lines = ax.add_collection(LineCollection(pieces, cmap="cool", linewidth=0.8))
+lines.set_array(np.tile(t[:-1:10], x.shape[2]))
+lines.set_clim(0, 10)
+ax.set_aspect("equal")
+ax.set_xlim(0, 20)
+ax.set_ylim(-5, 5)
+ax.set_xticks(np.arange(0, 21, 5))
+ax.set_xlabel("$x_1$")
+ax.set_ylabel("$x_2$")
+fig.colorbar(
+    lines, ax=ax, label="Zeit in s", extend="max", shrink=0.6, ticks=np.arange(0, 21, 5)
+)
+plt.show()
+```
+
+Pfade von Partikeln, die sich zum Zeitpunkt $t = 0$ auf der $x_2$-Achse befinden
+
+## Explizites Euler-Verfahren für Systeme
+
+[]{.down30}
+
+::: {#def-euler-system}
+## Explizites Euler-Verfahren für Systeme
+
+$$
+  \begin{aligned}
+    \mathbf{k} &= \mathbf{F}(x_i, \mathbf{y}_i) \\[1ex]
+    \mathbf{y}_{i+1} &= \mathbf{y}_i + h \cdot \mathbf{k}
+  \end{aligned}
+$$
+:::
+
+[]{.down20}
+
+- Weg des Partikels Schritt für Schritt: Euler-Verfahren mit $h = \Delta t$
+
+- Unterschied zu einer unbekannten Funktion: Vektoren statt Zahlen
+
+- Halbschritt- und Runge-Kutta-Verfahren genauso, nur mit Vektoren

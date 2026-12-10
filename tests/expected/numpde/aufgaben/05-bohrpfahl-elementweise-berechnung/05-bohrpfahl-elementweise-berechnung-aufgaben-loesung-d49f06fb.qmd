@@ -213,7 +213,7 @@ Der Code funktioniert nur für ein uniformes Netz mit fortlaufender Nummerierung
 ::: {.lm-solution}
 ```{julia}
 m = Mesh(0 .. 20, 4)
-mplot(m) |> mconf()
+mplot(m)
 ```
 :::
 

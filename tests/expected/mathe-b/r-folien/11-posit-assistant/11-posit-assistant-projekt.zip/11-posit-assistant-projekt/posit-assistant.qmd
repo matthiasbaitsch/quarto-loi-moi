@@ -164,7 +164,7 @@ Weitere Informationen: <https://www.oski.nrw/inference/>
 
 []{.down40}
 
-![](bilder/posit-assistant-chat.svg){width=60%}
+![TODO](bilder/posit-assistant-chat.png){width=60%}
 
 []{.down40}
 
@@ -178,7 +178,7 @@ Weitere Informationen: <https://www.oski.nrw/inference/>
 
 ::::: columns
 ::: {.column width="55%"}
-![](bilder/posit-assistant-freigabe.svg)
+![TODO](bilder/posit-assistant-chat.png){width=60%}
 :::
 
 ::: {.column width="45%"}
