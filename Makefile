@@ -53,7 +53,7 @@ render-r-topics: examples
 # pyproject.toml and uv.lock are symlinks to numMat's; Jupyter is in its group `render`
 render-nummat: examples
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/aufgaben --execute-daemon 300
-	quarto render examples/nummat/lernpfad/folien --execute-daemon 300
+	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/folien --execute-daemon 300
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/skript --execute-daemon 300
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/veranstaltung --execute-daemon 300
 
