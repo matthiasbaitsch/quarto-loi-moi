@@ -320,12 +320,10 @@ Remarks:
 ```mermaid
 classDiagram
   direction TD
-  ItemSheetMaker ..> ItemSheet : fills
   JobPlanner --> Collection
   JobPlanner --> SourceMaterial
   JobPlanner --> ItemSheetMaker
   JobPlanner ..> Job : creates
-  Job --> ItemSheet
   class JobPlanner {
     collection: Collection
     sourceMaterial: SourceMaterial
@@ -334,21 +332,13 @@ classDiagram
     jobs() Job[]
   }
   class ItemSheetMaker {
-    words: Record
-    name: string
-    folderName: string
-    baseName: string
-    site: string
-    make(k, kit, settings) ItemSheet
-  }
-  class ItemSheet {
-    <<type>>
-    Record of string
+    settings: CollectionSettings
+    make(k, kit, item) Record
   }
   class Job {
     <<interface>>
     kit: SourceKit
-    sheet: ItemSheet
+    sheet: Record
   }
 ```
 
@@ -356,7 +346,7 @@ Remarks:
 
 - `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the item sheet maker the item sheets. `jobs()` returns a job for each item, without items one per block of `sourceMaterial.defaultBlocks(subfolder)`, numbered from `first-number`.
 - `ItemSheetMaker`: the words in the collection's language, the title pattern and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `title` and `part-title` (from the item's settings, otherwise from the kit), `full-title` (from its pattern, otherwise both titles), `title-slug` (from `full-title`), `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`. The patterns (`full-title`, `name`, `folder-name`, `base-name`) from the item's settings, otherwise from `each-item`.
-- `ItemSheet`: a `Record`; the recipe passes it to `ReplacePlaceholders`.
+- The item sheet: a plain `Record<string, string>` (placeholder → value), no type of its own, as it would check nothing; the recipe adds the provided placeholders and passes it to the actions and `ReplacePlaceholders`.
 
 ### Recipe and Action classes
 
@@ -368,6 +358,7 @@ classDiagram
   DocumentAction <|-- QuartoFileAction
   DocumentAction <|-- NotebookAction
   Action <|-- ArchiveAction
+  Action <|-- ZipFoldersAction
   Action ..> ItemFolder : writes into
   class Recipe {
     procedure: Action[]
@@ -376,19 +367,19 @@ classDiagram
   }
   class Action {
     <<abstract>>
-    name: string
-    provides: string?
-    file(sheet: ItemSheet) string
-    runs(kit: SourceKit) bool
-    run(kit: SourceKit, sheet: ItemSheet, folder: ItemFolder)
+    -providesKey: string?
+    files(kit: SourceKit, sheet: Record) string[]
+    providedPlaceholder(kit: SourceKit, sheet: Record) Record
+    run(kit: SourceKit, sheet: Record, folder: ItemFolder)
   }
   class DocumentAction {
     <<abstract>>
+    name: string
     title: string?
     subtitle: string?
     heading: string?
     process: string[]
-    document(source: QmdDocument, kit: SourceKit, sheet: ItemSheet, links: Record) QmdDocument
+    document(source: QmdDocument, kit: SourceKit, sheet: Record, links: Record) QmdDocument
   }
   class QuartoFileAction {
     links: Record
@@ -398,7 +389,11 @@ classDiagram
     from: string
   }
   class ArchiveAction {
+    name: string
     add: Record[]
+  }
+  class ZipFoldersAction {
+    from: string
   }
   class ItemFolder {
     folder: string
@@ -414,11 +409,15 @@ classDiagram
 Remarks:
 
 - `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set, `heading` as the first line; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
-- `QuartoFileAction` copies the folders `copy-folders` of the subfolders next to the written file (from `SettingsResolver` through `Recipe.read` and `createAction`), and the special folders `src/` and `zip/<name>/` → `<name>.zip`, both not into work files; inside them without names starting with `_` or `.`, `…_files` and `…_cache`, following symlinks under the link's name (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
+- `QuartoFileAction` copies the folders `copy-folders` of the subfolders next to the written file (from `SettingsResolver` through `Recipe.read` and `createAction`), and the special folder `src/`, not into work files; inside them without names starting with `_` or `.`, `…_files` and `…_cache`, following symlinks under the link's name (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
-- `NotebookAction` writes only the zipped notebook, no folders; `runs(kit)` false for a kit without code cells in `from` (`true` for every other action)
+- `NotebookAction` writes only the zipped notebook, no folders; nothing for a kit without code cells in `from`
+- An action with nothing to do for a kit does nothing: `files()` empty, `run()` without effect; no separate check
+- `Action.files()`: the files the action writes, relative to the item folder, known before it runs (from kit and item sheet); not the files copied next to them (images, `copy-folders`), and also a file a later action removes (a Quarto file in a folder that `archive` zips)
+- `Action.providedPlaceholder()`: a record with the placeholder of `provides` (private `providesKey`) and the file of `files()` as its value; empty without `provides` or without a file. An action either provides a placeholder and writes at most one file, or it writes any number of files and provides nothing: `ZipFoldersAction` rejects `provides` when the recipe is read
+- `DocumentAction` and `ArchiveAction` write one file, named by `name`; `ZipFoldersAction` writes one zip per folder in `from`, named after the folder (the zips of `zip/` belonged to `QuartoFileAction` before, written once per Quarto file, also into a project of `slides-with-project`)
 - `ItemFolder`: all writing into the folder of the item; error if a file of the same name differs (possible when an item has several building blocks); `ArchiveAction` zips a folder an earlier action filled
-- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ItemFolder` (`shelfFolder` plus `${folder-name}`), takes the actions that run for the kit (`runs`), adds their values from `provides` to the item sheet (`file()` of the action), runs them in order in that folder
+- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ItemFolder` (`shelfFolder` plus `${folder-name}`), adds `providedPlaceholder()` of every action to the item sheet, runs them in order in that folder
 
 ### Book
 
@@ -436,7 +435,7 @@ Remarks:
 
 - A collection whose Quarto project is a book; each item a chapter
 - `make()`: the collection's, then the chapters as `_chapters.yml` on the shelf, read by the collection's `_quarto.yml` through `metadata-files`; Quarto reads it after the pre-render
-- `chapters()`: Quarto's `book: chapters:`, paths relative to the collection folder: `index.qmd`, the files of the `QuartoFileAction`s of each item (`file()`), consecutive items with the same `part-title` in one part, then the other `.qmd` files of the collection folder in name order
+- `chapters()`: Quarto's `book: chapters:`, paths relative to the collection folder: `index.qmd`, the files of the `QuartoFileAction`s of each item (`files()`), consecutive items with the same `part-title` in one part, then the other `.qmd` files of the collection folder in name order
 
 ### Teacher link pages
 
@@ -456,7 +455,7 @@ Remarks:
 
 - Written by `write-teacher-link-pages.ts`, not by the pre-render: a render makes only its own collection, an error in another collection does not stop it
 - Collections from `learningMaterial.collections()`, the items of each from `new JobPlanner(collection).jobs()`
-- Per item: the actions of the recipe with a `teacher-link-pages-label` (filled from the item sheet), the path from `file()` in `c/${folder-name}/`, `.qmd` becomes the extension of `link-format`, or the other one (`.html`, `.pdf`) if only that file was rendered (e.g. numMat's course slides, one Typst, one Reveal.js)
+- Per item: the actions of the recipe with a `teacher-link-pages-label` (filled from the item sheet), the path from `files()` in `c/${folder-name}/`, `.qmd` becomes the extension of `link-format`, or the other one (`.html`, `.pdf`) if only that file was rendered (e.g. numMat's course slides, one Typst, one Reveal.js)
 - A book: one link to `index.html` in the output folder, labelled with `bookTitle`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
 
@@ -470,6 +469,7 @@ Remarks:
 - **Copied by whitelist.** Only the images a document references and the folders named in `copy-folders`; before, every folder except those starting with `_`, so originals and design files needed `_orig/`, `_source/`, and images of solutions landed in the work files unless they were in a `_` folder.
 - **Settings resolved in one place.** `SettingsResolver` follows the usual layered configuration (sources in a fixed order, the first value wins, then typed and checked), without a generic framework: about a dozen settings, and some defaults depend on other values.
 - **Steps only change content.** How a document is written (Quarto file, zipped notebook) is an action (`QuartoFileAction`, `NotebookAction`), not a step.
+- **`zip-folders` separate from `archive`.** `archive` zips one folder that earlier actions filled on the shelf, plus `add`, under one name from the recipe; `zip-folders` zips folders of the source material as they are, one zip each, named after the folder. One action with two modes (`from` vs. `name` and `add`) would be harder to read.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.
 
 ## Development

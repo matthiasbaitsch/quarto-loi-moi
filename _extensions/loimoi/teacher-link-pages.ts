@@ -89,11 +89,13 @@ ${sections.join("\n\n")}
     );
     // The shelf as rendered by Quarto
     const renderedFolder = join(settings.outputFolder, relative(collection.folder, settings.shelfFolder));
-    const itemLinks = new JobPlanner(collection).jobs().map(({ sheet }) => {
-      const files = linked.map((action) => ({
-        label: replacePlaceholders(action.teacherLinkPagesLabel as string, sheet),
-        file: renderedFile(join(renderedFolder, sheet["folder-name"], action.file(sheet)), settings.linkFormat),
-      }));
+    const itemLinks = new JobPlanner(collection).jobs().map(({ kit, sheet }) => {
+      const files = linked.flatMap((action) =>
+        action.files(kit, sheet).map((file) => ({
+          label: replacePlaceholders(action.teacherLinkPagesLabel as string, sheet),
+          file: renderedFile(join(renderedFolder, sheet["folder-name"], file), settings.linkFormat),
+        }))
+      );
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
     });
     return { name: basename(collection.folder), site: settings.site, items: itemLinks };

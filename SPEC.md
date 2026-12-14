@@ -165,7 +165,8 @@ Remarks:
 - Copied next to each written Quarto file (a zipped notebook contains only the notebook); other folders are not copied (e.g. originals of images, design files):
   - the images the document references (`![](…)`), from wherever they lie in the subfolders; each document its own, so images of solutions stay out of the work files
   - the folders named in `copy-folders` (default `data`, `daten`, `scripts`, `skripte`: what code reads; `notizen`: handwritten notes shown on slides), also into the work files; inside them, names starting with `_` or `.` left out
-  - the special folders `src/` (code of the solution) and `zip/<name>/` (extra download, becomes `<name>.zip`), both not into the work files
+  - the special folder `src/` (code of the solution), not into the work files
+- A folder `zip/<name>/` in a subfolder is an extra download (e.g. a folder structure to set up, a file for another program): the action `zip-folders` makes it `<name>.zip` in the item folder
 - A symlink followed, its content copied under the link's name (e.g. `folien/daten → ../skript/daten`, slides using the data of the notes); error if two subfolders of the item have a file of the same name that differs
 - A file referenced in another way (e.g. Typst `image("…")`, `background-image`, a link to a PDF) needs its folder in `copy-folders`
 
@@ -373,6 +374,9 @@ procedure:
     subtitle: "${full-title}"
     process: [attach-src, show-markers]
     teacher-link-pages-label: "${preview-label}"
+
+  - action: zip-folders                          # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
+    from: zip
 ```
 
 `exercises-with-notebook.yml`, the work files a single Jupyter notebook:
@@ -424,6 +428,9 @@ procedure:
     process: [insert-links-page]
     links: "${links}"
     teacher-link-pages-label: "${slides-label}"
+
+  - action: zip-folders                          # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
+    from: zip
 ```
 
 E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`. The `links` stand right after the header, on page 2 of the slides; a link whose file still has a placeholder (no such file for this item) is left out.
@@ -490,6 +497,9 @@ procedure:
     name: "${base-name}"
     title: "${title}"
     process: [demote-headings, remove-pauses]
+
+  - action: zip-folders                          # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
+    from: zip
 ```
 
 Speaker notes stay as they are.
@@ -509,9 +519,9 @@ Keys of every action:
 
 | Key | Meaning | Default |
 |---|---|---|
-| `action` | which action: `quarto-file`, `notebook` or `archive` | required |
+| `action` | which action: `quarto-file`, `notebook`, `archive` or `zip-folders` | required |
 | `name` | file written, relative to the item folder, without extension, with placeholders | required |
-| `provides` | placeholder filled with the URL of the file, e.g. `work-files` | – |
+| `provides` | placeholder filled with the URL of the file, e.g. `work-files`; not set if the action writes nothing; not for `zip-folders` | – |
 
 `quarto-file` and `notebook` combine the `.qmd` files of the subfolders and run the processing steps:
 
@@ -521,7 +531,7 @@ Keys of every action:
 | `heading` | first line of the text, e.g. the heading of a chapter, with placeholders | none |
 | `process` | processing steps, in this order | none |
 
-`quarto-file`: writes a Quarto file; the images it references and the folders in `copy-folders`, `src/` and `zip/` copied next to it (see Source material).
+`quarto-file`: writes a Quarto file; the images it references and the folders in `copy-folders` and `src/` copied next to it (see Source material).
 
 | Key | Meaning | Default |
 |---|---|---|
@@ -545,6 +555,12 @@ Entries of `add`:
 - `path`: relative to the subfolders of the item, taken from every subfolder that has it
 - `/path`: relative to the source material folder, for files shared by all items (e.g. `/_templates/…`)
 - `path: new-name`: copied under a new name
+
+`zip-folders`: zips each folder `<name>/` in the folder `from` of the subfolders into `<name>.zip` in the item folder, empty folders included (e.g. a folder structure with `.gitkeep` files); skipped for an item without such a folder. The zips are named after the folders, so it has neither `name` nor `provides` (an error). Errors: a file directly in `from` (not in a folder), a folder of the same name in two building blocks of the item.
+
+| Key | Meaning | Default |
+|---|---|---|
+| `from` | folder in the subfolders whose folders are zipped (e.g. `zip`) | required |
 
 Processing steps (`process`):
 

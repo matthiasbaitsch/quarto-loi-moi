@@ -44,6 +44,6 @@ export class Book extends Collection {
   private paths(job: Job): string[] {
     const folder = join(relative(this.folder, this.settings.shelfFolder), job.sheet["folder-name"]);
     const actions = this.settings.recipe.procedure.filter((action) => action instanceof QuartoFileAction);
-    return actions.map((action) => join(folder, action.file(job.sheet)));
+    return actions.flatMap((action) => action.files(job.kit, job.sheet).map((file) => join(folder, file)));
   }
 }

@@ -1,13 +1,13 @@
 import { join } from "jsr:@std/path@1";
 import type { Collection } from "./collection.ts";
-import { ItemSheet, ItemSheetMaker } from "./item-sheet-maker.ts";
+import { ItemSheetMaker } from "./item-sheet-maker.ts";
 import { SourceKit } from "./source-kit.ts";
 import { SourceMaterial } from "./source-material.ts";
 
 // Everything needed to make one item
 export interface Job {
   kit: SourceKit;
-  sheet: ItemSheet;
+  sheet: Record<string, string>;
 }
 
 // The jobs of a collection: kits from the source material, item sheets from the item sheet maker

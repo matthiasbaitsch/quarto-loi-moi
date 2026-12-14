@@ -1,7 +1,0 @@
----
-title: "Temperatur in Essen"
----
-
-```{r}
-library(tidyverse)
-```
