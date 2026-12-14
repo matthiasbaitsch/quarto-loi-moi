@@ -94,16 +94,20 @@
 #let up40 = down(-40)
 #let up50 = down(-50)
 
-// Tabellen ohne Typsts Standardraster, Text kleiner
+// Tabellen ohne Typsts Standardraster
 #set table(stroke: none)
-#show table: set text(size: 0.75em)
+
+// Tabellen zentriert wie in HTML (Quarto setzt Markdown-Tabellen ohne Titel als bloßes #table), Zellen ohne
+// Ausrichtung (auto) bleiben linksbündig
+#show table: it => align(center, block({ set align(left); it }))
 
 // Abgesetzte Formeln linksbündig, 1em eingerückt
 #show math.equation.where(block: true): set align(left)
 #show math.equation.where(block: true): it => pad(left: 1em, it)
 
-// Text in Code kleiner
-#show raw.where(block: true): set text(size: 0.8em)
+// Codeblöcke kleiner, Inline-Code bleibt bei Typsts 0.8em. Quarto setzt Codeblöcke als Folge von Inline-raw in
+// einen Kasten (Skylighting), erkennbar nur an dessen Hintergrundfarbe; raw.where(block: true) greift deshalb nicht
+#show block.where(fill: rgb("#f1f3f5")): set text(size: 0.8em)
 
 // Überschrift 3 aufrecht
 #show heading.where(level: 3): it => text(style: "normal", it)
