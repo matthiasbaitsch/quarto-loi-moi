@@ -124,7 +124,6 @@ Gegenüber der fortlaufenden Nummerierung (Knoten von links nach rechts in der R
 ## Elementweise Assemblierung
 
 ```{julia}
-#| include: false
 # Basiswerte
 E = 35e9
 d = 0.8
@@ -143,7 +142,6 @@ n = ρ * g * A;
 ```
 
 ```{julia}
-#| include: false
 a(u, δu) = integrate(EA * u' * δu' + C * u * δu, 0 .. l) + S * u(l) * δu(l)
 b(δu) = integrate(n * δu, 0 .. l) + F * δu(0)
 

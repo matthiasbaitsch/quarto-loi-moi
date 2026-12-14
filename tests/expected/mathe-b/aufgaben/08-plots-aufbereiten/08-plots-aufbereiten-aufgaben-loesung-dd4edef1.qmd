@@ -17,17 +17,10 @@ load("daten/data-exercise-06.Rdata")
 ## Entfernungen in andere Städte
 
 ```{r}
-#| include: false
 d_bo_entfernung <- tibble(
   stadt =      c("Essen", "Wattenscheid", "Dortmund", "Herne", "Wuppertal", "Gelsenkirchen", "Mülheim"),
   entfernung =    c(17.8,           10.2,       15.4,    10.7,        21.4,            14.1,       27.2)
 )
-```
-
-```{r}
-#| include: false
-ggplot(data = d_bo_entfernung) +
-  geom_col(mapping = aes(x = stadt, y = entfernung))
 ```
 
 ::: {.lm-solution}
@@ -43,12 +36,6 @@ ggplot(data = d_bo_entfernung) +
 ::: {#exr-geschlecht}
 ## Studierende an der BO: Geschlecht
 
-```{r}
-#| include: false
-ggplot(data = d_bo_vm) +
-  geom_bar(mapping = aes(x = Geschlecht, fill = Geschlecht))
-```
-
 ::: {.lm-solution}
 ```{r}
 ggplot(data = d_bo_vm) +
@@ -61,13 +48,6 @@ ggplot(data = d_bo_vm) +
 
 ::: {#exr-fachbereiche}
 ## Studierende an der BO: Fachbereiche
-
-```{r}
-#| include: false
-ggplot(data = d_bo_vm) +
-  geom_bar(mapping = aes(x = 0, fill = Fachbereich)) +
-  coord_polar(theta = "y")
-```
 
 ::: {.lm-solution}
 ```{r}
@@ -84,12 +64,6 @@ Ein Balkendiagramm wäre besser: Längen kann man genauer vergleichen als Winkel
 
 ::: {#exr-histogramm-uhrzeit}
 ## Histogramm mit Uhrzeit (Rechtecke)
-
-```{r}
-#| include: false
-ggplot(data = d_unistrasse) +
-  geom_bin2d(aes(x = Uhrzeit, y = Geschwindigkeit), binwidth = c(0.5, 3))
-```
 
 ::: {.lm-solution}
 ```{r}

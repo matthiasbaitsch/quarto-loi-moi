@@ -35,7 +35,6 @@ from src.truss import *
 ## Stabendkräfte nach geometrisch exakter und vereinfachter Formulierung
 
 ```{python}
-#| include: false
 x1 = np.array([1.0, 0.0])
 x2 = np.array([4.0, 4.0])
 
@@ -118,7 +117,6 @@ Für die Verschiebungen $\mathbf{u}_1, \mathbf{u}_2$ unterscheiden sich die Erge
 ## Programmierung der Stabendkräfte
 
 ```{python}
-#| include: false
 EA = 42000
 x1 = np.array([1.0, 0.0])
 x2 = np.array([4.0, 4.0])
@@ -131,7 +129,6 @@ v2 = np.array([1.0, -4.0])
 ### Stabendkräfte nach der geometrisch exakten Formulierung
 
 ```{python}
-#| include: false
 print("Verschiebung u:", truss_p(EA, x1, x2, u1, u2))
 print("Verschiebung v:", truss_p(EA, x1, x2, v1, v2))
 ```

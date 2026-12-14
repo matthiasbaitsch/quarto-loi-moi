@@ -21,7 +21,6 @@ from src.truss import *
 ## Stabtragwerk erzeugen
 
 ```{python}
-#| include: false
 s = simple_example()
 print(s.nodes)
 ```
@@ -35,7 +34,6 @@ Code für `simple_example` im Anhang.
 ## Graphische Darstellung
 
 ```{python}
-#| include: false
 s = simple_example()
 ```
 

@@ -36,7 +36,6 @@ CairoMakie.update_theme!(colormap=:acton)
 ### Netz
 
 ```{julia}
-#| include: false
 m = Mesh("""
 SetFactory("OpenCASCADE");
 
@@ -143,7 +142,6 @@ mplot(m, e)
 ## Inhomogene Materialeigenschaften
 
 ```{julia}
-#| include: false
 m = Mesh("""
 SetFactory("OpenCASCADE");
 

@@ -31,10 +31,12 @@ d_bo_entfernung <- tibble(
 )
 ```
 
+::: {.lm-scaffold}
 ```{r}
 ggplot(data = d_bo_entfernung) +
   geom_col(mapping = aes(x = stadt, y = entfernung))
 ```
+:::
 
 ::: {.lm-solution}
 ```{r}
@@ -55,10 +57,12 @@ Bereiten Sie das Balkendiagramm der Studierenden nach Geschlecht auf:
 1. Die Legende wiederholt nur die Beschriftung der x-Achse, lassen Sie sie weg.
 1. Beschriften Sie die y-Achse auf Deutsch.
 
+::: {.lm-scaffold}
 ```{r}
 ggplot(data = d_bo_vm) +
   geom_bar(mapping = aes(x = Geschlecht, fill = Geschlecht))
 ```
+:::
 
 ::: {.lm-solution}
 ```{r}
@@ -79,11 +83,13 @@ Bereiten Sie das Kreisdiagramm der Studierenden nach Fachbereichen auf:
 1. Entfernen Sie Achsen, Beschriftungen und Hintergrund, die bei einem Kreisdiagramm nichts aussagen.
 1. Wäre ein Balkendiagramm hier besser? Begründen Sie Ihre Antwort.
 
+::: {.lm-scaffold}
 ```{r}
 ggplot(data = d_bo_vm) +
   geom_bar(mapping = aes(x = 0, fill = Fachbereich)) +
   coord_polar(theta = "y")
 ```
+:::
 
 ::: {.lm-solution}
 ```{r}
@@ -106,10 +112,12 @@ Bereiten Sie das zweidimensionale Histogramm der Geschwindigkeiten über der Uhr
 1. Wählen Sie eine Farbskala mit `scale_fill_distiller`, auf der man auch kleine Anzahlen gut erkennt (Tipp: logarithmische Skala).
 1. Beschriften Sie die Achsen mit Einheiten.
 
+::: {.lm-scaffold}
 ```{r}
 ggplot(data = d_unistrasse) +
   geom_bin2d(aes(x = Uhrzeit, y = Geschwindigkeit), binwidth = c(0.5, 3))
 ```
+:::
 
 ::: {.lm-solution}
 ```{r}

@@ -18,7 +18,6 @@ using MMJMesh.Mathematics
 ## Bilinearformen und Skalarprodukte
 
 ```{julia}
-#| include: false
 l = 1.5                   # Irgendeine Länge
 x = parameter(0 .. l)     # Parameter
 u1 = sin(3*x)             # Sinusfunktion
@@ -31,7 +30,6 @@ fplot(u1, u2, u3)
 ### Beispiel: Funktional (a)
 
 ```{julia}
-#| include: false
 a(u, v) = integrate(u' * v', 0 .. l)
 
 println("l1: ", a(u1 + u2, u3) ≈ a(u1, u3) + a(u2, u3))

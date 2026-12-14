@@ -33,7 +33,6 @@ update_theme!(colormap=:acton)
 ## Testbeispiel
 
 ```{julia}
-#| include: false
 m = Mesh("""
 SetFactory("OpenCASCADE");
 

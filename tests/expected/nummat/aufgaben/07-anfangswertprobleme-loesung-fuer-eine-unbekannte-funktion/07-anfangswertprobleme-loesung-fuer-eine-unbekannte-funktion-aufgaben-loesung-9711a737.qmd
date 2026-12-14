@@ -42,7 +42,6 @@ from src.odesolve import *
 ## Euler-Verfahren
 
 ```{python}
-#| include: false
 def F(x, y):
     return x - y
 
@@ -57,7 +56,6 @@ h = 0.2
 ### Vier Schritte ausgeschrieben
 
 ```{python}
-#| include: false
 x = np.array([0.0, 0.2, 0.4, 0.6, 0.8])
 y = [1]
 ```
@@ -134,7 +132,6 @@ Code für `rungekutta` im Anhang.
 ## Vergleich der Verfahren
 
 ```{python}
-#| include: false
 def F(x, y):
     return np.sin(2 * np.pi * x) + y
 
@@ -172,7 +169,6 @@ Am Ende des Intervalls ($x = 2$) beträgt der Fehler beim Euler-Verfahren etwa 0
 ## Auskühlen eines Einfamilienhauses
 
 ```{python}
-#| include: false
 theta_0 = 20
 theta_U = -5
 tau_alt = 23.0
@@ -209,7 +205,6 @@ Die Näherungen sind von der exakten Lösung (gestrichelt) nicht zu unterscheide
 ## Regenrückhaltebecken
 
 ```{python}
-#| include: false
 A_E = 20000
 psi = 0.9
 A = 250

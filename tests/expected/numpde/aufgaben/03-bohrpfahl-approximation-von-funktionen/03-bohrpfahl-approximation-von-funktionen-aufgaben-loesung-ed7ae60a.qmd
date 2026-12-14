@@ -46,7 +46,6 @@ using MMJMesh.Mathematics
 ## Approximation mit Hutfunktionen
 
 ```{julia}
-#| include: false
 x = parameter(0 .. 4π)
 u = cos(x)
 v = 1 - x / 4π

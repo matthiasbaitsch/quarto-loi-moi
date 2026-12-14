@@ -21,7 +21,6 @@ from src.structures import *
 ## Größe des Systems
 
 ```{python}
-#| include: false
 s = simple_example()
 ```
 
@@ -38,7 +37,6 @@ Code für `struct_size` im Anhang.
 ## Darstellung der Berechnungsergebnisse
 
 ```{python}
-#| include: false
 s = simple_example()
 s.u_hat = solve(s)
 s.N = member_forces(s)

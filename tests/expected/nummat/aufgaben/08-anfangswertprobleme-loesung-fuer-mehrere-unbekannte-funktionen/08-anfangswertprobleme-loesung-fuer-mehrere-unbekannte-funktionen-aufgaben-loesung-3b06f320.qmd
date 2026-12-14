@@ -69,7 +69,6 @@ from src.odesolve import *
 ### Partikel in einer Strömung
 
 ```{python}
-#| include: false
 def v(t, x):
     s = (50 - x[1] ** 2) / 50
     return np.array([s * (2 + np.sin(x[0])), s * np.cos(np.pi / 10 * t) * np.sin(x[0])])
@@ -87,7 +86,6 @@ Die Positionen $\mathbf{x}_1 = (4, 0)\mtran$ und $\mathbf{x}_2 = (6.4864, -1.224
 ### Räuber-Beute-Modell
 
 ```{python}
-#| include: false
 a = 0.5
 b = 0.01
 c = 0.3
@@ -113,7 +111,6 @@ Code für `euler`, `halbschritt` und `rungekutta` im Anhang, unverändert gegen�
 ## Weg eines Partikels
 
 ```{python}
-#| include: false
 def v(t, x):
     s = (50 - x[1] ** 2) / 50
     return np.array([s * (2 + np.sin(x[0])), s * np.cos(np.pi / 10 * t) * np.sin(x[0])])
@@ -166,7 +163,6 @@ Nach dem Runge-Kutta-Verfahren verlässt das Partikel das Gebiet nach etwa $\SI{
 ## Räuber-Beute-Modell
 
 ```{python}
-#| include: false
 a = 0.5
 b = 0.01
 c = 0.3
@@ -233,7 +229,6 @@ Mit 60 Tausend Hasen und 50 Tausend Füchsen ändern sich die Populationen nicht
 ## Einmassenschwinger
 
 ```{python}
-#| include: false
 m = 1
 k = 500
 c = 0.5

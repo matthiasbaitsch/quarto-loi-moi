@@ -42,7 +42,6 @@ using MMJMesh.Utilities
 ## Element-Wärmeleitfähigkeitsmatrix und Quellvektor
 
 ```{julia}
-#| include: false
 coords = [0.0 1.2 0.3; 0.1 0.2 2.5]
 elts = [[1, 2, 3]]
 m = Mesh(coords, elts, 2)
@@ -58,7 +57,6 @@ e = element(m, 1)
 ### Gradienten der Elementfunktionen
 
 ```{julia}
-#| include: false
 gn_ref = [
     -0.80701754 -0.31578947
      0.84210526 -0.10526316
@@ -75,7 +73,6 @@ Code von `grad_n` in `src/fem.jl` im Anhang. Die Funktion gehört nach `src/fem.
 ### Element-Wärmeleitfähigkeitsmatrix
 
 ```{julia}
-#| include: false
 ke_ref = [
      1.39122807 -1.19736842 -0.19385965
     -1.19736842  1.33421053 -0.13684211
@@ -92,7 +89,6 @@ Code von `heat_ke` in `src/heat.jl` im Anhang.
 ### Quellvektor
 
 ```{julia}
-#| include: false
 re_ref = [1.9475, 1.9475, 1.9475]
 refunc = heat_re(4.1)
 println("heat_re ok: ", isapprox(refunc(e), re_ref, atol=1e-6))
@@ -111,7 +107,6 @@ Code von `heat_re` in `src/heat.jl` im Anhang.
 ### Gleichungssystem
 
 ```{julia}
-#| include: false
 p = (λ = 1.0, w = 1.0)
 m = Mesh(1, 1, 4, 4, meshtype=TRIANGLE)
 mplot(m, edgesvisible=true)

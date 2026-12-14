@@ -64,7 +64,6 @@ penguins |> count(species, sex)
 ## Code erklären lassen
 
 ```{r}
-#| include: false
 d <- tibble(
   station = c("Bochum", "Essen"),
   ns_2023_01 = c(80.2, 75.1),
@@ -103,7 +102,6 @@ d |>
 ## Fehler finden lassen
 
 ```{r}
-#| include: false
 penguins |>
   group_by(island) |>
   summarise(masse = mean(body_mass))
