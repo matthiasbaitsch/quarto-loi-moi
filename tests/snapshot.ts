@@ -78,15 +78,25 @@ export function readFolder(folder: string): Record<string, string> {
   for (const entry of walkSync(folder, { includeDirs: false })) {
     const path = relative(folder, entry.path);
     if (path.endsWith(".zip")) {
-      // An empty folder as an empty file
-      for (const [name, bytes] of Object.entries(unzipSync(Deno.readFileSync(entry.path)))) {
-        files[join(path, name.replace(/\/$/, ""))] = content(bytes);
-      }
+      readZip(path, Deno.readFileSync(entry.path), files);
     } else {
       files[path] = content(Deno.readFileSync(entry.path));
     }
   }
   return files;
+}
+
+// A zip by its entries, as its bytes change with the time it was made; also a zip inside it. An empty folder as an
+// empty file
+function readZip(path: string, bytes: Uint8Array, files: Record<string, string>): void {
+  for (const [name, inner] of Object.entries(unzipSync(bytes))) {
+    const innerPath = join(path, name.replace(/\/$/, ""));
+    if (name.endsWith(".zip")) {
+      readZip(innerPath, inner, files);
+    } else {
+      files[innerPath] = content(inner);
+    }
+  }
 }
 
 const utf8 = new TextDecoder("utf-8", { fatal: true });
