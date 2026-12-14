@@ -565,7 +565,7 @@ What the exercise and notebook steps keep:
 
 **Markers:** `.lm-sheet`, `.lm-scaffold`, `.lm-solution` put their content into exactly that document, wherever they are. Unmarked content follows a default:
 
-- **Exercises:** text is for the sheet, code is for the scaffold and the solution, headings in exercises are for all three. Unmarked code is *given code*: students run it but don't write it. In the solution, given code runs but is not shown (`include: false`, unless the cell sets `include` itself).
+- **Exercises:** text is for the sheet, code is for the scaffold and the solution, headings in exercises are for all three. Unmarked code is *given code*: students run it but don't write it. The solution shows given code, as it is understandable only with it; given code that only the students need (e.g. a plot they are to improve) goes into `.lm-scaffold`. Not `#| include: false`: the scaffold keeps the cell as it is.
 - **Notebooks:** there is no sheet; text and code are for both, the scaffold and the final state.
 
 Further:

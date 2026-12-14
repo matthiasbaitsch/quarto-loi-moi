@@ -2,7 +2,6 @@
 
 ## Next
 
-- [ ] Given code blocks in solution of exercises, mark solution green - nummat assignment paper 7
 - [ ] Absolute links in PDF slides: a relative link (e.g. `${work-files}` on the links page) does not work in a downloaded PDF. numPDE's `folien` set `links` by hand with `${site}` and the output path written out (`${site}/lernpfad/folien/c/${folder-name}/${work-files}`); loi-moi knows `site` and the output folder, so it could make the links absolute itself, e.g. with `link-format: pdf`. Quarto does not find files linked only from a PDF: numPDE copies the zips with `project: resources`.
 - [ ] Let loimoi take care of decktape
 - [ ] Extra downloads `zip/<name>/` named explicitly in the recipes, not a special folder built into `copyFolders` (`quarto-file-action.ts`), so the recipe shows what happens to them (numMat's extra downloads, numPDE's `ordner-einrichten`). Discussed, decided:
@@ -106,3 +105,4 @@
 - [x] Scaffold (from Mathe B): the project scaffold with the subtitle as on the sheet (`subtitle: "${full-title}"` in `exercises-with-project.yml`); a heading of an exercise only if something to fill in follows in its section (a code cell or `.lm-scaffold` content), so parts answered on paper or in text leave no heading (Mathe B's "Aufbau der Datei", numPDE's "Bewertung", "B-Matrix", "Auf dem Papier lösen", numMat's "Statisch unterbestimmte Systeme"). The examples' "Errors" parts got an empty `.lm-scaffold` cell, r-topics' Fibonacci exercise a part answered in text ("The data file").
 - [x] Notebooks (`.ipynb`, action `notebook`): the code cells without their `#|` lines (`label: setup`, `include: …`), which Jupyter ignores anyway (`jupyter-notebook.ts`).
 - [x] `make render-nummat`: `folien` also with `uv run --group render`, as the other nummat collections; it failed without Jupyter since slides 06 have Python code.
+- [x] Given code in solutions (from numMat sheet 7, where `y.append(y[0] + h * F(x[0], y[0]))` used `x`, `y`, `h`, `F` from hidden cells): the solution now shows given code (before: `include: false`, unless the cell set `include`); 15 of 38 course sheets had solutions using hidden given code. Given code only for the students goes into `.lm-scaffold` (Mathe B sheet 08: the plots to improve), not `#| include: false`, which the scaffold would keep. In HTML, `show-markers` tells given code (grey) from the solution (green); the PDF has no markers.
