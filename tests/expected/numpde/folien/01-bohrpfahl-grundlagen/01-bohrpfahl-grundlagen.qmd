@@ -2,7 +2,7 @@
 title: 'Bohrpfahl: Grundlagen'
 ---
 
-[⬇ Notebook zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/01-bohrpfahl-grundlagen/01-bohrpfahl-grundlagen-folien.zip){download="https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/01-bohrpfahl-grundlagen/01-bohrpfahl-grundlagen-folien.zip"}
+[⬇ Notebook zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/01-bohrpfahl-grundlagen/01-bohrpfahl-grundlagen-folien.zip){download="01-bohrpfahl-grundlagen-folien.zip"}
 
 # The model problem: Pile foundation
 

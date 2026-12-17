@@ -2,7 +2,7 @@
 title: Sequences
 ---
 
-[⬇ Project](01-sequences-project.zip){download="01-sequences-project.zip"}
+[⬇ Project](https://teacher.github.io/calculus/r-topics/programming-slides/generated/01-sequences/01-sequences-project.zip){download="01-sequences-project.zip"}
 
 ## Sequences in R
 

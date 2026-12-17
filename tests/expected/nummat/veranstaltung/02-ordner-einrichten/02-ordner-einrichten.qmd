@@ -29,7 +29,7 @@ numerische-mathematik/
 
 ## Einrichten
 
-1. [Ordnerstruktur herunterladen ⬇](numerische-mathematik.zip){download="numerische-mathematik.zip"}
+1. [Ordnerstruktur herunterladen ⬇](https://matthiasbaitsch.github.io/quarto-loi-moi/nummat/veranstaltung/c/02-ordner-einrichten/numerische-mathematik.zip){download="numerische-mathematik.zip"}
 1. In Ordner für das Studium entpacken
 1. Workspace in `projekt-folien` mit Doppelklick öffnen
 1. Terminal öffnen (Menü *Terminal* → *New Terminal*) und `uv sync` ausführen

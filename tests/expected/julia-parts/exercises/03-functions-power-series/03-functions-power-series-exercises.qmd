@@ -17,7 +17,7 @@ Determine the radius of convergence of the power series
 
 ## Part 2: In Julia
 
-Download the [work files](03-functions-power-series-exercises.zip) and unzip them into your project folder. Develop your code in the notebook first. Once a function works, move it into the folder `src/` and include it from there. `src/partial_sums.jl` is your function from the last sheet.
+Download the [work files](https://matthiasbaitsch.github.io/quarto-loi-moi/julia-parts/exercises/c/03-functions-power-series/03-functions-power-series-exercises.zip) and unzip them into your project folder. Develop your code in the notebook first. Once a function works, move it into the folder `src/` and include it from there. `src/partial_sums.jl` is your function from the last sheet.
 
 ```{julia}
 #| label: setup

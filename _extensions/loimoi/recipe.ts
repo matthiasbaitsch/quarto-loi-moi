@@ -3,9 +3,7 @@ import { ArchiveAction } from "./actions/archive-action.ts";
 import { NotebookAction } from "./actions/notebook-action.ts";
 import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { ZipFoldersAction } from "./actions/zip-folders-action.ts";
-import { ItemFolder } from "./item-folder.ts";
 import type { Job } from "./job-planner.ts";
-import { join } from "jsr:@std/path@1";
 import { configFile, readYaml, Yaml } from "./utilities.ts";
 
 // A recipe file with the recipe it includes resolved
@@ -33,13 +31,12 @@ export class Recipe {
     );
   }
 
-  // In the folder of the item on the shelf; the values from `provides` are known before the first action runs
-  run(job: Job, shelfFolder: string): void {
-    const folder = new ItemFolder(join(shelfFolder, job.sheet["folder-name"]));
-    Deno.mkdirSync(folder.folder);
+  // In the folder of the job; the values from `provides` are known before the first action runs
+  run(job: Job): void {
+    Deno.mkdirSync(job.folder.folder);
     const values = { ...job.sheet };
     for (const action of this.procedure) Object.assign(values, action.providedPlaceholder(job.kit, values));
-    for (const action of this.procedure) action.run(job.kit, values, folder);
+    for (const action of this.procedure) action.run(job.kit, values, job.folder);
   }
 }
 

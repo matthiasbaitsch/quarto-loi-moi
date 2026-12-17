@@ -70,7 +70,7 @@ using MMJMesh.Utilities
 ::: {#exr-element-waermeleitfaehigkeitsmatrix}
 ## Element-Wärmeleitfähigkeitsmatrix und Quellvektor
 
-In dieser Aufgabe stellen Sie die Funktionen bereit, mit denen ein Dreieckselement seinen Beitrag zur Wärmeleitfähigkeitsmatrix $\mathbf{K}$ und zum Quellvektor $\mathbf{r}$ berechnet. Laden Sie hierfür das [Notebook](09-waermeleitung-numerische-loesung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Ergänzen Sie die Datei `src/fem.jl` vom Bohrpfahl um die Funktion für das Dreieckselement und legen Sie für die Funktionen zur Wärmeleitung die Datei `src/heat.jl` an. Entfernen Sie im Notebook das `#` vor den Zeilen mit `includet`, sobald es die jeweilige Datei gibt. Getestet werden die Funktionen im Notebook an einem Netz aus einem einzigen Dreieck.
+In dieser Aufgabe stellen Sie die Funktionen bereit, mit denen ein Dreieckselement seinen Beitrag zur Wärmeleitfähigkeitsmatrix $\mathbf{K}$ und zum Quellvektor $\mathbf{r}$ berechnet. Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/09-waermeleitung-numerische-loesung/09-waermeleitung-numerische-loesung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Ergänzen Sie die Datei `src/fem.jl` vom Bohrpfahl um die Funktion für das Dreieckselement und legen Sie für die Funktionen zur Wärmeleitung die Datei `src/heat.jl` an. Entfernen Sie im Notebook das `#` vor den Zeilen mit `includet`, sobald es die jeweilige Datei gibt. Getestet werden die Funktionen im Notebook an einem Netz aus einem einzigen Dreieck.
 
 ### B-Matrix
 

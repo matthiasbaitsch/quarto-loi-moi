@@ -82,7 +82,7 @@ source(rprojroot::has_file("_bcd-setup.R")$find_file("_bcd-setup.R"))
 
 []{.down40}
 
-Projekt [demo-temperatur.zip](demo-temperatur.zip) mit Tageswerten der Station Essen-Bredeney seit 1935 (Daten: Deutscher Wetterdienst)
+Projekt [demo-temperatur.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/11-posit-assistant/11-posit-assistant-projekt/demo-temperatur.zip) mit Tageswerten der Station Essen-Bredeney seit 1935 (Daten: Deutscher Wetterdienst)
 
 []{.down40}
 

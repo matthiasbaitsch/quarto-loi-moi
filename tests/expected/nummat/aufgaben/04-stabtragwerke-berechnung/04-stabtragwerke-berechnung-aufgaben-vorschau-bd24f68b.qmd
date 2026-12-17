@@ -5,7 +5,7 @@ title: Aufgabenblatt 4
 subtitle: 'Stabtragwerke: Berechnung'
 ---
 
-Laden Sie das [Notebook](04-stabtragwerke-berechnung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+Laden Sie das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/nummat/aufgaben/c/04-stabtragwerke-berechnung/04-stabtragwerke-berechnung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ## Teil 1: Vorbereitung
 

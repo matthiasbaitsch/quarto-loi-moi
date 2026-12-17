@@ -2,7 +2,7 @@
 title: Power series
 ---
 
-[⬇ Project](03-power-series-project.zip){download="03-power-series-project.zip"}
+[⬇ Project](https://teacher.github.io/calculus/r-topics/programming-slides/generated/03-power-series/03-power-series-project.zip){download="03-power-series-project.zip"}
 
 ## Taylor polynomials in R
 

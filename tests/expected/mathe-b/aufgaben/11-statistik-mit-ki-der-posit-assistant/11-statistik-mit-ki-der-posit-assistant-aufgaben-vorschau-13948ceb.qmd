@@ -54,7 +54,7 @@ library(tidyverse)
 
 ## Teil 2: Ausprobieren
 
-Laden Sie das Positron-Projekt [11-statistik-mit-ki-der-posit-assistant-aufgaben.zip](11-statistik-mit-ki-der-posit-assistant-aufgaben.zip) herunter und entpacken Sie die Datei. Bearbeiten Sie die Aufgaben in `statistik-mit-ki-der-posit-assistant-aufgaben.qmd`. Notieren Sie zu jeder Aufgabe kurz Ihren Auftrag an Posit Assistant und was Sie am Ergebnis geprüft haben.
+Laden Sie das Positron-Projekt [11-statistik-mit-ki-der-posit-assistant-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/11-statistik-mit-ki-der-posit-assistant/11-statistik-mit-ki-der-posit-assistant-aufgaben.zip) herunter und entpacken Sie die Datei. Bearbeiten Sie die Aufgaben in `statistik-mit-ki-der-posit-assistant-aufgaben.qmd`. Notieren Sie zu jeder Aufgabe kurz Ihren Auftrag an Posit Assistant und was Sie am Ergebnis geprüft haben.
 
 ::: {#exr-pinguine}
 ## Pinguine untersuchen

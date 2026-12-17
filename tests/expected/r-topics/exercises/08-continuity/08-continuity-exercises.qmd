@@ -20,7 +20,7 @@ $$
 
 ## Part 2: In R
 
-Download the [work files](08-continuity-exercises.zip) and unzip them into your project folder.
+Download the [work files](https://teacher.github.io/calculus/r-topics/exercises/generated/08-continuity/08-continuity-exercises.zip) and unzip them into your project folder.
 
 ::: {#exr-bisection}
 ## Bisection

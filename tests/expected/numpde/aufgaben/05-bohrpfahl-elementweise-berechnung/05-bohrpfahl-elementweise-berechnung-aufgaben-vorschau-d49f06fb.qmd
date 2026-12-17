@@ -74,7 +74,7 @@ using MMJMesh.Mathematics
 ::: {#exr-untermatrizen-addieren}
 ## Untermatrizen addieren
 
-Laden Sie hierfür das [Notebook](05-bohrpfahl-elementweise-berechnung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Kopieren Sie die Code-Blöcke in das Notebook und führen Sie sie aus.
+Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/05-bohrpfahl-elementweise-berechnung/05-bohrpfahl-elementweise-berechnung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Kopieren Sie die Code-Blöcke in das Notebook und führen Sie sie aus.
 
 ### Untermatrix mit Indexvektor
 

@@ -4,7 +4,7 @@ title: Setting up the folder
 
 ## A folder for the course
 
-Download [calculus.zip](calculus.zip) and unpack it:
+Download [calculus.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/julia-parts/course/c/01-folder-setup/calculus.zip) and unpack it:
 
 - `exercises/`: for the exercise sheets
 - `slides/`: for the notebooks of the slides

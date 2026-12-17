@@ -4,7 +4,7 @@ execute:
   cache: true
 ---
 
-[⬇ Projekt zu den Folien](01-erste-schritte-projekt.zip){download="01-erste-schritte-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/01-erste-schritte/01-erste-schritte-projekt.zip){download="01-erste-schritte-projekt.zip"}
 
 [⬇ Folien als PDF](01-erste-schritte.pdf){download="01-erste-schritte.pdf"}
 

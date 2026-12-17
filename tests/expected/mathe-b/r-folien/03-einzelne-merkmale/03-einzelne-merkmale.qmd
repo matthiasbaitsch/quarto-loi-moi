@@ -2,7 +2,7 @@
 title: Untersuchung einzelner Merkmale in R
 ---
 
-[⬇ Projekt zu den Folien](03-einzelne-merkmale-projekt.zip){download="03-einzelne-merkmale-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/03-einzelne-merkmale/03-einzelne-merkmale-projekt.zip){download="03-einzelne-merkmale-projekt.zip"}
 
 [⬇ Folien als PDF](03-einzelne-merkmale.pdf){download="03-einzelne-merkmale.pdf"}
 

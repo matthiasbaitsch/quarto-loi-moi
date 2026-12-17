@@ -29,7 +29,7 @@ subtitle: 'Convergence: Series'
 
 ## Part 2: In Julia
 
-Download the [work files](02-convergence-series-exercises.zip) and unzip them into your project folder. Develop your code in the notebook first. Once a function works, move it into the folder `src/` and include it from there.
+Download the [work files](https://matthiasbaitsch.github.io/quarto-loi-moi/julia-parts/exercises/c/02-convergence-series/02-convergence-series-exercises.zip) and unzip them into your project folder. Develop your code in the notebook first. Once a function works, move it into the folder `src/` and include it from there.
 
 ```{julia}
 #| label: setup

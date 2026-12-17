@@ -231,6 +231,8 @@ project:
   pre-render: _extensions/loimoi/pre-render.ts
   render:
     - c/**/*.qmd
+  resources: # the downloads, see "Download links"
+    - c/**/*.zip
 lang: en
 ```
 
@@ -521,7 +523,7 @@ Keys of every action:
 |---|---|---|
 | `action` | which action: `quarto-file`, `notebook`, `archive` or `zip-folders` | required |
 | `name` | file written, relative to the item folder, without extension, with placeholders | required |
-| `provides` | placeholder filled with the URL of the file, e.g. `work-files`; not set if the action writes nothing; not for `zip-folders` | – |
+| `provides` | placeholder filled with the file, relative to the item folder, e.g. `work-files`; not set if the action writes nothing; not for `zip-folders` | – |
 
 `quarto-file` and `notebook` combine the `.qmd` files of the subfolders and run the processing steps:
 
@@ -537,6 +539,14 @@ Keys of every action:
 |---|---|---|
 | `links` | label → file of the links for `insert-links-page`, with placeholders | none |
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
+
+**Download links.** A download is a zip that a Quarto file links to with a relative path, e.g. one that `notebook`, `archive` or `zip-folders` writes. What loi-moi does with a link to a download while it writes a Quarto file onto the shelf:
+
+1. In the part, the author writes `[work files](${work-files})`.
+2. loi-moi fills in the placeholders: `[work files](01-convergence-sequences-exercises.zip)`, a relative link to the zip next to the sheet. It works on the website, but not in a downloaded PDF, as the zip is not next to the PDF.
+3. loi-moi replaces the target with the full URL, `site` plus the path of the output folder (see `output-dir`): `[work files](https://teacher.github.io/calculus/exercises/c/01-convergence-sequences/01-convergence-sequences-exercises.zip)`. Quarto renders that, so the link works in HTML and in PDF (Typst, decktape). Without `site` or `output-dir`, this step is skipped.
+
+Quarto doesn't copy a file behind an absolute link into the output folder; `resources` in the Quarto configuration (see there) makes it copy the zips, for HTML and PDF.
 
 `notebook`: writes a Jupyter notebook, zipped (GitHub Pages serves `.ipynb` as text); the code cells without their `#|` lines; skipped for an item without code cells in `from` (e.g. paper-only exercises), its `provides` not set.
 
@@ -616,7 +626,7 @@ A property belongs to the course (`learning-material/_loimoi.yml`), a collection
 | `lang` | language of the words (`en`, `de`) | course, collection | Quarto; convention(folder); `en` |
 | `link-format` | file type the link pages link to (`html`, `pdf`); an item rendered only in the other one is linked in that | course, collection | `html` |
 | `name` | pattern for the name of the item | `each-item` (course, collection), item | `${block-path}` |
-| `output-dir` | folder Quarto renders into | Quarto's configuration | the collection folder |
+| `output-dir` | folder Quarto renders into; its first folder after the `../` is the one published at `site`, e.g. `../../__output/exercises` is `<site>/exercises` | Quarto's configuration | the collection folder |
 | project type | `book`: course notes or all slides, the chapter list written | Quarto's configuration | `default` |
 | `book: title` | title of a book, its label on the teacher link pages | Quarto's configuration | name of the collection folder |
 | `parameters` | values of the parameters of the recipe | collection | recipe |
@@ -639,4 +649,4 @@ All properties can be used as placeholders `${…}` in recipes and parts; some a
 | `nn` | computed | `${n}` with two digits (`01`) | `n` |
 | `part-title`, `title` | computed | titles (`Convergence`, `Sequences`) | item; `part-title`, `block-title` of the first building block (`_about.yml`, merged along the path) |
 | `title-slug` | computed | slug of `${full-title}` (`convergence-sequences`) | `full-title` |
-| `work-files`, … | recipe | URL of a file the recipe writes, e.g. for a download link | action with `provides` |
+| `work-files`, … | recipe | a file the recipe writes, relative to the item folder, e.g. for a download link (made absolute, see Actions) | action with `provides` |

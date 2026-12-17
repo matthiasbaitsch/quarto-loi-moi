@@ -37,7 +37,7 @@ Beantworten Sie für jedes Funktional die folgenden Fragen:
 - Ist $a$ positiv definit?
 - Ist $a$ ein Skalarprodukt?
 
-Julia hilft Ihnen dabei, Gegenbeispiele zu finden. Laden Sie hierfür das [Notebook](02-bohrpfahl-lineare-raeume-und-variationsprobleme-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Im Notebook sind einige Testfunktionen definiert.
+Julia hilft Ihnen dabei, Gegenbeispiele zu finden. Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/02-bohrpfahl-lineare-raeume-und-variationsprobleme/02-bohrpfahl-lineare-raeume-und-variationsprobleme-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Im Notebook sind einige Testfunktionen definiert.
 
 ::: {.lm-scaffold}
 Funktionen zum Testen

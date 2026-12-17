@@ -56,7 +56,7 @@ $$
   {24 \cdot EI \cdot k}
 $$
 
-eine Lösung des Balkenproblems aus der vorigen Aufgabe ist. Laden Sie hierfür das [Notebook](01-bohrpfahl-grundlagen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+eine Lösung des Balkenproblems aus der vorigen Aufgabe ist. Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/01-bohrpfahl-grundlagen/01-bohrpfahl-grundlagen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ::: {.callout-tip title="Tipps für Julia"}
 ```{.julia}

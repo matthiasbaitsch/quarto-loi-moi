@@ -2,7 +2,7 @@
 title: 'Bohrpfahl: Approximation von Funktionen'
 ---
 
-[⬇ Notebook zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/03-bohrpfahl-approximation-von-funktionen/03-bohrpfahl-approximation-von-funktionen-folien.zip){download="https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/03-bohrpfahl-approximation-von-funktionen/03-bohrpfahl-approximation-von-funktionen-folien.zip"}
+[⬇ Notebook zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/03-bohrpfahl-approximation-von-funktionen/03-bohrpfahl-approximation-von-funktionen-folien.zip){download="03-bohrpfahl-approximation-von-funktionen-folien.zip"}
 
 # Building functions from pieces: Approximation
 

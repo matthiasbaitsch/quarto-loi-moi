@@ -294,7 +294,7 @@ Mit $h = 1$ ist $\hat f$ bimodal, der Wert 4 bildet einen eigenen Buckel. Mit $h
 
 In den folgenden Aufgaben verwenden Sie den Datensatz zu einer Geschwindigkeitsmessung an der Universitätsstraße Bochum im Jahr 2017 von Prof. Iris Mühlenbruch. Die Spalte VZ kennzeichnet dabei die Verkehrszeit (siehe <https://de.wikipedia.org/wiki/Verkehrszeiten>).
 
-Laden Sie [06-dichtekurven-und-normalverteilung-aufgaben.zip](06-dichtekurven-und-normalverteilung-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `dichtekurven-und-normalverteilung-aufgaben.qmd`. Führen Sie die Datei aus und erzeugen Sie mit `Render` das HTML-Dokument.
+Laden Sie [06-dichtekurven-und-normalverteilung-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/06-dichtekurven-und-normalverteilung/06-dichtekurven-und-normalverteilung-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `dichtekurven-und-normalverteilung-aufgaben.qmd`. Führen Sie die Datei aus und erzeugen Sie mit `Render` das HTML-Dokument.
 
 ```{r}
 #| label: setup

@@ -4,6 +4,7 @@ import { QuartoFileAction } from "./actions/quarto-file-action.ts";
 import { Collection } from "./collection.ts";
 import { JobPlanner } from "./job-planner.ts";
 import { LearningMaterial } from "./learning-material.ts";
+import { CollectionSettings } from "./settings.ts";
 import { replacePlaceholders } from "./utilities.ts";
 
 interface LinkedFile {
@@ -18,7 +19,7 @@ interface ItemLinks {
 
 interface CollectionLinks {
   name: string;
-  site: string;
+  settings: CollectionSettings;
   items: ItemLinks[];
 }
 
@@ -82,7 +83,7 @@ ${sections.join("\n\n")}
     if (settings.book) {
       const title = settings.bookTitle;
       const files = [{ label: title, file: join(settings.outputFolder, "index.html") }];
-      return { name: basename(collection.folder), site: settings.site, items: [{ title, files }] };
+      return { name: basename(collection.folder), settings, items: [{ title, files }] };
     }
     const linked = settings.recipe.procedure.filter((action): action is QuartoFileAction =>
       action instanceof QuartoFileAction && action.teacherLinkPagesLabel !== undefined
@@ -98,7 +99,7 @@ ${sections.join("\n\n")}
       );
       return { title: `${sheet.nn} ${sheet["full-title"]}`, files };
     });
-    return { name: basename(collection.folder), site: settings.site, items: itemLinks };
+    return { name: basename(collection.folder), settings, items: itemLinks };
   }
 }
 
@@ -110,11 +111,8 @@ function renderedFile(qmdFile: string, linkFormat: string): string {
   return !existsSync(preferred) && existsSync(other) ? other : preferred;
 }
 
-// `site` stands for the folder `__output/`
-function siteUrl(collection: CollectionLinks, file: string): string {
-  const parts = file.split("/__output/");
-  if (parts.length !== 2) throw new Error(`No folder __output in ${file}`);
-  return `${collection.site}/${parts[1]}`;
+function siteUrl({ settings }: CollectionLinks, file: string): string {
+  return `${settings.outputUrl ?? "site-not-set"}/${relative(settings.outputFolder, file)}`;
 }
 
 function escape(text: string): string {

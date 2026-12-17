@@ -10,7 +10,7 @@ subtitle: 'Wärmeleitung: Dirichlet-Randbedingungen'
 
 Implementieren Sie die Funktion `apply_dirichlet_bcs!(K, r, dofs)` mit der das lineare Gleichungssystem so modifiziert wird, dass die Lösungen für die Freiheitsgrade in `dofs` gleich null sind. 
 
-Laden Sie hierfür das [Notebook](10-waermeleitung-dirichlet-randbedingungen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/10-waermeleitung-dirichlet-randbedingungen/10-waermeleitung-dirichlet-randbedingungen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ::: {.lm-solution}
 Code von `apply_dirichlet_bcs!` in `src/fem.jl` im Anhang.

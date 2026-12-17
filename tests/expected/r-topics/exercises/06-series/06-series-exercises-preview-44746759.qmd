@@ -34,7 +34,7 @@ Multiply the sum by $1 - q$.
 
 ## Part 2: In R
 
-Download the [work files](06-series-exercises.zip) and unzip them into your project folder.
+Download the [work files](https://teacher.github.io/calculus/r-topics/exercises/generated/06-series/06-series-exercises.zip) and unzip them into your project folder.
 
 ::: {#exr-alternating}
 ## The alternating harmonic series

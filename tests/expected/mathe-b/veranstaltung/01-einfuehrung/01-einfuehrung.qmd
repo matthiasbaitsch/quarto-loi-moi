@@ -3,7 +3,7 @@ title: Mathematik B
 subtitle: Statistik und Datenanalyse
 ---
 
-[⬇ Projekt zu den Folien](01-einfuehrung-projekt.zip){download="01-einfuehrung-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/veranstaltung/c/01-einfuehrung/01-einfuehrung-projekt.zip){download="01-einfuehrung-projekt.zip"}
 
 ```{r}
 #| cache: false
@@ -731,7 +731,7 @@ ggplot(data = df) +
 - R und Positron installieren (Anleitung auf Moodle)
 
 - Folien herunterladen und in Positron öffnen
-  - Zip-Datei [01-erste-schritte-projekt.zip](../../../r-folien/c/01-erste-schritte/01-erste-schritte-projekt.zip) herunterladen
+  - Zip-Datei [01-erste-schritte-projekt.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/veranstaltung/c/01-einfuehrung/../../../r-folien/c/01-erste-schritte/01-erste-schritte-projekt.zip) herunterladen
   - In Ordner `studium/mathematik-b/r-folien/` entpacken
   - Datei erste-schritte.code-workspace in Positron öffnen
   - Datei `erste-schritte.qmd` in Positron anschauen

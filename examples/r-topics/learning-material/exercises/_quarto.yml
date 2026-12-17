@@ -3,6 +3,8 @@ project:
   output-dir: ../../../../__output/r-topics/exercises
   render:
     - generated/**/*.qmd
+  resources:
+    - generated/**/*.zip
 
 metadata-files:
   - ../../../_common.yml

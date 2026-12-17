@@ -2,7 +2,7 @@
 title: Power series
 ---
 
-[⬇ Notebook](03-functions-power-series-slides.zip){download="03-functions-power-series-slides.zip"}
+[⬇ Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/julia-parts/slides/c/03-functions-power-series/03-functions-power-series-slides.zip){download="03-functions-power-series-slides.zip"}
 
 ## Power series
 

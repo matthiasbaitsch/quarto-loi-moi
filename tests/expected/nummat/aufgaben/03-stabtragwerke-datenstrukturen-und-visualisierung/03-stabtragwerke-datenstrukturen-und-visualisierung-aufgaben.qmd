@@ -3,7 +3,7 @@ title: Aufgabenblatt 3
 subtitle: 'Stabtragwerke: Datenstrukturen und Visualisierung'
 ---
 
-Laden Sie das [Notebook](03-stabtragwerke-datenstrukturen-und-visualisierung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+Laden Sie das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/nummat/aufgaben/c/03-stabtragwerke-datenstrukturen-und-visualisierung/03-stabtragwerke-datenstrukturen-und-visualisierung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ```{python}
 #| label: setup

@@ -29,7 +29,7 @@ numerik-partieller-dgln/
 
 ## Einrichten
 
-1. [Ordnerstruktur herunterladen ⬇](numerik-partieller-dgln.zip){download="numerik-partieller-dgln.zip"}
+1. [Ordnerstruktur herunterladen ⬇](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/veranstaltung/c/02-ordner-einrichten/numerik-partieller-dgln.zip){download="numerik-partieller-dgln.zip"}
 1. In Ordner für Masterstudium entpacken
 1. Workspace in `projekt-folien` mit Doppelklick öffnen
 1. Datei `instantiate.jl` öffnen und ausführen (▷ oben rechts)

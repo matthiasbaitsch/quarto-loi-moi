@@ -3,7 +3,7 @@ title: Aufgabenblatt 5
 subtitle: 'Stabtragwerke: Postprocessing'
 ---
 
-Laden Sie das [Notebook](05-stabtragwerke-postprocessing-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+Laden Sie das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/nummat/aufgaben/c/05-stabtragwerke-postprocessing/05-stabtragwerke-postprocessing-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ```{python}
 #| label: setup

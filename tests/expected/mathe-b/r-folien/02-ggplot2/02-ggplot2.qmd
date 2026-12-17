@@ -2,7 +2,7 @@
 title: Grundlagen von ggplot2
 ---
 
-[⬇ Projekt zu den Folien](02-ggplot2-projekt.zip){download="02-ggplot2-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/02-ggplot2/02-ggplot2-projekt.zip){download="02-ggplot2-projekt.zip"}
 
 [⬇ Folien als PDF](02-ggplot2.pdf){download="02-ggplot2.pdf"}
 

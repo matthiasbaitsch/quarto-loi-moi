@@ -2,6 +2,8 @@ project:
   pre-render: _extensions/loimoi/pre-render.ts
   render:
     - c/**/*.qmd
+  resources:
+    - c/**/*.zip
 
 format:
   html: default

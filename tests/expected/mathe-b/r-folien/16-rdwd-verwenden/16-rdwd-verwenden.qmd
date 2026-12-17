@@ -2,7 +2,7 @@
 title: Das Paket rdwd verwenden
 ---
 
-[⬇ Projekt zu den Folien](16-rdwd-verwenden-projekt.zip){download="16-rdwd-verwenden-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/16-rdwd-verwenden/16-rdwd-verwenden-projekt.zip){download="16-rdwd-verwenden-projekt.zip"}
 
 [⬇ Folien als PDF](16-rdwd-verwenden.pdf){download="16-rdwd-verwenden.pdf"}
 

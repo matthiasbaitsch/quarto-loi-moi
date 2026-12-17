@@ -2,7 +2,7 @@
 title: 'Bohrpfahl: Lineare Räume und Variationsprobleme'
 ---
 
-[⬇ Notebook zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/02-bohrpfahl-lineare-raeume-und-variationsprobleme/02-bohrpfahl-lineare-raeume-und-variationsprobleme-folien.zip){download="https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/02-bohrpfahl-lineare-raeume-und-variationsprobleme/02-bohrpfahl-lineare-raeume-und-variationsprobleme-folien.zip"}
+[⬇ Notebook zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/folien/c/02-bohrpfahl-lineare-raeume-und-variationsprobleme/02-bohrpfahl-lineare-raeume-und-variationsprobleme-folien.zip){download="02-bohrpfahl-lineare-raeume-und-variationsprobleme-folien.zip"}
 
 # Functions are mathematical objects: Linear spaces
 

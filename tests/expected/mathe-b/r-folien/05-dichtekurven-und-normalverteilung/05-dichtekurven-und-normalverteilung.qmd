@@ -2,7 +2,7 @@
 title: Dichtekurven und Normalverteilung
 ---
 
-[⬇ Projekt zu den Folien](05-dichtekurven-und-normalverteilung-projekt.zip){download="05-dichtekurven-und-normalverteilung-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/05-dichtekurven-und-normalverteilung/05-dichtekurven-und-normalverteilung-projekt.zip){download="05-dichtekurven-und-normalverteilung-projekt.zip"}
 
 [⬇ Folien als PDF](05-dichtekurven-und-normalverteilung.pdf){download="05-dichtekurven-und-normalverteilung.pdf"}
 

@@ -102,7 +102,7 @@ $$
     f: [0, 4\pi] \to \mathbb{R} \quad \text{mit} \quad f(x) = \cos x \cdot \left(1 - \frac{1}{4\pi}x\right)
 $$
 
-soll mithilfe abschnittsweise linearer Basisfunktionen approximiert werden. Laden Sie hierfür das [Notebook](03-bohrpfahl-approximation-von-funktionen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+soll mithilfe abschnittsweise linearer Basisfunktionen approximiert werden. Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/03-bohrpfahl-approximation-von-funktionen/03-bohrpfahl-approximation-von-funktionen-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ::: {.callout-tip title="Tipps für Julia"}
 ```{.julia}

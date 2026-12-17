@@ -155,7 +155,7 @@ Begründen Sie Ihre Antwort!
 
 In den folgenden Aufgaben verwenden Sie die Ergebnisse einer Mobilitätsbefragung, die Prof. Iris Mühlenbruch mit Studierenden an der Hochschule Bochum durchgeführt hat.
 
-Laden Sie [04-untersuchung-einzelner-merkmale-aufgaben.zip](04-untersuchung-einzelner-merkmale-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `untersuchung-einzelner-merkmale-aufgaben.qmd`. Führen Sie die Datei aus und zeigen Sie in einem eigenen Abschnitt den Dataframe `d_bo_vm` an. Erzeugen Sie mit `Render` das HTML-Dokument und überprüfen Sie das Ergebnis.
+Laden Sie [04-untersuchung-einzelner-merkmale-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/04-untersuchung-einzelner-merkmale/04-untersuchung-einzelner-merkmale-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `untersuchung-einzelner-merkmale-aufgaben.qmd`. Führen Sie die Datei aus und zeigen Sie in einem eigenen Abschnitt den Dataframe `d_bo_vm` an. Erzeugen Sie mit `Render` das HTML-Dokument und überprüfen Sie das Ergebnis.
 
 ```{r}
 #| label: setup

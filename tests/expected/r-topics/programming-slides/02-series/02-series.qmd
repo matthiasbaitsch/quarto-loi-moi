@@ -2,7 +2,7 @@
 title: Series
 ---
 
-[⬇ Project](02-series-project.zip){download="02-series-project.zip"}
+[⬇ Project](https://teacher.github.io/calculus/r-topics/programming-slides/generated/02-series/02-series-project.zip){download="02-series-project.zip"}
 
 ## Partial sums in R
 

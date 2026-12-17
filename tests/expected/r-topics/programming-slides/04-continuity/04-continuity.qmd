@@ -2,7 +2,7 @@
 title: Continuity
 ---
 
-[⬇ Project](04-continuity-project.zip){download="04-continuity-project.zip"}
+[⬇ Project](https://teacher.github.io/calculus/r-topics/programming-slides/generated/04-continuity/04-continuity-project.zip){download="04-continuity-project.zip"}
 
 ## Zeros in R
 

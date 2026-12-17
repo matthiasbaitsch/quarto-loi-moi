@@ -2,7 +2,7 @@
 title: Kenngrößen und Beschreibung von Verteilungen in R
 ---
 
-[⬇ Projekt zu den Folien](04-kenngroessen-projekt.zip){download="04-kenngroessen-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/04-kenngroessen/04-kenngroessen-projekt.zip){download="04-kenngroessen-projekt.zip"}
 
 [⬇ Folien als PDF](04-kenngroessen.pdf){download="04-kenngroessen.pdf"}
 

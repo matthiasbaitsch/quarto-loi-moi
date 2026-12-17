@@ -2,7 +2,7 @@
 title: Sequences
 ---
 
-[⬇ Notebook](01-convergence-sequences-slides.zip){download="01-convergence-sequences-slides.zip"}
+[⬇ Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/julia-parts/slides/c/01-convergence-sequences/01-convergence-sequences-slides.zip){download="01-convergence-sequences-slides.zip"}
 
 ## Sequences
 

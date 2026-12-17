@@ -17,7 +17,7 @@ using MMJMesh.Mathematics
 ::: {#exr-bohrpfahl}
 ## Bohrpfahl
 
-Wir lösen das Bohrpfahlproblem mit der Finite-Elemente-Methode und untersuchen, wie sich die Näherungslösung verhält, wenn die Anzahl der Elemente erhöht wird. Laden Sie hierfür das [Notebook](04-bohrpfahl-numerische-loesung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Die Systemparameter, die exakte Lösung $u$, die Normalkraft $N = EA \cdot u'$ sowie die Bilinearform $a$ und die Linearform $b$ der schwachen Form sind dort bereits vorgegeben.
+Wir lösen das Bohrpfahlproblem mit der Finite-Elemente-Methode und untersuchen, wie sich die Näherungslösung verhält, wenn die Anzahl der Elemente erhöht wird. Laden Sie hierfür das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/numpde/aufgaben/c/04-bohrpfahl-numerische-loesung/04-bohrpfahl-numerische-loesung-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es. Die Systemparameter, die exakte Lösung $u$, die Normalkraft $N = EA \cdot u'$ sowie die Bilinearform $a$ und die Linearform $b$ der schwachen Form sind dort bereits vorgegeben.
 
 ::: {.callout-tip title="Tipps für Julia"}
 ```{.julia}

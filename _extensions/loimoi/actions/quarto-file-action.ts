@@ -1,5 +1,5 @@
 import { ensureDirSync, existsSync } from "jsr:@std/fs@1";
-import { dirname, relative } from "jsr:@std/path@1";
+import { dirname, join, relative } from "jsr:@std/path@1";
 import { ItemFolder } from "../item-folder.ts";
 import { SourceKit } from "../source-kit.ts";
 import { QmdDocument } from "../qmd-document.ts";
@@ -27,8 +27,12 @@ export class QuartoFileAction extends DocumentAction {
       replacePlaceholders(label, sheet),
       replacePlaceholders(file, sheet),
     ]);
-    const doc = this.document(kit.document(), kit, sheet, Object.fromEntries(links));
     const [path] = this.files(kit, sheet);
+    const doc = withDownloadUrls(
+      this.document(kit.document(), kit, sheet, Object.fromEntries(links)),
+      folder.url,
+      dirname(path),
+    );
     const file = folder.path(path);
     ensureDirSync(dirname(file));
     doc.write(file);
@@ -48,7 +52,7 @@ function copyFolders(kit: SourceKit, folder: ItemFolder, names: string[], workFi
 function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void {
   for (const [, target] of doc.text().matchAll(/!\[.*?\]\((.*?)\)/g)) {
     const image = imagePath(target);
-    if (!image.includes("://") && !image.startsWith("/")) {
+    if (isRelative(image)) {
       const source = kit.subfolders.map((subfolder) => subfolder.absolutePath(image)).find((path) =>
         existsSync(path)
       );
@@ -56,6 +60,22 @@ function copyImages(doc: QmdDocument, kit: SourceKit, folder: ItemFolder): void 
       folder.copy(source, image);
     }
   }
+}
+
+// Relative links to zips, the downloads, made absolute with `url`, the item folder on the site, as a downloaded PDF
+// has no zip next to it; `folder`: the folder of the Quarto file in the item folder; nothing without `url`
+function withDownloadUrls(doc: QmdDocument, url: string | undefined, folder: string): QmdDocument {
+  if (url === undefined) return doc;
+  const absolute = (line: string) =>
+    line.replace(
+      /\]\((.*?)\)/g,
+      (link, target) => target.endsWith(".zip") && isRelative(target) ? `](${url}/${join(folder, target)})` : link,
+    );
+  return new QmdDocument(doc.header, doc.nodes.map((node) => node.transformText(absolute)));
+}
+
+function isRelative(path: string): boolean {
+  return !path.includes("://") && !path.startsWith("/");
 }
 
 // The path from what stands in an image's parentheses, without a title after it (`"…"`, `'…'`) and without `<…>`

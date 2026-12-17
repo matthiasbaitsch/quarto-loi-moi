@@ -21,7 +21,7 @@ In diesem Abschnitt sollen die Daten genutzt werden, um den Stand des Windenergi
 
 Eine vergleichbare Auswertung der Daten finden Sie auf der Webseite [Strom-Report](https://strom-report.com/windenergie/).
 
-Verwenden Sie für dieses Aufgabenblatt die Datei [12-raeumliche-daten-aufgaben.zip](12-raeumliche-daten-aufgaben.zip).
+Verwenden Sie für dieses Aufgabenblatt die Datei [12-raeumliche-daten-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/12-raeumliche-daten/12-raeumliche-daten-aufgaben.zip).
 
 ### Auswertung ohne räumlichen Bezug
 

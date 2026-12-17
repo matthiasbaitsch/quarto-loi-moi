@@ -2,7 +2,7 @@
 title: Daten einlesen
 ---
 
-[⬇ Projekt zu den Folien](09-daten-einlesen-projekt.zip){download="09-daten-einlesen-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/09-daten-einlesen/09-daten-einlesen-projekt.zip){download="09-daten-einlesen-projekt.zip"}
 
 [⬇ Folien als PDF](09-daten-einlesen.pdf){download="09-daten-einlesen.pdf"}
 

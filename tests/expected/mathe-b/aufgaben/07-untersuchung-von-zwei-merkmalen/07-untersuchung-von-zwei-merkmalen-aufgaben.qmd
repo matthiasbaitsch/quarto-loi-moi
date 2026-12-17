@@ -92,7 +92,7 @@ Zeigen Sie mit Hilfe der Ausgleichsgeraden, dass $-1 \leq r \leq 1$ gilt. Gehen 
 
 ## Teil 2: Umsetzung in R
 
-Laden Sie [07-untersuchung-von-zwei-merkmalen-aufgaben.zip](07-untersuchung-von-zwei-merkmalen-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `untersuchung-von-zwei-merkmalen-aufgaben.qmd`. Führen Sie die Datei aus und erzeugen Sie mit `Render` das HTML-Dokument.
+Laden Sie [07-untersuchung-von-zwei-merkmalen-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/07-untersuchung-von-zwei-merkmalen/07-untersuchung-von-zwei-merkmalen-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei um Positron zu starten und öffnen Sie dann das Dokument `untersuchung-von-zwei-merkmalen-aufgaben.qmd`. Führen Sie die Datei aus und erzeugen Sie mit `Render` das HTML-Dokument.
 
 ```{r}
 #| label: setup

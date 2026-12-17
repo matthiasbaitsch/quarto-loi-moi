@@ -10,7 +10,7 @@ subtitle: 'Stabtragwerke: Stabendkräfte'
 ::: {#exr-grundidee}
 ## Grundidee der direkten Steifigkeitsmethode
 
-Installieren Sie den kostenlosen [Wolfram Player](https://www.wolfram.com/player/) und laden Sie die [Demo zur direkten Steifigkeitsmethode](displacement-game.zip) herunter. Bestimmen Sie für das System mit zwei Stäben durch Verschieben des freien Knotens den Verschiebungsvektor $\mathbf{u}$, für den der Knoten im Gleichgewicht steht.
+Installieren Sie den kostenlosen [Wolfram Player](https://www.wolfram.com/player/) und laden Sie die [Demo zur direkten Steifigkeitsmethode](https://matthiasbaitsch.github.io/quarto-loi-moi/nummat/aufgaben/c/02-stabtragwerke-stabendkraefte/displacement-game.zip) herunter. Bestimmen Sie für das System mit zwei Stäben durch Verschieben des freien Knotens den Verschiebungsvektor $\mathbf{u}$, für den der Knoten im Gleichgewicht steht.
 
 Zusätzlich: Probieren Sie das auch für die beiden anderen Systeme.
 
@@ -50,7 +50,7 @@ Zeigen Sie, dass diese Formulierung äquivalent zur Elementsteifigkeitsmatrix au
 
 ## Teil 2: Umsetzung in Python
 
-Laden Sie das [Notebook](02-stabtragwerke-stabendkraefte-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
+Laden Sie das [Notebook](https://matthiasbaitsch.github.io/quarto-loi-moi/nummat/aufgaben/c/02-stabtragwerke-stabendkraefte/02-stabtragwerke-stabendkraefte-aufgaben.zip) herunter, entpacken Sie es in den Ordner `projekt-aufgaben` und öffnen Sie es.
 
 ```{python}
 #| label: setup

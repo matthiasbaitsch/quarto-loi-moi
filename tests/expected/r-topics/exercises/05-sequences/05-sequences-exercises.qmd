@@ -19,7 +19,7 @@ The Fibonacci numbers are $F_1 = F_2 = 1$ and $F_{n+2} = F_{n+1} + F_n$. Their r
 
 ## Part 2: In R
 
-Download the [work files](05-sequences-exercises.zip) and unzip them into your project folder. The data are in the folder `data/`.
+Download the [work files](https://teacher.github.io/calculus/r-topics/exercises/generated/05-sequences/05-sequences-exercises.zip) and unzip them into your project folder. The data are in the folder `data/`.
 
 ```{r}
 #| label: setup

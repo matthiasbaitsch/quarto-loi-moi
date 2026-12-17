@@ -3,7 +3,7 @@ title: Basics der Programmiersprache R
 subtitle: Kurz und (fast) schmerzlos
 ---
 
-[⬇ Projekt zu den Folien](08-grundlagen-r-projekt.zip){download="08-grundlagen-r-projekt.zip"}
+[⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/08-grundlagen-r/08-grundlagen-r-projekt.zip){download="08-grundlagen-r-projekt.zip"}
 
 [⬇ Folien als PDF](08-grundlagen-r.pdf){download="08-grundlagen-r.pdf"}
 

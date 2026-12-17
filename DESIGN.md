@@ -218,7 +218,7 @@ Remarks:
 The `pre-render` script, as in the Overview:
 
 1. `learningMaterial = new LearningMaterial(learningMaterialFolder)`, `collection = learningMaterial.collection(name)`: the settings of the course and the collection resolved, a `Book` if the collection's Quarto project is a book
-1. `collection.make()`: `jobs = new JobPlanner(collection).jobs()`, an empty shelf, for each job `recipe.run(job, shelfFolder)` in the folder of the item on the shelf; a `Book` then writes its chapters
+1. `collection.make()`: `jobs = new JobPlanner(collection).jobs()`, an empty shelf, for each job `recipe.run(job)` in the folder of the item on the shelf; a `Book` then writes its chapters
 
 The link pages are written by a program of their own, `write-teacher-link-pages.ts`: `new TeacherLinkPages(new LearningMaterial(folder)).write()`.
 
@@ -265,7 +265,7 @@ classDiagram
   class CourseSettings {
     <<interface>>
     shelfName: string
-    site: string
+    site: string?
     sourceMaterialFolder: string
   }
   class CollectionSettings {
@@ -280,8 +280,10 @@ classDiagram
     linkFormat: string
     namePattern: string
     outputFolder: string
+    outputUrl: string?
     recipe: Recipe
     shelfFolder: string
+    shelfUrl: string?
     site: string
     sourceMaterialFolder: string
     subfolderName: string
@@ -310,7 +312,8 @@ Remarks:
 - `Configuration`: each key allowed in a configuration file with its value from the file, otherwise its default; keys and defaults from the built-in `config/configuration.yml` (not replaceable), a key not allowed is an error. `read(folder)`: the collection's configuration if the folder has a `_collection.yml`, starting from the course's values for the common keys, otherwise the course's (`_loimoi.yml`). One getter per type, the type in the name instead of a cast at the call; `getString` is an error without a value. `eachItem()`: the patterns for each item as a configuration of their own, `each-item` of the course and the collection merged key by key. `itemConfigurations()`: one configuration for each item of `items`.
 - `ItemSettings`: a class, made from an item's `Configuration` (an item that is just a path becomes `blocks: [path]`); `SettingsResolver.itemSettings` makes them for all items.
 - `Conventions`: what loi-moi infers from folder names, one static method per lookup; the built-in `conventions.yml` read once when the class is loaded, not replaceable.
-- `CollectionSettings`: everything that applies to the collection, the course's settings included (`shelfFolder` from the collection folder and `shelf`); every value final. `items`: missing if `_collection.yml` has none; each an `ItemSettings`.
+- `CourseSettings`: `site` undefined if neither set nor a GitHub remote.
+- `CollectionSettings`: everything that applies to the collection, the course's settings included (`shelfFolder` from the collection folder and `shelf`); every value final. `outputUrl` and `shelfUrl`: the output folder and the shelf in it on the site, undefined without `site` or `output-dir`; `site` is `site-not-set` if missing, for the placeholder. `items`: missing if `_collection.yml` has none; each an `ItemSettings`.
 - `settings.ts`: the settings of course, collection and item.
 - `LearningMaterial`: one resolver for all its collections; `collection(name)`: a `Book` if the collection's Quarto project is a book (`settings.book`), otherwise a `Collection`; `collections()`: the folders with a `_collection.yml`, in name order.
 - `Collection`: works with the values it gets, resolves nothing; `make()`: the jobs from the `JobPlanner`, an empty shelf, the recipe run for each job.
@@ -339,12 +342,13 @@ classDiagram
     <<interface>>
     kit: SourceKit
     sheet: Record
+    folder: ItemFolder
   }
 ```
 
 Remarks:
 
-- `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the item sheet maker the item sheets. `jobs()` returns a job for each item, without items one per block of `sourceMaterial.defaultBlocks(subfolder)`, numbered from `first-number`.
+- `JobPlanner`: step 2 of "How loi-moi works" in SPEC; the collection says which building blocks, the source material makes the kits, the item sheet maker the item sheets. `jobs()` returns a job for each item, without items one per block of `sourceMaterial.defaultBlocks(subfolder)`, numbered from `first-number`; its `folder` (`shelfFolder` plus `${folder-name}`, the URL `shelfUrl` plus `${folder-name}`) only named, the recipe creates it.
 - `ItemSheetMaker`: the words in the collection's language, the title pattern and the name patterns. `make` fills in this order: `n`, `nn`, words, `block-path`, `block-folder`, `title` and `part-title` (from the item's settings, otherwise from the kit), `full-title` (from its pattern, otherwise both titles), `title-slug` (from `full-title`), `name`, `hash` (from `nn` and `name`), `folder-name`, `base-name`, `site`. The patterns (`full-title`, `name`, `folder-name`, `base-name`) from the item's settings, otherwise from `each-item`.
 - The item sheet: a plain `Record<string, string>` (placeholder → value), no type of its own, as it would check nothing; the recipe adds the provided placeholders and passes it to the actions and `ReplacePlaceholders`.
 
@@ -363,7 +367,7 @@ classDiagram
   class Recipe {
     procedure: Action[]
     read(name: string, folder: string, parameters: Record)$ Recipe
-    run(job: Job, shelfFolder: string)
+    run(job: Job)
   }
   class Action {
     <<abstract>>
@@ -397,6 +401,7 @@ classDiagram
   }
   class ItemFolder {
     folder: string
+    url: string?
     path(path: string) string
     sub(path: string) ItemFolder
     copy(source: string, path: string)
@@ -411,13 +416,14 @@ Remarks:
 - `DocumentAction.document`: the source document with the placeholders filled in, the setup cells merged, the steps of `process` run, title and subtitle set, `heading` as the first line; for `QuartoFileAction` from `kit.document()`, for `NotebookAction` from `kit.document(from)`
 - `QuartoFileAction` copies the folders `copy-folders` of the subfolders next to the written file (from `SettingsResolver` through `Recipe.read` and `createAction`), and the special folder `src/`, not into work files; inside them without names starting with `_` or `.`, `…_files` and `…_cache`, following symlinks under the link's name (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
+- `QuartoFileAction` makes relative links to zips absolute with the `url` of the item folder, after the steps of `process` (so also the links of `insert-links-page`), only in text, not in code cells; nothing without `url`
 - `NotebookAction` writes only the zipped notebook, no folders; nothing for a kit without code cells in `from`
 - An action with nothing to do for a kit does nothing: `files()` empty, `run()` without effect; no separate check
 - `Action.files()`: the files the action writes, relative to the item folder, known before it runs (from kit and item sheet); not the files copied next to them (images, `copy-folders`), and also a file a later action removes (a Quarto file in a folder that `archive` zips)
 - `Action.providedPlaceholder()`: a record with the placeholder of `provides` (private `providesKey`) and the file of `files()` as its value; empty without `provides` or without a file. An action either provides a placeholder and writes at most one file, or it writes any number of files and provides nothing: `ZipFoldersAction` rejects `provides` when the recipe is read
 - `DocumentAction` and `ArchiveAction` write one file, named by `name`; `ZipFoldersAction` writes one zip per folder in `from`, named after the folder (the zips of `zip/` belonged to `QuartoFileAction` before, written once per Quarto file, also into a project of `slides-with-project`)
-- `ItemFolder`: all writing into the folder of the item; error if a file of the same name differs (possible when an item has several building blocks); `ArchiveAction` zips a folder an earlier action filled
-- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the `ItemFolder` (`shelfFolder` plus `${folder-name}`), adds `providedPlaceholder()` of every action to the item sheet, runs them in order in that folder
+- `ItemFolder`: all writing into the folder of the item; error if a file of the same name differs (possible when an item has several building blocks); `ArchiveAction` zips a folder an earlier action filled. `url`: the folder on the published site, undefined without `site`
+- `Recipe.read`: the recipe by name, found with `configFile` from the collection folder (own recipes first); the actions of an included recipe first, its parameters along with the recipe's own (the including recipe's default wins); a value that is exactly `${parameter}` replaced by the value from `parameters`, otherwise by the default, also in lists and maps. `Recipe.run`: creates the folder of the job, adds `providedPlaceholder()` of every action to the item sheet, runs them in order in that folder
 
 ### Book
 
@@ -457,7 +463,7 @@ Remarks:
 - Collections from `learningMaterial.collections()`, the items of each from `new JobPlanner(collection).jobs()`
 - Per item: the actions of the recipe with a `teacher-link-pages-label` (filled from the item sheet), the path from `files()` in `c/${folder-name}/`, `.qmd` becomes the extension of `link-format`, or the other one (`.html`, `.pdf`) if only that file was rendered (e.g. numMat's course slides, one Typst, one Reveal.js)
 - A book: one link to `index.html` in the output folder, labelled with `bookTitle`
-- Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `site` plus the part after `__output/`
+- Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `outputUrl`
 
 ## Decisions
 
@@ -470,6 +476,9 @@ Remarks:
 - **Settings resolved in one place.** `SettingsResolver` follows the usual layered configuration (sources in a fixed order, the first value wins, then typed and checked), without a generic framework: about a dozen settings, and some defaults depend on other values.
 - **Steps only change content.** How a document is written (Quarto file, zipped notebook) is an action (`QuartoFileAction`, `NotebookAction`), not a step.
 - **`zip-folders` separate from `archive`.** `archive` zips one folder that earlier actions filled on the shelf, plus `add`, under one name from the recipe; `zip-folders` zips folders of the source material as they are, one zip each, named after the folder. One action with two modes (`from` vs. `name` and `add`) would be harder to read.
+- **A download is a relative link to a zip.** All downloads are zips (`notebook`, `archive`, `zip-folders`), so `QuartoFileAction` needs no list of the files of the other actions; a zip copied with `copy-folders` gets an absolute link too, rightly, as it is not next to a downloaded PDF either.
+- **The published folder comes from `output-dir`.** Its first folder after the `../` is the one published at `site`. A setting of its own would repeat `output-dir` and could contradict it; a fixed name (`__output`) would take the choice from the course.
+- **Downloads copied by `project: resources`, not listed in the Quarto files.** Quarto doesn't copy a file behind an absolute link. One line in the Quarto configuration, next to `render`, covers all items and formats; `resources` in the header of each Quarto file would repeat every link and works only for HTML.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.
 
 ## Development

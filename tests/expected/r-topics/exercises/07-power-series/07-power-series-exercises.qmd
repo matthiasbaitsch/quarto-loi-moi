@@ -41,7 +41,7 @@ Determine the radius of convergence and explain the table.
 
 ## Part 2: In R
 
-Download the [work files](07-power-series-exercises.zip) and unzip them into your project folder.
+Download the [work files](https://teacher.github.io/calculus/r-topics/exercises/generated/07-power-series/07-power-series-exercises.zip) and unzip them into your project folder.
 
 ::: {#exr-taylor}
 ## Taylor polynomials of the exponential function

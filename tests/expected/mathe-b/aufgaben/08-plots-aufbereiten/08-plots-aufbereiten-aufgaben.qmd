@@ -11,7 +11,7 @@ load("daten/data-exercise-03.Rdata")
 load("daten/data-exercise-06.Rdata")
 ```
 
-Laden Sie das Positron-Projekt [08-plots-aufbereiten-aufgaben.zip](08-plots-aufbereiten-aufgaben.zip) herunter und entpacken Sie die Datei. In `plots-aufbereiten-aufgaben.qmd` finden Sie zu jeder Aufgabe einen Plot, den Sie aufbereiten sollen.
+Laden Sie das Positron-Projekt [08-plots-aufbereiten-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/08-plots-aufbereiten/08-plots-aufbereiten-aufgaben.zip) herunter und entpacken Sie die Datei. In `plots-aufbereiten-aufgaben.qmd` finden Sie zu jeder Aufgabe einen Plot, den Sie aufbereiten sollen.
 
 ::: {#exr-entfernungen}
 ## Entfernungen in andere Städte

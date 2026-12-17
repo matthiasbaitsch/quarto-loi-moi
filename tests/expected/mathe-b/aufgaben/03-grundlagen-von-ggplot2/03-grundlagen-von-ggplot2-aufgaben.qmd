@@ -15,7 +15,7 @@ d_bruecken <- read_excel("daten/Brueckenstatistik-excel.xlsx") |> filter(baujahr
 ::: {#exr-erster-plot}
 ## Ein erster Plot Schritt für Schritt
 
-Laden Sie das Projekt [03-grundlagen-von-ggplot2-aufgaben.zip](03-grundlagen-von-ggplot2-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei `grundlagen-von-ggplot2-aufgaben.code-workspace`, um Positron zu starten, und öffnen Sie das Dokument `grundlagen-von-ggplot2-aufgaben.qmd`.
+Laden Sie das Projekt [03-grundlagen-von-ggplot2-aufgaben.zip](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/aufgaben/c/03-grundlagen-von-ggplot2/03-grundlagen-von-ggplot2-aufgaben.zip) herunter und entpacken Sie die Zip-Datei. Doppelklicken Sie die Workspace-Datei `grundlagen-von-ggplot2-aufgaben.code-workspace`, um Positron zu starten, und öffnen Sie das Dokument `grundlagen-von-ggplot2-aufgaben.qmd`.
 
 Sie verwenden den Datensatz `penguins`, der in R enthalten ist. Er beschreibt 344 Pinguine dreier Arten, die zwischen 2007 und 2009 auf drei Inseln in der Antarktis beobachtet wurden. Für diese Aufgabe brauchen Sie die Spalten
 
