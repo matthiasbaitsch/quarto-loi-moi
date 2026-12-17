@@ -2,6 +2,8 @@
 title: Sequences
 ---
 
+[⬇ Slides as PDF](https://teacher.github.io/calculus/r-topics/theory-slides/generated/01-sequences/01-sequences.pdf){download="01-sequences.pdf"}
+
 # Definition
 
 ## Sequences

@@ -5,7 +5,7 @@ subtitle: Kurz und (fast) schmerzlos
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/08-grundlagen-r/08-grundlagen-r-projekt.zip){download="08-grundlagen-r-projekt.zip"}
 
-[⬇ Folien als PDF](08-grundlagen-r.pdf){download="08-grundlagen-r.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/08-grundlagen-r/08-grundlagen-r.pdf){download="08-grundlagen-r.pdf"}
 
 ```{r}
 #| cache: false

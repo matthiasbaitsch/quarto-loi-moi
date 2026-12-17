@@ -1,0 +1,4 @@
+recipe: slides
+subfolder: slides
+parameters:
+  pdf: true

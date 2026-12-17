@@ -2,6 +2,8 @@
 title: Continuity
 ---
 
+[⬇ Slides as PDF](https://teacher.github.io/calculus/r-topics/theory-slides/generated/04-continuity/04-continuity.pdf){download="04-continuity.pdf"}
+
 # Definition
 
 ## Continuity

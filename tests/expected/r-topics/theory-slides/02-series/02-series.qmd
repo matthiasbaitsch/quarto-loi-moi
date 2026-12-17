@@ -2,6 +2,8 @@
 title: Series
 ---
 
+[⬇ Slides as PDF](https://teacher.github.io/calculus/r-topics/theory-slides/generated/02-series/02-series.pdf){download="02-series.pdf"}
+
 # Definition
 
 ## Series

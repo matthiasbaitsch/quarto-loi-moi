@@ -4,7 +4,7 @@ title: Große Sprachmodelle
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/12-sprachmodelle/12-sprachmodelle-projekt.zip){download="12-sprachmodelle-projekt.zip"}
 
-[⬇ Folien als PDF](12-sprachmodelle.pdf){download="12-sprachmodelle.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/12-sprachmodelle/12-sprachmodelle.pdf){download="12-sprachmodelle.pdf"}
 
 ```{r}
 #| cache: false

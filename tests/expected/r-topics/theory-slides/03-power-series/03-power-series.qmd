@@ -2,6 +2,8 @@
 title: Power series
 ---
 
+[⬇ Slides as PDF](https://teacher.github.io/calculus/r-topics/theory-slides/generated/03-power-series/03-power-series.pdf){download="03-power-series.pdf"}
+
 # Definition
 
 ## Power series

@@ -1,0 +1,3 @@
+project:
+  type: default
+  pre-render: _extensions/loimoi/pre-render.ts

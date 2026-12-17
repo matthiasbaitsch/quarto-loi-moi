@@ -229,6 +229,7 @@ Each collection is a Quarto project of its own type (e.g. `default` for exercise
 ```yml
 project:
   pre-render: _extensions/loimoi/pre-render.ts
+  post-render: _extensions/loimoi/post-render.ts # PDFs of slides, see "PDF of reveal.js slides"
   render:
     - c/**/*.qmd
   resources: # the downloads, see "Download links"
@@ -422,6 +423,7 @@ The predefined recipe `slides.yml`, one slide set per item; format and subtitle 
 ```yml
 parameters:
   links: {}                                      # label → file, with placeholders
+  pdf: false                                     # also a PDF of reveal.js slides
 
 procedure:
   - action: quarto-file
@@ -429,6 +431,7 @@ procedure:
     title: "${full-title}"
     process: [insert-links-page]
     links: "${links}"
+    pdf: "${pdf}"
     teacher-link-pages-label: "${slides-label}"
 
   - action: zip-folders                          # each folder <name>/ in zip/ of the subfolders becomes <name>.zip
@@ -436,6 +439,20 @@ procedure:
 ```
 
 E.g. `01-convergence-sequences.qmd`; for slides rendered as PDF, `link-format: pdf`. The `links` stand right after the header, on page 2 of the slides; a link whose file still has a placeholder (no such file for this item) is left out.
+
+**PDF of reveal.js slides.** Quarto renders reveal.js slides only as HTML. With `pdf: true` in `_collection.yml`, loi-moi also makes a PDF of each slide set, with [decktape](https://github.com/astefanutti/decktape):
+
+```yml
+recipe: slides
+parameters:
+  pdf: true
+```
+
+- After Quarto has rendered the collection, loi-moi makes the PDF next to the HTML, e.g. `01-convergence-sequences.pdf`, in the size of the slides (`width` and `height` of the format).
+- loi-moi inserts the download link itself, after the `links`: `⬇ Slides as PDF` (`pdf-label` in the words), with the full URL as for the other downloads.
+- Only when the whole collection is rendered, as it takes a while (about 2 minutes for 30 slide sets). A preview and a single file are rendered without the PDF, for authoring; an existing PDF stays and is then older than the HTML.
+- It needs decktape (`npm install -g decktape`) and `post-render` in the Quarto configuration (see there), which does nothing in a collection without `pdf: true`.
+- Errors: `pdf: true` without `post-render`; decktape not installed; a PDF that cannot be made.
 
 `slides-with-notebook.yml`, a notebook for the slides, filled in in class, from the `.qmd` files in the folder `_notebook/` of the subfolder (e.g. `slides/_notebook/notebook.qmd`): the scaffold and the final state, e.g. `01-convergence-sequences-slides.zip` and `01-convergence-sequences-slides-solution-2094a057.zip`; nothing for a building block without `_notebook/`:
 
@@ -538,6 +555,7 @@ Keys of every action:
 | Key | Meaning | Default |
 |---|---|---|
 | `links` | label → file of the links for `insert-links-page`, with placeholders | none |
+| `pdf` | `true`: also a PDF of the rendered reveal.js slides, and the link to it inserted by `insert-links-page` (see Slides) | `false` |
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
 **Download links.** A download is a zip that a Quarto file links to with a path relative to the item folder, e.g. one that `notebook`, `archive` or `zip-folders` writes. What loi-moi does with a link to a download while it writes a Quarto file onto the shelf:
@@ -580,7 +598,7 @@ Processing steps (`process`):
 | `exercise-scaffold` | keeps what belongs into the work files |
 | `exercise-solution` | keeps what belongs into the solution |
 | `notebook-scaffold`, `notebook-solution` | keep what belongs into the scaffold or the final state of a notebook |
-| `insert-links-page` | inserts the `links` of the action right after the header, one paragraph `[⬇ label](file){download="file"}` each; a link whose file still has a placeholder left out, nothing inserted without links |
+| `insert-links-page` | inserts the `links` of the action, with `pdf` also the link to the PDF, right after the header, one paragraph `[⬇ label](file){download="file"}` each; a link whose file still has a placeholder left out, nothing inserted without links |
 | `remove-pauses` | removes the pauses of slides (a line `. . .`) from the text; code cells untouched |
 | `demote-headings` | moves each heading in the text one level down (`#` → `##`), up to level 5; code cells untouched |
 | `attach-src` | adds the files of `src/` as code blocks (not executed, with line numbers) in an appendix, headed e.g. `src/truss.py`; not the files with `lm-no-attach` in the first line (e.g. `# lm-no-attach`), such as copies of code from an earlier sheet |

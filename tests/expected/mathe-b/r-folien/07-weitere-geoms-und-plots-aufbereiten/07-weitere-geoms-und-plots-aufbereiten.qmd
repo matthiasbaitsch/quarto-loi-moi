@@ -6,7 +6,7 @@ execute:
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/07-weitere-geoms-und-plots-aufbereiten/07-weitere-geoms-und-plots-aufbereiten-projekt.zip){download="07-weitere-geoms-und-plots-aufbereiten-projekt.zip"}
 
-[⬇ Folien als PDF](07-weitere-geoms-und-plots-aufbereiten.pdf){download="07-weitere-geoms-und-plots-aufbereiten.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/07-weitere-geoms-und-plots-aufbereiten/07-weitere-geoms-und-plots-aufbereiten.pdf){download="07-weitere-geoms-und-plots-aufbereiten.pdf"}
 
 ```{r}
 #| cache: false

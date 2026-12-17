@@ -4,7 +4,7 @@ title: Tipps und Tricks
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/15-tipps-und-tricks/15-tipps-und-tricks-projekt.zip){download="15-tipps-und-tricks-projekt.zip"}
 
-[⬇ Folien als PDF](15-tipps-und-tricks.pdf){download="15-tipps-und-tricks.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/15-tipps-und-tricks/15-tipps-und-tricks.pdf){download="15-tipps-und-tricks.pdf"}
 
 ```{r}
 #| cache: false

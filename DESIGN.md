@@ -220,6 +220,8 @@ The `pre-render` script, as in the Overview:
 1. `learningMaterial = new LearningMaterial(learningMaterialFolder)`, `collection = learningMaterial.collection(name)`: the settings of the course and the collection resolved, a `Book` if the collection's Quarto project is a book
 1. `collection.make()`: `jobs = new JobPlanner(collection).jobs()`, an empty shelf, for each job `recipe.run(job)` in the folder of the item on the shelf; a `Book` then writes its chapters
 
+The `post-render` script makes the PDFs of reveal.js slides, after Quarto has rendered the whole collection: `new PdfMaker(collection).make()`, the collection as in the `pre-render` script.
+
 The link pages are written by a program of their own, `write-teacher-link-pages.ts`: `new TeacherLinkPages(new LearningMaterial(folder)).write()`.
 
 ### Learning material, collection and settings
@@ -303,6 +305,7 @@ classDiagram
     folder: string
     settings: CollectionSettings
     make()
+    outputFile(file: string) string
   }
 ```
 
@@ -316,7 +319,7 @@ Remarks:
 - `CollectionSettings`: everything that applies to the collection, the course's settings included (`shelfFolder` from the collection folder and `shelf`); every value final. `outputUrl` and `shelfUrl`: the output folder and the shelf in it on the site, undefined without `site` or `output-dir`; `site` is `site-not-set` if missing, for the placeholder. `items`: missing if `_collection.yml` has none; each an `ItemSettings`.
 - `settings.ts`: the settings of course, collection and item.
 - `LearningMaterial`: one resolver for all its collections; `collection(name)`: a `Book` if the collection's Quarto project is a book (`settings.book`), otherwise a `Collection`; `collections()`: the folders with a `_collection.yml`, in name order.
-- `Collection`: works with the values it gets, resolves nothing; `make()`: the jobs from the `JobPlanner`, an empty shelf, the recipe run for each job.
+- `Collection`: works with the values it gets, resolves nothing; `make()`: the jobs from the `JobPlanner`, an empty shelf, the recipe run for each job. `outputFile(file)`: where Quarto puts what it renders from a file of the collection, for `PdfMaker` and `TeacherLinkPages`.
 
 ### Job planner and item sheet maker
 
@@ -368,6 +371,7 @@ classDiagram
     procedure: Action[]
     read(name: string, folder: string, parameters: Record)$ Recipe
     run(job: Job)
+    pdfActions() QuartoFileAction[]
   }
   class Action {
     <<abstract>>
@@ -387,6 +391,7 @@ classDiagram
   }
   class QuartoFileAction {
     links: Record
+    pdf: boolean
     teacherLinkPagesLabel: string?
   }
   class NotebookAction {
@@ -417,6 +422,7 @@ Remarks:
 - `QuartoFileAction` copies the folders `copy-folders` of the subfolders next to the written file (from `SettingsResolver` through `Recipe.read` and `createAction`), and the special folder `src/`, not into work files; inside them without names starting with `_` or `.`, `…_files` and `…_cache`, following symlinks under the link's name (`studentFiles()` in `utilities.ts`); an `ArchiveAction` copies folders in `add` the same way
 - `QuartoFileAction` copies the files referenced in the document (e.g. `images/a.svg` to `c/01-convergence-sequences/images/a.svg`)
 - `QuartoFileAction` makes relative links to zips absolute with the `url` of the item folder (also in a Quarto file in a project folder, which is only in the zip), after the steps of `process` (so also the links of `insert-links-page`), only in text, not in code cells; nothing without `url`
+- `QuartoFileAction` with `pdf` adds the link to the PDF to its `links` and makes it absolute like those to zips; it doesn't make the PDF, as there is no HTML yet
 - `NotebookAction` writes only the zipped notebook, no folders; nothing for a kit without code cells in `from`
 - An action with nothing to do for a kit does nothing: `files()` empty, `run()` without effect; no separate check
 - `Action.files()`: the files the action writes, relative to the item folder, known before it runs (from kit and item sheet); not the files copied next to them (images, `copy-folders`), and also a file a later action removes (a Quarto file in a folder that `archive` zips)
@@ -442,6 +448,25 @@ Remarks:
 - A collection whose Quarto project is a book; each item a chapter
 - `make()`: the collection's, then the chapters as `_chapters.yml` on the shelf, read by the collection's `_quarto.yml` through `metadata-files`; Quarto reads it after the pre-render
 - `chapters()`: Quarto's `book: chapters:`, paths relative to the collection folder: `index.qmd`, the files of the `QuartoFileAction`s of each item (`files()`), consecutive items with the same `part-title` in one part, then the other `.qmd` files of the collection folder in name order
+
+### PDFs of slides
+
+```mermaid
+classDiagram
+  direction LR
+  PdfMaker --> Collection
+  class PdfMaker {
+    collection: Collection
+    make()
+  }
+```
+
+Remarks:
+
+- The files of the actions with `pdf` (`recipe.pdfActions()`) for each job, as HTML in the output folder; a file that doesn't exist is left out, e.g. when Quarto renders the slides as PDF itself (Typst)
+- decktape runs for several slide sets at a time, half as many as the machine has cores; the first error stops the render
+- The size comes from the HTML file: Quarto writes `width` and `height` of the format into it, decktape doesn't read them
+- `SettingsResolver` checks that the Quarto configuration has the `post-render` script if the recipe has an action with `pdf`; otherwise the slides would link to a PDF that is never made
 
 ### Teacher link pages
 
@@ -479,6 +504,7 @@ Remarks:
 - **A download is a relative link to a zip.** All downloads are zips (`notebook`, `archive`, `zip-folders`), so `QuartoFileAction` needs no list of the files of the other actions; a zip copied with `copy-folders` gets an absolute link too, rightly, as it is not next to a downloaded PDF either.
 - **The published folder comes from `output-dir`.** Its first folder after the `../` is the one published at `site`. A setting of its own would repeat `output-dir` and could contradict it; a fixed name (`__output`) would take the choice from the course.
 - **Downloads copied by `project: resources`, not listed in the Quarto files.** Quarto doesn't copy a file behind an absolute link. One line in the Quarto configuration, next to `render`, covers all items and formats; `resources` in the header of each Quarto file would repeat every link and works only for HTML.
+- **PDFs of slides only with the whole collection.** Quarto starts the post-render script also for a single file and in a preview, at every save; `QUARTO_PROJECT_RENDER_ALL`, set by Quarto only when it renders the whole project, tells the difference. The only environment variable loi-moi reads; a Quarto profile for authoring would be one more thing to know.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.
 
 ## Development
@@ -487,4 +513,4 @@ Remarks:
 - Names for paths: `…Folder`, `…File` absolute (`shelfFolder`); `path`, `…Path` relative to a base folder named in the class or a comment (`Folder.path`); `…Name` only the last part (`collectionFolderName`); always "folder", not "dir"
 - Tests: the pre-render output of each example compared with `tests/expected/<example>/` (zips by content), the examples covering all functionality, each aspect in one example only; invalid input in `tests/invalid/`; few unit tests
 - `deno task test`, `deno task check`, `deno task update-expected`, `make examples`
-- Simple; comments sparingly, only where the code doesn't say it; no `continue`/`break`; no environment variables
+- Simple; comments sparingly, only where the code doesn't say it; no `continue`/`break`; no environment variables (except the one from Quarto, see Decisions)

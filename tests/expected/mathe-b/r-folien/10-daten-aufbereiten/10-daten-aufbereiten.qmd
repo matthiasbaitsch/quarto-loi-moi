@@ -4,7 +4,7 @@ title: Daten aufbereiten
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/10-daten-aufbereiten/10-daten-aufbereiten-projekt.zip){download="10-daten-aufbereiten-projekt.zip"}
 
-[⬇ Folien als PDF](10-daten-aufbereiten.pdf){download="10-daten-aufbereiten.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/10-daten-aufbereiten/10-daten-aufbereiten.pdf){download="10-daten-aufbereiten.pdf"}
 
 ```{r}
 #| cache: false

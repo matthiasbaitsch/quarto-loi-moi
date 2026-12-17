@@ -4,7 +4,7 @@ title: Mehrere Datensätze
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/14-mehrere-datensaetze/14-mehrere-datensaetze-projekt.zip){download="14-mehrere-datensaetze-projekt.zip"}
 
-[⬇ Folien als PDF](14-mehrere-datensaetze.pdf){download="14-mehrere-datensaetze.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/14-mehrere-datensaetze/14-mehrere-datensaetze.pdf){download="14-mehrere-datensaetze.pdf"}
 
 ```{r}
 #| cache: false

@@ -2,6 +2,7 @@ project:
   type: default
   output-dir: ../../../../__output/r-topics/theory-slides
   pre-render: _extensions/loimoi/pre-render.ts
+  post-render: _extensions/loimoi/post-render.ts
   render:
     - generated/**/*.qmd
 

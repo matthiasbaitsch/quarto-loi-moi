@@ -4,7 +4,7 @@ title: Lineare Trends für viele Datensätze
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/17-viele-modelle/17-viele-modelle-projekt.zip){download="17-viele-modelle-projekt.zip"}
 
-[⬇ Folien als PDF](17-viele-modelle.pdf){download="17-viele-modelle.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/17-viele-modelle/17-viele-modelle.pdf){download="17-viele-modelle.pdf"}
 
 ```{r}
 #| cache: false

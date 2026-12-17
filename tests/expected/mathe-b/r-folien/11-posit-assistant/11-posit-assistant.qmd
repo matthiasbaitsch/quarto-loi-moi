@@ -4,7 +4,7 @@ title: 'Statistik mit KI: Der Posit Assistant'
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/11-posit-assistant/11-posit-assistant-projekt.zip){download="11-posit-assistant-projekt.zip"}
 
-[⬇ Folien als PDF](11-posit-assistant.pdf){download="11-posit-assistant.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/11-posit-assistant/11-posit-assistant.pdf){download="11-posit-assistant.pdf"}
 
 ```{r}
 #| cache: false

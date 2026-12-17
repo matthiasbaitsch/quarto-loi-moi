@@ -4,7 +4,7 @@ title: Arbeiten mit Zeitreihen
 
 [⬇ Projekt zu den Folien](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/18-zeitreihen/18-zeitreihen-projekt.zip){download="18-zeitreihen-projekt.zip"}
 
-[⬇ Folien als PDF](18-zeitreihen.pdf){download="18-zeitreihen.pdf"}
+[⬇ Folien als PDF](https://matthiasbaitsch.github.io/quarto-loi-moi/mathe-b/r-folien/c/18-zeitreihen/18-zeitreihen.pdf){download="18-zeitreihen.pdf"}
 
 ```{r}
 #| cache: false
