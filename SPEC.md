@@ -540,7 +540,7 @@ Keys of every action:
 | `links` | label → file of the links for `insert-links-page`, with placeholders | none |
 | `teacher-link-pages-label` | label on the teacher link pages, with placeholders | not on the teacher link pages |
 
-**Download links.** A download is a zip that a Quarto file links to with a relative path, e.g. one that `notebook`, `archive` or `zip-folders` writes. What loi-moi does with a link to a download while it writes a Quarto file onto the shelf:
+**Download links.** A download is a zip that a Quarto file links to with a path relative to the item folder, e.g. one that `notebook`, `archive` or `zip-folders` writes. What loi-moi does with a link to a download while it writes a Quarto file onto the shelf:
 
 1. In the part, the author writes `[work files](${work-files})`.
 2. loi-moi fills in the placeholders: `[work files](01-convergence-sequences-exercises.zip)`, a relative link to the zip next to the sheet. It works on the website, but not in a downloaded PDF, as the zip is not next to the PDF.
