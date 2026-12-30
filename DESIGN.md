@@ -490,6 +490,10 @@ Remarks:
 - A book: one link to `index.html` in the output folder, labelled with `bookTitle`
 - Where Quarto renders the shelf: `outputFolder` of the collection's settings; `links.html` links relative to it, `links-site.html` uses `outputUrl`
 
+### Term papers
+
+The script `term-papers.ts`, run by Quarto as `pre-render` in the folder of a year, does it all: it fills each topic into the template as text, copies the images and writes the two lists of all topics. It uses `splitHeader` and `readYaml`, otherwise nothing of the rest.
+
 ## Decisions
 
 - **Pandoc finds the structure, loi-moi cuts the original text.** Cells stay exactly as written; `pandoc.write` would turn ` ```{julia} ` into a plain code block.
@@ -506,6 +510,7 @@ Remarks:
 - **Downloads copied by `project: resources`, not listed in the Quarto files.** Quarto doesn't copy a file behind an absolute link. One line in the Quarto configuration, next to `render`, covers all items and formats; `resources` in the header of each Quarto file would repeat every link and works only for HTML.
 - **PDFs of slides only with the whole collection.** Quarto starts the post-render script also for a single file and in a preview, at every save; `QUARTO_PROJECT_RENDER_ALL`, set by Quarto only when it renders the whole project, tells the difference. The only environment variable loi-moi reads; a Quarto profile for authoring would be one more thing to know.
 - **Jupyter notebooks written as JSON, not with `quarto convert`.** `quarto convert` needs a Jupyter kernel for the language installed on the machine (Julia and R run with other engines in Quarto) and has no option to set it; without one, code cells end up as text.
+- **Term papers with a script of their own.** They have neither building blocks nor solutions or work files. Made with recipes, they would need a second kind of source kit, lists in the item sheet and nested collections, for what is only a template filled in.
 
 ## Development
 

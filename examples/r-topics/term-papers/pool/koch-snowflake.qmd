@@ -1,0 +1,21 @@
+---
+title: The Koch snowflake
+supervisors:
+  - Prof. Jane Doe
+  - Dr. John Roe
+literature:
+  - "Doe, J. (2020): Curves without tangents"
+  - "Roe, J. (2021): Fractals in R"
+---
+
+The Koch snowflake is made from a triangle by adding smaller triangles to each side, again and again.
+
+![The first two steps](images/koch-snowflake.svg)
+
+### Perimeter and area
+
+Describe the perimeter and the area after $n$ steps as a sequence and a series. Do they converge?
+
+### Drawing
+
+Write an R function that draws the snowflake after $n$ steps.

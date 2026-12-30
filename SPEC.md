@@ -523,6 +523,88 @@ procedure:
 
 Speaker notes stay as they are.
 
+## Term papers
+
+Term papers don't follow the topics of the course, so they are not made from building blocks: a small script of its own, without collections and recipes, puts topics from a pool into a template. A folder per year:
+
+```
+term-papers/                             learning-material/
+├── template.qmd                         └── term-papers/
+└── pool/                                    ├── 2026/
+    ├── koch-snowflake.qmd                   │   ├── _term-papers.yml
+    ├── drug-concentration.qmd               │   ├── _quarto.yml
+    ├── …                                    │   └── c/
+    └── images/                              │       ├── 01-koch-snowflake.qmd
+        └── …                                │       └── …
+                                             └── 2027/
+```
+
+`_term-papers.yml`, paths relative to its folder:
+
+```yml
+pool: ../../../term-papers/pool
+template: ../../../term-papers/template.qmd
+values:
+  deadline: 4 October 2026
+  literature: []                         # for topics without literature
+topics:                                  # files in the pool, in this order
+  - koch-snowflake
+  - drug-concentration
+overview: >-                             # an entry of the list of all topics (optional)
+  <li><a href="https://teacher.github.io/calculus/term-papers/2026/c/${name}.html">${title}</a><br/>${supervisors}</li>
+short-list: "${title} (${supervisors})"  # a line of the plain list of all topics (optional)
+```
+
+A topic, `pool/koch-snowflake.qmd`:
+
+```markdown
+---
+title: The Koch snowflake
+supervisors:
+  - Prof. Jane Doe
+  - Dr. John Roe
+literature:
+  - "Doe, J. (2020): Curves without tangents"
+---
+
+The Koch snowflake is made from a triangle by …
+```
+
+`template.qmd`:
+
+```markdown
+---
+subtitle: Term paper Calculus
+---
+
+## Assignment
+
+${content}
+
+## Literature
+
+- Course notes Calculus
+${literature}
+
+## Submission
+
+Submit your paper by **${deadline}**. If you have questions, ask ${supervisors}.
+```
+
+Remarks:
+
+- `pre-render: _extensions/loimoi/term-papers.ts` in `_quarto.yml`, instead of `pre-render.ts`
+- `${content}`, on a line of its own, stands for the text of the topic
+- Placeholders in the template and the topics: the keys in the header of the topic, otherwise `values`; one without a value is an error naming the topic and the key
+- A list as value: a Markdown list if the placeholder stands alone on its line, otherwise joined with commas
+- The header of the written file: `title` from the topic (required), the rest from the template
+- The images a topic references are copied, so topics can share a folder of images; not those of the template
+- `overview`: the HTML for one topic, with its placeholders and `${name}`, the name of its file without extension (`01-koch-snowflake`); the entries of all topics go as a numbered list into `c/overview.html`, not published, to paste into Moodle
+- `short-list`: the same as plain text, a line per topic, into `c/short-list.txt`, e.g. to paste into a spreadsheet
+- Topics without code: `${…}` is replaced everywhere
+- Rendering an earlier year again takes over later changes in the pool: keep the PDFs handed out
+- Not on the teacher link pages
+
 ## Usage
 
 - `quarto render` in a collection folder makes and renders that collection.

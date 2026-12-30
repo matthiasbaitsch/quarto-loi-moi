@@ -1,0 +1,19 @@
+---
+title: Concentration of a drug in the blood
+subtitle: Term paper Calculus
+---
+
+## Assignment
+
+A patient takes the same dose of a drug every day, while the body breaks down a fixed share of it.
+
+Describe the concentration as a geometric series and find the dose that keeps it in a given range.
+
+## Literature
+
+- Course notes Calculus
+
+
+## Submission
+
+Submit your paper by **4 October 2026**. If you have questions, ask Dr. John Roe.

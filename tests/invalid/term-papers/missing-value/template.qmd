@@ -1,0 +1,5 @@
+## Assignment
+
+${content}
+
+Submit by ${deadline}.

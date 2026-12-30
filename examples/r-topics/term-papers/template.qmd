@@ -1,0 +1,16 @@
+---
+subtitle: Term paper Calculus
+---
+
+## Assignment
+
+${content}
+
+## Literature
+
+- Course notes Calculus
+${literature}
+
+## Submission
+
+Submit your paper by **${deadline}**. If you have questions, ask ${supervisors}.

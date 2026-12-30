@@ -1,0 +1,11 @@
+pool: ../../../term-papers/pool
+template: ../../../term-papers/template.qmd
+values:
+  deadline: 4 October 2026
+  literature: [] # for topics without literature
+topics:
+  - koch-snowflake
+  - drug-concentration
+overview: >-
+  <li><a href="https://teacher.github.io/calculus/term-papers/2026/c/${name}.html">${title}</a><br/>${supervisors}</li>
+short-list: "${title} (${supervisors})"

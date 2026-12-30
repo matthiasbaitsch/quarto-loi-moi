@@ -12,12 +12,14 @@ import { TeacherLinkPages } from "../_extensions/loimoi/teacher-link-pages.ts";
 
 const root = new URL("../", import.meta.url).pathname;
 const preRenderScript = join(root, "_extensions/loimoi/pre-render.ts");
+const termPapersScript = join(root, "_extensions/loimoi/term-papers.ts");
 
 export const expected = join(root, "tests/expected");
 
 interface Snapshot {
   learningMaterial: string; // folder in the example
   collections: string[];
+  termPapers?: string[]; // folders of the years
 }
 
 // Example → its learning material and collections; the courses are git-ignored, with their source material outside
@@ -28,6 +30,7 @@ export const snapshots: Record<string, Snapshot> = {
   "r-topics": {
     learningMaterial: "learning-material",
     collections: ["exercises", "theory-slides", "programming-slides", "all-slides"],
+    termPapers: ["term-papers/2026"],
   },
   "mathe-b": {
     learningMaterial: "lernpfad",
@@ -53,12 +56,16 @@ export function preRender(example: string): Record<string, string> {
   const material = new LearningMaterial(learningMaterial);
   const files: Record<string, string> = {};
   for (const collection of snapshots[example].collections) {
-    const cwd = join(learningMaterial, collection);
-    const output = new Deno.Command("deno", { args: ["run", "--allow-all", preRenderScript], cwd }).outputSync();
-    if (!output.success) throw new Error(new TextDecoder().decode(output.stderr));
+    run(preRenderScript, join(learningMaterial, collection));
     const shelfFolder = material.collection(collection).settings.shelfFolder;
     for (const [path, content] of Object.entries(readFolder(shelfFolder))) {
       files[join(collection, path)] = content;
+    }
+  }
+  for (const year of snapshots[example].termPapers ?? []) {
+    run(termPapersScript, join(learningMaterial, year));
+    for (const [path, content] of Object.entries(readFolder(join(learningMaterial, year, "c")))) {
+      files[join(year, path)] = content;
     }
   }
   new TeacherLinkPages(material).write();
@@ -66,6 +73,11 @@ export function preRender(example: string): Record<string, string> {
     files[page] = Deno.readTextFileSync(join(learningMaterial, page));
   }
   return files;
+}
+
+function run(script: string, cwd: string): void {
+  const output = new Deno.Command("deno", { args: ["run", "--allow-all", script], cwd }).outputSync();
+  if (!output.success) throw new Error(new TextDecoder().decode(output.stderr));
 }
 
 function learningMaterialFolder(example: string): string {

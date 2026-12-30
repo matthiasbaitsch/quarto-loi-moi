@@ -1,0 +1,7 @@
+---
+title: A tower that leans too far
+supervisors:
+  - Prof. Jane Doe
+---
+
+Not given out in 2026.
