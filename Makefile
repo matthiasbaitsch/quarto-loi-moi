@@ -7,6 +7,7 @@ COLLECTIONS = examples/python-flat/learning-material/aufgaben examples/julia-par
 	examples/r-topics/learning-material/all-slides examples/r-topics/learning-material/term-papers/2026 \
 	examples/nummat/lernpfad/aufgaben \
 	examples/nummat/lernpfad/folien examples/nummat/lernpfad/skript \
+	examples/nummat/lernpfad/studienarbeiten/2027 \
 	examples/nummat/lernpfad/veranstaltung examples/numpde/lernpfad/aufgaben examples/numpde/lernpfad/folien \
 	examples/numpde/lernpfad/veranstaltung \
 	examples/mathe-b/lernpfad/aufgaben \
@@ -53,7 +54,7 @@ render-r-topics: examples
 	quarto render examples/r-topics/learning-material/term-papers/2026
 
 # pyproject.toml and uv.lock are symlinks to numMat's; Jupyter is in its group `render`
-render-nummat: examples
+render-nummat: examples render-studienarbeiten-nummat
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/aufgaben --execute-daemon 300
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/folien --execute-daemon 300
 	uv run --project examples/nummat --group render quarto render examples/nummat/lernpfad/skript --execute-daemon 300
@@ -67,7 +68,7 @@ render-numpde: examples
 	quarto render examples/numpde/lernpfad/veranstaltung
 
 # R packages from the R installation, as in Mathematik B
-render-mathe-b: examples render-studienarbeiten
+render-mathe-b: examples render-studienarbeiten-mathe-b
 	quarto render examples/mathe-b/lernpfad/aufgaben --execute-daemon 300
 	quarto render examples/mathe-b/lernpfad/r-folien --execute-daemon 300
 	quarto render examples/mathe-b/lernpfad/r-folien-alle --execute-daemon 300
@@ -75,9 +76,14 @@ render-mathe-b: examples render-studienarbeiten
 	quarto render examples/mathe-b/lernpfad/statistik-skript --execute-daemon 300
 	quarto render examples/mathe-b/lernpfad/veranstaltung --execute-daemon 300
 
-# The term papers of Mathematik B, topics and template from the course
-render-studienarbeiten: examples
+# The term papers of Mathematik B and numMat, topics and template from the courses
+render-studienarbeiten: render-studienarbeiten-mathe-b render-studienarbeiten-nummat
+
+render-studienarbeiten-mathe-b: examples
 	quarto render examples/mathe-b/lernpfad/studienarbeiten/2027
+
+render-studienarbeiten-nummat: examples
+	quarto render examples/nummat/lernpfad/studienarbeiten/2027
 
 # The teacher link pages (links.html, links-site.html) of the examples, the courses if they are on this machine
 write-teacher-link-pages:
@@ -93,4 +99,5 @@ clean:
 	for example in $(EXAMPLES); do rm -rf $$example/_extensions/loimoi; done
 	for collection in $(COLLECTIONS); do rm -rf $$collection/c $$collection/generated $$collection/.quarto; done
 
-.PHONY: examples write-teacher-link-pages render render-python-flat render-julia-parts render-r-topics render-nummat render-numpde render-mathe-b render-studienarbeiten clean
+.PHONY: examples write-teacher-link-pages render render-python-flat render-julia-parts render-r-topics render-nummat render-numpde render-mathe-b render-studienarbeiten \
+	render-studienarbeiten-mathe-b render-studienarbeiten-nummat clean
